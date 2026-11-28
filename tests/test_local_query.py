@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packages" / "evidence-mcp" / "src"))
+sys.path.insert(0, str(ROOT / "src"))
+os.environ.setdefault("CHAT_SOURCE_TIMEZONE", "UTC")
+
+from chat_audit_mcp import server
+from chat_audit_mcp.parsers.qq_csv import QQCSVParser
+from chat_audit_mcp.parsers.qq_json import QQJSONParser
+
+FIXTURES = ROOT / "tests" / "fixtures"
+START = "2026-11-27T09:00:00Z"
+END = "2026-11-27T10:00:00Z"
+FULL_COVERAGE = {
+    "start_time": "2026-11-27T08:00:00Z",
+    "end_time": "2026-11-27T11:00:00Z",
+}
+
+
+class LocalQueryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.path = Path(self.temp_dir.name) / "synthetic.json"
+        self.path.write_bytes((FIXTURES / "qq_export.synthetic.json").read_bytes())
+        self.original = {
+            name: getattr(server, name)
+            for name in (
+                "SOURCE_PATH", "SOURCE_COVERAGE_RANGE", "SOURCE_ID", "CHAT_ID",
+                "PLATFORM", "PARSER_CLASS", "PARSER_ID", "PARSER_VERSION",
+                "SOURCE_TIMEZONE",
+            )
+        }
+        server.SOURCE_PATH = self.path
+        server.SOURCE_COVERAGE_RANGE = dict(FULL_COVERAGE)
+        server.SOURCE_ID = "synthetic-source"
+        server.CHAT_ID = "synthetic-chat"
+        server.PLATFORM = "synthetic"
+        server.PARSER_CLASS = QQJSONParser
+        server.PARSER_ID = QQJSONParser.parser_id
+        server.PARSER_VERSION = QQJSONParser.parser_version
+        server.SOURCE_TIMEZONE = "UTC"
+        self.clear_cache()
+
+    def tearDown(self) -> None:
+        for name, value in self.original.items():
+            setattr(server, name, value)
+        self.clear_cache()
+
+    @staticmethod
+    def clear_cache() -> None:
+        with server._CACHE_LOCK:
+            if server._CACHE_TIMER is not None:
+                server._CACHE_TIMER.cancel()
+            server._CACHE_TIMER = None
+            server._QUERY_CACHE = None
+
+    def query(self, **kwargs):
+        return server.get_messages_by_range(
+            chat_id="synthetic-chat",
+            start_time=START,
+            end_time=END,
+            **kwargs,
+        )
+
+    def test_continuation_pages_bind_and_complete_the_same_query(self) -> None:
+        first = self.query(page_size=2, max_messages=10)
+        first_integrity = first["integrity"]
+        self.assertEqual(first_integrity["fetch_status"], "partial")
+        self.assertFalse(first_integrity["complete_for_requested_scope"])
+        self.assertEqual(first_integrity["completeness_basis"], "result_page_not_exhausted")
+        self.assertTrue(first_integrity["can_continue"])
+        self.assertEqual(len(first["messages"]), 2)
+
+        second = self.query(
+            page_size=2,
+            max_messages=10,
+            query_id=first["query_id"],
+            continuation_token=first_integrity["next_page_token"],
+        )
+        self.assertEqual([m["message_id"] for m in second["messages"]], ["json-004", "json-005"])
+        self.assertEqual(second["query_id"], first["query_id"])
+        self.assertEqual(second["integrity"]["fetch_status"], "complete")
+        self.assertTrue(second["integrity"]["complete_for_requested_scope"])
+        self.assertFalse(second["integrity"]["has_more"])
+        self.assertTrue(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertNotIn("json-006", [m["message_id"] for m in first["messages"] + second["messages"]])
+
+    def test_max_messages_cap_marks_result_truncated_and_blocks_continuation(self) -> None:
+        first = self.query(page_size=2, max_messages=3)
+        second = self.query(
+            page_size=2,
+            max_messages=3,
+            query_id=first["query_id"],
+            continuation_token=first["integrity"]["next_page_token"],
+        )
+
+        integrity = second["integrity"]
+        self.assertEqual(integrity["fetch_status"], "partial")
+        self.assertTrue(integrity["is_truncated"])
+        self.assertFalse(integrity["complete_for_requested_scope"])
+        self.assertEqual(integrity["completeness_basis"], "stopped_at_message_limit")
+        self.assertTrue(integrity["has_more"])
+        self.assertFalse(integrity["can_continue"])
+        self.assertIsNone(integrity["next_page_token"])
+
+    def test_eof_does_not_prove_requested_time_coverage(self) -> None:
+        server.SOURCE_COVERAGE_RANGE = {
+            "start_time": "2026-11-27T08:00:00Z",
+            "end_time": "2026-11-27T09:30:00Z",
+        }
+        result = self.query(page_size=50, max_messages=50)
+        integrity = result["integrity"]
+
+        self.assertTrue(integrity["source_scan"]["eof_reached"])
+        self.assertTrue(integrity["source_scan"]["observed_bounds_cover_request"])
+        self.assertFalse(integrity["source_scan"]["declared_range_covers_request"])
+        self.assertFalse(integrity["source_scan"]["time_coverage_proven"])
+        self.assertEqual(integrity["fetch_status"], "partial")
+        self.assertFalse(integrity["complete_for_requested_scope"])
+        self.assertEqual(integrity["completeness_basis"], "file_time_coverage_partial")
+
+    def test_file_ending_before_requested_end_is_unobservable_despite_eof(self) -> None:
+        import json
+
+        document = json.loads((FIXTURES / "qq_export.synthetic.json").read_text(encoding="utf-8"))
+        document["messages"] = [
+            row for row in document["messages"]
+            if row["timestamp"] <= 1795771800
+        ]
+        self.path.write_text(json.dumps(document), encoding="utf-8")
+        server.SOURCE_COVERAGE_RANGE = dict(FULL_COVERAGE)
+
+        result = self.query(page_size=50, max_messages=50)
+        integrity = result["integrity"]
+
+        self.assertTrue(integrity["source_scan"]["eof_reached"])
+        self.assertTrue(integrity["source_scan"]["declared_range_covers_request"])
+        self.assertFalse(integrity["source_scan"]["observed_bounds_cover_request"])
+        self.assertFalse(integrity["complete_for_requested_scope"])
+        self.assertEqual(integrity["completeness_basis"], "file_time_coverage_partial")
+
+    def test_bad_rows_surface_as_record_errors_even_at_eof(self) -> None:
+        csv_path = Path(self.temp_dir.name) / "synthetic.csv"
+        csv_path.write_bytes((FIXTURES / "qq_export.synthetic.csv").read_bytes())
+        server.SOURCE_PATH = csv_path
+        server.PARSER_CLASS = QQCSVParser
+        server.PARSER_ID = QQCSVParser.parser_id
+        server.PARSER_VERSION = QQCSVParser.parser_version
+
+        result = self.query(page_size=50, max_messages=50)
+        integrity = result["integrity"]
+
+        self.assertTrue(integrity["source_scan"]["eof_reached"])
+        self.assertEqual(integrity["source_scan"]["parse_errors"], 1)
+        self.assertEqual(integrity["completeness_category"], "record_errors")
+        self.assertFalse(integrity["complete_for_requested_scope"])
+        self.assertTrue(any("timestamp could not be parsed" in warning for warning in integrity["warnings"]))
+
+    def test_limit_failure_receipt_keeps_result_limit_classification(self) -> None:
+        result = server._failure(
+            code="MAX_MESSAGES_REACHED",
+            message="Synthetic limit reached.",
+            status="partial",
+            chat_id="synthetic-chat",
+            start_time=START,
+            end_time=END,
+            query_id="q_synthetic_limit",
+            completeness_basis="stopped_at_message_limit",
+        )
+
+        integrity = result["integrity"]
+        self.assertEqual(integrity["fetch_status"], "partial")
+        self.assertEqual(integrity["completeness_category"], "result_limit_reached")
+        self.assertEqual(integrity["completeness_basis"], "stopped_at_message_limit")
+        self.assertTrue(integrity["is_truncated"])
+        self.assertFalse(integrity["complete_for_requested_scope"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+

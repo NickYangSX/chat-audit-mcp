@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chat-audit-mcp:tool-schemas:0.1.0",
+  "title": "chat-audit-mcp tool contracts",
+  "x-mcp-tools": {
+    "list_allowed_chats": {
+      "input": { "$ref": "#/$defs/listAllowedChatsInput" },
+      "output": { "$ref": "#/$defs/listAllowedChatsOutput" }
+    },
+    "get_messages_by_range": {
+      "input": { "$ref": "#/$defs/getMessagesByRangeInput" },
+      "output": { "$ref": "#/$defs/getMessagesByRangeOutput" }
+    }
+  },
+  "x-mcp-prompts": {
+    "summarize_chat_range": {
+      "arguments": ["chat_id", "start_time", "end_time"],
+      "description": "Summarize one chat interval using evidence-backed facts and inferences."
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with timezone; normalized responses use UTC Z."
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id", "chat_id", "timestamp", "sender", "message_type",
+        "text", "thread", "state", "attachments", "source"
+      ],
+      "properties": {
+        "message_id": { "type": "string", "minLength": 1 },
+        "chat_id": { "type": "string", "minLength": 1 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "sender": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "display_name"],
+          "properties": {
+            "id": { "type": ["string", "null"] },
+            "display_name": { "type": ["string", "null"] }
+          }
+        },
+        "message_type": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "thread": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thread_id", "root_message_id", "parent_message_id"],
+          "properties": {
+            "thread_id": { "type": ["string", "null"] },
+            "root_message_id": { "type": ["string", "null"] },
+            "parent_message_id": { "type": ["string", "null"] }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is_edited", "is_deleted"],
+          "properties": {
+            "is_edited": { "type": ["boolean", "null"] },
+            "is_deleted": { "type": ["boolean", "null"] }
+          }
+        },
+        "attachments": { "type": "array", "items": { "type": "object" } },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_id", "record_index", "id_kind", "parser_id", "parser_version"],
+          "properties": {
+            "source_id": { "type": "string" },
+            "record_index": { "type": "integer", "minimum": 1 },
+            "id_kind": { "enum": ["native", "derived"] },
+            "parser_id": { "type": "string" },
+            "parser_version": { "type": "string" }
+          }
+        }
+      }
+    },
+    "coverageRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_time", "end_time"],
+      "properties": {
+        "start_time": { "$ref": "#/$defs/timestamp" },
+        "end_time": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": [
+        "started_at", "finished_at", "processing_mode", "plugin_network_requests",
+        "source_file_copied", "source_file_path_logged", "temporary_files_created",
+        "message_bodies_persisted", "transient_message_cache_in_memory",
+        "receipt_retention_days"
+      ],
+      "properties": {
+        "started_at": { "$ref": "#/$defs/timestamp" },
+        "finished_at": { "$ref": "#/$defs/timestamp" },
+        "processing_mode": { "const": "local_read_only" },
+        "plugin_network_requests": { "const": 0 },
+        "source_file_copied": { "const": false },
+        "source_file_path_logged": { "const": false },
+        "temporary_files_created": { "const": false },
+        "message_bodies_persisted": { "const": false },
+        "transient_message_cache_in_memory": { "type": "boolean" },
+        "receipt_retention_days": { "const": 0 },
+        "stderr_metadata_log": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "failureReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "stage", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT", "QUERY_ID_REQUIRED", "CHAT_NOT_ALLOWED",
+            "SOURCE_FILE_NOT_FOUND", "SOURCE_READ_FAILED", "PARSE_FAILED",
+            "FILE_CHANGED_DURING_QUERY", "INVALID_CONTINUATION_TOKEN",
+            "MALFORMED_RECORD", "FILE_TIME_COVERAGE_PARTIAL",
+            "MAX_MESSAGES_REACHED", "INTERNAL_ERROR"
+          ]
+        },
+        "stage": { "type": "string" },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "getMessagesByRangeInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chat_id", "start_time", "end_time"],
+      "properties": {
+        "chat_id": { "type": "string", "minLength": 1 },
+        "start_time": { "$ref": "#/$defs/timestamp" },
+        "end_time": { "$ref": "#/$defs/timestamp" },
+        "page_size": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 },
+        "max_messages": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 500 },
+        "query_id": { "type": ["string", "null"] },
+        "continuation_token": { "type": ["string", "null"] }
+      }
+    },
+    "listAllowedChatsInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "getMessagesByRangeOutput": {
+      "type": "object",
+      "required": ["query_id", "receipt_id", "boundary", "messages", "integrity", "failure_reasons", "audit"],
+      "properties": {
+        "query_id": { "type": ["string", "null"] },
+        "receipt_id": { "type": ["string", "null"] },
+        "boundary": {
+          "type": "object",
+          "required": ["platform", "workspace_id", "source_mode", "source_id", "chat_id", "start_time", "end_time", "time_semantics"],
+          "properties": {
+            "platform": { "type": "string" },
+            "workspace_id": { "type": "string" },
+            "source_mode": { "const": "local_file" },
+            "source_id": { "type": "string" },
+            "chat_id": { "type": ["string", "null"] },
+            "start_time": { "type": ["string", "null"] },
+            "end_time": { "type": ["string", "null"] },
+            "time_semantics": { "const": "[start_time, end_time)" },
+            "max_messages": { "type": "integer" }
+          },
+          "additionalProperties": true
+        },
+        "messages": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+        "integrity": {
+          "type": "object",
+          "required": [
+            "fetch_status", "is_truncated", "complete_for_requested_scope",
+            "completeness_category", "completeness_basis",
+            "source_history_completeness", "source_scan",
+            "pages_fetched", "source_passes", "returned_count", "has_more",
+            "can_continue", "next_page_token", "warnings"
+          ],
+          "properties": {
+            "fetch_status": { "enum": ["complete", "partial", "failed", "denied"] },
+            "is_truncated": { "type": "boolean" },
+            "complete_for_requested_scope": { "type": "boolean" },
+            "completeness_category": {
+              "enum": [
+                "complete", "source_scan_incomplete", "record_errors",
+                "scope_coverage_unproven", "result_page_not_exhausted",
+                "result_limit_reached", "failed", "denied"
+              ]
+            },
+            "completeness_basis": {
+              "enum": [
+                "parsed_from_file_end", "file_time_coverage_partial",
+                "source_scan_incomplete", "parse_error_before_file_end",
+                "result_page_not_exhausted",
+                "stopped_at_message_limit", "parse_failed", "source_file_not_found",
+                "source_read_failed", "file_changed_during_query",
+                "invalid_argument", "invalid_continuation_token", "query_id_required",
+                "access_denied", "internal_error", "request_failed"
+              ]
+            },
+            "source_history_completeness": { "const": "unknown_export_coverage" },
+            "source_scan": {
+              "type": "object",
+              "required": [
+                "records_scanned", "records_skipped", "parse_errors", "eof_reached",
+                "warnings", "observed_message_time_range", "declared_coverage_range", "time_coverage_proven"
+              ],
+              "properties": {
+                "records_scanned": { "type": "integer", "minimum": 0 },
+                "records_skipped": { "type": "integer", "minimum": 0 },
+                "parse_errors": { "type": "integer", "minimum": 0 },
+                "warnings": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+                "eof_reached": { "type": "boolean" },
+                "observed_message_time_range": {
+                  "oneOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object",
+                      "required": ["first", "last"],
+                      "properties": {
+                        "first": { "$ref": "#/$defs/timestamp" },
+                        "last": { "$ref": "#/$defs/timestamp" }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "declared_coverage_range": {
+                  "oneOf": [
+                    { "type": "null" },
+                    { "$ref": "#/$defs/coverageRange" }
+                  ]
+                },
+                "observed_bounds_cover_request": { "type": "boolean" },
+                "declared_range_covers_request": { "type": "boolean" },
+                "time_coverage_proven": { "type": "boolean" },
+                "parser_id": { "type": "string" },
+                "parser_version": { "type": "string" },
+                "parsed_cache_hit": { "type": "boolean" },
+                "records_scanned_this_call": { "type": "integer", "minimum": 0 },
+                "file_hash_passes_this_call": { "type": "integer", "minimum": 0 }
+              },
+              "additionalProperties": true
+            },
+            "pages_fetched": { "type": ["integer", "null"] },
+            "source_passes": { "type": "integer", "minimum": 0 },
+            "returned_count": { "type": "integer", "minimum": 0 },
+            "has_more": { "type": "boolean" },
+            "can_continue": { "type": "boolean" },
+            "stop_reason": { "type": ["string", "null"] },
+            "next_page_token": { "type": ["string", "null"] },
+            "warnings": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": true
+        },
+        "failure_reasons": { "type": "array", "items": { "$ref": "#/$defs/failureReason" } },
+        "audit": { "$ref": "#/$defs/audit" }
+      },
+      "additionalProperties": false
+    },
+    "listAllowedChatsOutput": {
+      "type": "object",
+      "required": ["items", "page", "access_context", "audit"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["platform", "workspace_id", "source_id", "chat_id", "chat_name", "chat_type", "history_readable", "access_basis", "limitations"],
+            "properties": {
+              "platform": { "type": "string" },
+              "workspace_id": { "type": "string" },
+              "source_id": { "type": "string" },
+              "chat_id": { "type": "string" },
+              "chat_name": { "type": "string" },
+              "chat_type": { "type": "string" },
+              "is_bot_member": { "type": ["boolean", "null"] },
+              "history_readable": { "type": "boolean" },
+              "access_basis": { "type": "string" },
+              "limitations": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "page": {
+          "type": "object",
+          "required": ["has_more", "next_page_token"],
+          "properties": {
+            "has_more": { "type": "boolean" },
+            "next_page_token": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "access_context": {
+          "type": "object",
+          "required": ["principal_type", "scope_summary"],
+          "properties": {
+            "principal_type": { "type": "string" },
+            "scope_summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "audit": { "$ref": "#/$defs/audit" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+

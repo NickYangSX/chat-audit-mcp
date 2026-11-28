@@ -1,0 +1,13 @@
+{
+  "chat_name": "合成群",
+  "messages": [
+    {"timestamp": 1795766400, "time": "2026-11-27 16:00:00", "sender": "小林", "sender_uid": "u-01", "msg_id": "json-001", "msg_type_name": "text", "text": "合成范围前消息", "attachments": []},
+    {"timestamp": 1795770300, "time": "2026-11-27 17:05:00", "sender": "小林", "sender_uid": "u-01", "msg_id": "json-002", "msg_type_name": "text", "text": "合成消息甲", "attachments": []},
+    {"timestamp": 1795770900, "time": "2026-11-27 17:15:00", "sender": "阿周", "sender_uid": "u-02", "msg_id": "json-003", "msg_type_name": "text", "text": "合成消息乙", "attachments": [{"file_name": "synthetic.txt", "file_path": "C:/private/local-only.txt", "size": 12}]},
+    {"timestamp": 1795771800, "time": "2026-11-27 17:30:00", "sender": "小林", "sender_uid": "u-01", "msg_id": "json-004", "msg_type_name": "text", "text": "合成消息丙", "attachments": []},
+    {"timestamp": 1795772700, "time": "2026-11-27 17:45:00", "sender": "阿周", "sender_uid": "u-02", "msg_id": "json-005", "msg_type_name": "text", "text": "合成消息丁", "attachments": []},
+    {"timestamp": 1795773600, "time": "2026-11-27 18:00:00", "sender": "小林", "sender_uid": "u-01", "msg_id": "json-006", "msg_type_name": "text", "text": "右边界消息", "attachments": []},
+    {"timestamp": 1795777200, "time": "2026-11-27 19:00:00", "sender": "阿周", "sender_uid": "u-02", "msg_id": "json-007", "msg_type_name": "text", "text": "合成范围后消息", "attachments": []}
+  ]
+}
+

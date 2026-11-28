@@ -1,0 +1,5 @@
+{"timestamp":1795766400,"sender":"小林","msg_id":"line-001","text":"合成范围前消息"}
+{this is an intentionally malformed synthetic row
+{"timestamp":1795770300,"sender":"小林","msg_id":"line-002","text":"合成消息甲"}
+{"timestamp":1795777200,"sender":"阿周","msg_id":"line-003","text":"合成范围后消息"}
+

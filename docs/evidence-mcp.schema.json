@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evidence-mcp:integrity:0.1.0",
+  "title": "evidence-mcp portable integrity assessment",
+  "description": "Domain-neutral completeness result. Source-specific provenance and scan details belong in the enclosing adapter response.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fetch_status",
+    "is_truncated",
+    "complete_for_requested_scope",
+    "completeness_category",
+    "completeness_basis"
+  ],
+  "properties": {
+    "fetch_status": {
+      "enum": ["complete", "partial", "failed", "denied"]
+    },
+    "is_truncated": { "type": "boolean" },
+    "complete_for_requested_scope": { "type": "boolean" },
+    "completeness_category": {
+      "enum": [
+        "complete",
+        "source_scan_incomplete",
+        "record_errors",
+        "scope_coverage_unproven",
+        "result_page_not_exhausted",
+        "result_limit_reached",
+        "failed",
+        "denied"
+      ]
+    },
+    "completeness_basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Adapter-owned detail code mapped from completeness_category."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "completeness_category": { "const": "complete" } } },
+      "then": {
+        "properties": {
+          "fetch_status": { "const": "complete" },
+          "is_truncated": { "const": false },
+          "complete_for_requested_scope": { "const": true }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "completeness_category": { "enum": ["failed", "denied"] } } },
+      "then": {
+        "properties": { "complete_for_requested_scope": { "const": false } }
+      }
+    }
+  ]
+}
+

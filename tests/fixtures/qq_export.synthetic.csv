@@ -1,0 +1,9 @@
+time,timestamp,chat_name,chat_type,peer,sender,sender_uin,is_self,msg_seq,msg_id,msg_type_name,text,attachments,is_new_after_import_snapshot
+2026-11-27 16:00:00,1795766400,合成群,group,synthetic-room,小林,u-01,false,1,msg-001,text,合成范围前消息,[],false
+2026-11-27 17:05:00,1795770300,合成群,group,synthetic-room,小林,u-01,false,2,msg-002,text,合成消息甲,[],false
+2026-11-27 17:15:00,1795770900,合成群,group,synthetic-room,阿周,u-02,false,3,msg-003,text,合成消息乙,[],false
+2026-11-27 17:16:00,1795770960,合成群,group,synthetic-room,阿周,u-02,false,4,msg-003,text,重复 ID 的合成行,[],false
+not-a-time,bad-epoch,合成群,group,synthetic-room,小林,u-01,false,5,msg-005,text,坏时间行,[],false
+2026-11-27 18:00:00,1795773600,合成群,group,synthetic-room,小林,u-01,false,6,msg-006,text,时间窗右边界消息,[],false
+2026-11-27 19:00:00,1795777200,合成群,group,synthetic-room,阿周,u-02,false,7,msg-007,text,合成范围后消息,[],false
+
