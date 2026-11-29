@@ -61,7 +61,7 @@ adapter additions. Time bounds are UTC RFC 3339 and use the half-open interval
   id_kind distinguishes the two.
 - The source object is provenance metadata, not a claim about platform history.
 
-## QQ CSV, JSON, and JSONL adapters
+## Export adapters and automatic detection
 
 `QQCSVParser` supports both the simple headers 时间, 发送人, 内容 and the
 Agent-oriented exporter columns `time`, `timestamp`, `sender`, `msg_id`,
@@ -79,6 +79,35 @@ number/reason without logging message text. Local attachment paths from exports
 are dropped. Unavailable edit/delete/thread metadata remains null. The parsers
 do not read `.bak` files, decrypt data, inspect client memory, or make network
 requests.
+
+`CHAT_PARSER=auto` detects QQ CSV/JSON/JSONL and Telegram Desktop JSON from a
+bounded local signature sample. If a JSON sample matches both QQ and Telegram,
+the tool returns `FORMAT_AMBIGUOUS`; set `CHAT_PARSER` to `qq_json` or
+`telegram_json` explicitly. Unknown signatures return `FORMAT_UNSUPPORTED`.
+Automatic detection never silently chooses between competing JSON formats.
+
+`TelegramJSONParser` accepts Telegram Desktop exports with either a
+`chats.list[]` collection or a single chat's `messages[]`. It keeps each
+conversation separate, returning chat IDs in the form
+`telegram:<exported-type>:<exported-id>`. If an export omits a native chat ID,
+the fallback contains the chat name and its 1-based order in that file.
+`list_allowed_chats` scans the local file and exposes every discovered
+conversation and its display name. Message
+IDs are taken from Telegram's `id` when unique within that conversation;
+missing or duplicate IDs use `source_id` plus the 1-based file record ordinal.
+`date_unixtime` is authoritative when present; otherwise the `date` field is
+parsed, using UTC when it lacks an offset. `CHAT_SOURCE_TIMEZONE` applies to
+QQ timestamps, not Telegram Desktop timestamps. Text entity
+arrays are flattened in source order. Known media fields become
+path-redacted attachment metadata; unsupported content-only records are
+skipped and counted as parse errors. Telegram service events retain their
+source type and do not receive invented text.
+
+`list_allowed_chats` includes a `discovery` object (`status`, parser ID/version,
+and warnings). A malformed/ambiguous file produces no chat items and a
+structured discovery warning. `get_messages_by_range` uses the same auto
+detector and returns `FORMAT_AMBIGUOUS` or `FORMAT_UNSUPPORTED` as structured
+failure codes when selection cannot be made safely.
 
 Synthetic fixtures under `tests/fixtures/` model exporter record fields only;
 they contain no real chat data. The JSONL parser skips a malformed line and
@@ -107,6 +136,8 @@ this contract.
     invalid_argument
     invalid_continuation_token
     query_id_required
+    format_ambiguous
+    format_unsupported
     access_denied
     internal_error
     request_failed
@@ -120,8 +151,8 @@ complete_for_requested_scope is true only when all conditions hold:
    `scope_unknown_parse_errors` determine whether this request is complete;
 3. all matching result pages were returned and max_messages was not exceeded;
 4. the declared export coverage interval contains [start_time, end_time);
-5. the entire file's observed first message is at or before start_time;
-6. the entire file's observed last message is at or after end_time.
+5. the requested chat's observed first message is at or before start_time;
+6. the requested chat's observed last message is at or after end_time.
 
 The observed-first/last check is conservative, but it is not proof that no
 internal records are missing. The declared export coverage range is also
@@ -130,10 +161,12 @@ after this file-level check succeeds.
 
 `source_scan.parse_errors` is the total whole-file parse-error count. The
 adapter also returns `in_scope_parse_errors`, `out_of_scope_parse_errors`,
-and `scope_unknown_parse_errors`. Errors with a valid timestamp can be assigned
-to the requested half-open interval. Errors without a trustworthy timestamp
-remain scope-unknown and block completeness. `warning_details` identifies each
-warning by its one-based `record_index`, optional `physical_line`, optional
+and `scope_unknown_parse_errors`. Errors with a valid timestamp and chat
+identity can be assigned to the requested chat and half-open interval. Errors
+known to belong to another chat or outside the requested time interval count as
+out of scope. Errors without a
+trustworthy chat identity or time remain scope-unknown and block completeness.
+`warning_details` identifies each warning by its one-based `record_index`, optional `physical_line`, optional
 `message_id`, and reason; a JSON array may not provide a reliable physical line.
 
 If no messages exist to establish observed bounds, the current implementation
@@ -151,6 +184,8 @@ explicit, trustworthy empty-interval attestation.
 
     INVALID_ARGUMENT
     QUERY_ID_REQUIRED
+    FORMAT_AMBIGUOUS
+    FORMAT_UNSUPPORTED
     CHAT_NOT_ALLOWED
     SOURCE_FILE_NOT_FOUND
     SOURCE_READ_FAILED

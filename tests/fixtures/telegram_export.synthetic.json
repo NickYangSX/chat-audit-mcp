@@ -1,0 +1,37 @@
+{
+  "about": "Synthetic test export; contains no real chat data.",
+  "chats": {
+    "list": [
+      {
+        "name": "合成测试群 Alpha",
+        "type": "private_group",
+        "id": 101,
+        "messages": [
+          {"id": 1, "type": "message", "date": "2026-11-27T08:00:00", "from": "甲", "from_id": "user1", "text": "范围起点前"},
+          {"id": 2, "type": "message", "date": "2026-11-27T09:10:00", "from": "甲", "from_id": "user1", "text": "Alpha 第一条"},
+          {"id": 3, "type": "message", "date": "2026-11-27T09:20:00", "from": "乙", "from_id": "user2", "text": [{"type": "bold", "text": "Alpha 第二条"}]},
+          {"id": 3, "type": "message", "date": "2026-11-27T09:45:00", "from": "丙", "from_id": "user3", "text": "重复原生 ID，使用派生 ID"},
+          {"id": 4, "type": "message", "date": "2026-11-27T10:00:00", "from": "甲", "from_id": "user1", "text": "半开区间终点，不应返回"}
+        ]
+      },
+      {
+        "name": "合成测试群 Beta",
+        "type": "private_group",
+        "id": 202,
+        "messages": [
+          {"id": 10, "type": "message", "date": "2026-11-27T08:30:00", "from": "丁", "from_id": "user4", "text": "Beta 范围起点前"},
+          {"id": 11, "type": "message", "date": "2026-11-27T09:30:00", "from": "戊", "from_id": "user5", "text": "Beta 只有一条范围内记录"}
+        ]
+      },
+      {
+        "name": "合成测试群 Gamma",
+        "type": "private_group",
+        "id": 303,
+        "messages": [
+          {"id": 12, "type": "message", "date": "not-a-date", "from": "己", "from_id": "user6", "text": "该坏行只属于 Gamma"}
+        ]
+      }
+    ]
+  }
+}
+

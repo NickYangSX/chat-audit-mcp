@@ -1,26 +1,34 @@
 # chat-audit-mcp
 
-**面向通用 Agent 的本地聊天导出检索 MCP。**它读取用户已经导出的 QQ CSV、JSON 或 JSONL 文件，按时间范围返回标准化消息，并用明确的完整性状态说明哪些内容可见、哪些范围无法证明。
+**面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
-> **当前状态：实验性脚手架。**没有 QQ、微信、钉钉或企业微信官方 API 接入。插件只解析用户选择的本地导出文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
+> **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 
-[English summary](#english-summary) · [MIT License](LICENSE)
+[English summary](#english-summary) · [快速开始](#5-分钟开始) · [MIT License](LICENSE)
 
-## 能做什么
+## 核心竞争力
 
-- 通过 MCP stdio 向通用 Agent 提供 `list_allowed_chats` 和 `get_messages_by_range`。
-- 使用 `summarize_chat_range` Prompt 指导 Agent 按证据总结，并将结论标为事实或推断。
-- 为每条消息保留来源信息；无原生消息 ID 时用来源 ID 和记录序号生成派生 ID，不使用消息正文或正文哈希。
-- 明确报告扫描是否结束、请求时间范围是否有覆盖证明、是否还有分页，以及是否触及结果上限。
-- 将通用完整性判定作为独立的 `evidence-mcp` Python 发行包提供。
+### 完整性诚实
 
-完整工具契约见 [docs/contract.md](docs/contract.md)，Agent Prompt 见 [prompts/summarize_chat_range.md](prompts/summarize_chat_range.md)。
+工具分别报告文件是否读到 EOF、请求时间窗是否有覆盖证明、是否发生解析错误、分页是否读完、是否触及结果上限。EOF 只说明扫描结束，不会被当成请求时间窗已完整覆盖的证明。
+
+### 结论可追溯
+
+标准化消息保留消息 ID、时间、发言人和来源记录信息。缺少原生 ID 时使用来源 ID 加记录序号生成派生 ID，不使用正文或正文哈希。MCP Prompt 指导 Agent 区分事实与推断，并要求结论附上消息 ID、时间和发言人。
+
+### 完整性协议可复用
+
+`evidence-mcp` 将完整性判定提取成独立 Python 包。聊天、邮件、会议记录、发票、日志等数据源可以映射到同一组完整性门槛。
+
+### 本地处理边界清晰
+
+插件只读取配置文件，代码路径不发起网络请求；审计日志记录元数据而不记录消息正文。导出文件的本地附件路径会从返回内容中剔除。Agent 主机仍可能把返回文本发送给它配置的模型，用户可以按自己的模型和客户端策略选择使用方式。
 
 ## 5 分钟开始
 
 ### 1. 准备导出文件
 
-使用你信任的外部工具导出所需群聊记录，再将导出文件放到本机目录，例如：
+使用你信任的外部工具导出所需群聊记录，再放到本机目录，例如：
 
 ```text
 chat-audit-mcp/
@@ -38,13 +46,13 @@ chat-audit-mcp/
 python -m venv .venv
 ```
 
-在 macOS/Linux 上：
+macOS/Linux：
 
 ```bash
 .venv/bin/python -m pip install -e .
 ```
 
-在 Windows PowerShell 上：
+Windows PowerShell：
 
 ```powershell
 ./.venv/Scripts/python.exe -m pip install -e .
@@ -52,22 +60,11 @@ python -m venv .venv
 
 Windows 上使用 `Asia/Shanghai` 等 IANA 时区时，项目会安装 `tzdata` 依赖。
 
-### 3. 选择文件格式并配置 MCP 客户端
+### 3. 选择解析器并配置 MCP 客户端
 
-CSV 使用 `qq_csv`；JSON、JSONL 和 NDJSON 使用 `qq_json`。JSONL/NDJSON 会根据文件扩展名逐行读取。设置以下环境变量：
+默认使用 `auto` 自动识别 QQ CSV/JSON/JSONL 和 Telegram Desktop JSON。Telegram 的全量导出会由 `list_allowed_chats` 列出文件中的各个会话；发现 JSON 同时匹配多个格式时，工具会返回 `FORMAT_AMBIGUOUS`，要求明确设置解析器。
 
-| 变量 | 示例 | 说明 |
-| --- | --- | --- |
-| `CHAT_IMPORT_ROOT` | `/absolute/path/to/imports` | 导出文件所在目录 |
-| `CHAT_FILE_NAME` | `qq-group.csv` | 相对于导入目录的文件名 |
-| `CHAT_PARSER` | `qq_csv` | `mock_csv`、`qq_csv` 或 `qq_json` |
-| `CHAT_SOURCE_ID` | `qq-export-2026-11` | 这个导入快照的稳定标识；更换文件时建议换新值 |
-| `CHAT_PLATFORM` | `qq-export` | 来源标签，不代表官方 API 接入 |
-| `CHAT_ID` | `local:qq-group-01` | 这个导出会话的本地标识 |
-| `CHAT_NAME` | `项目讨论群` | Agent 展示用名称 |
-| `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | 无时区时间文本所使用的时区 |
-
-将下列配置加入支持 MCP stdio 的客户端。把命令、目录和会话信息替换成你自己的路径：
+将下面配置加入支持 MCP stdio 的客户端。将命令路径、导入目录和会话信息替换成实际值：
 
 ```json
 {
@@ -78,7 +75,7 @@ CSV 使用 `qq_csv`；JSON、JSONL 和 NDJSON 使用 `qq_json`。JSONL/NDJSON �
       "env": {
         "CHAT_IMPORT_ROOT": "/absolute/path/to/chat-audit-mcp/imports",
         "CHAT_FILE_NAME": "qq-group.csv",
-        "CHAT_PARSER": "qq_csv",
+        "CHAT_PARSER": "auto",
         "CHAT_SOURCE_ID": "qq-export-2026-11",
         "CHAT_PLATFORM": "qq-export",
         "CHAT_ID": "local:qq-group-01",
@@ -92,75 +89,113 @@ CSV 使用 `qq_csv`；JSON、JSONL 和 NDJSON 使用 `qq_json`。JSONL/NDJSON �
 }
 ```
 
-Windows 上将 `command` 改为虚拟环境中的 `Scripts/chat-audit-mcp.exe` 完整路径。MCP 客户端会启动这个命令并通过 stdio 通信；如果你在终端里手动启动，进程会等待 MCP 客户端连接。
+Windows 上将 `command` 改为虚拟环境中的 `Scripts/chat-audit-mcp.exe` 完整路径。MCP 客户端会启动该命令并通过 stdio 通信；手动在终端启动时，进程会等待 MCP 客户端连接。
+
+| 环境变量 | 示例 | 用途 |
+| --- | --- | --- |
+| `CHAT_IMPORT_ROOT` | `/absolute/path/to/imports` | 导出文件目录 |
+| `CHAT_FILE_NAME` | `qq-group.csv` | 相对于目录的文件名 |
+| `CHAT_PARSER` | `auto` | `auto`、`mock_csv`、`qq_csv`、`qq_json` 或 `telegram_json` |
+| `CHAT_SOURCE_ID` | `qq-export-2026-11` | 导入快照的稳定标识；更换文件时建议换新值 |
+| `CHAT_PLATFORM` | `qq-export` | 来源标签，不代表官方 API 接入 |
+| `CHAT_ID` | `local:qq-group-01` | 这个导出会话的本地标识 |
+| `CHAT_NAME` | `项目讨论群` | Agent 展示用名称 |
+| `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | QQ 无时区时间文本的时区；Telegram 优先用 Unix 时间戳，无时区 `date` 按 UTC |
+
+Telegram 全量 JSON 导出无需预设 `CHAT_ID` / `CHAT_NAME`：先调用 `list_allowed_chats`，再使用返回的 `telegram:<type>:<id>` 查询对应会话。若导出没有原生会话 ID，解析器会用会话名称和文件内序号形成标识。
 
 ### 4. 让 Agent 查询和总结
 
-连接成功后，可以向 Agent 提出类似请求：
+连接成功后，向 Agent 提出类似请求：
 
 > 请总结 `local:qq-group-01` 在 2026-11-27 09:00 到 10:00 UTC 的讨论。区分事实和推断，每条结论附消息 ID、时间和发言人；如果数据不完整，请先在摘要顶部警告。
 
-Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_messages_by_range` 查询。若返回 `next_page_token`，续读时必须沿用同一个 `query_id` 和查询边界。支持 MCP Prompt 的客户端也可以使用 `summarize_chat_range` 获取完整的摘要指引。
+Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_messages_by_range` 查询。若返回 `next_page_token`，续读时沿用同一个 `query_id` 和查询边界。支持 MCP Prompt 的客户端也可以使用 `summarize_chat_range` 获取摘要指引。
 
-### 5. 已知导出覆盖范围时填写它
+### 5. 声明导出覆盖范围
 
-`SOURCE_COVERAGE_START` 和 `SOURCE_COVERAGE_END` 应描述导出文件实际覆盖的时间范围，并使用带时区的 RFC 3339 时间。查询边界采用半开区间 `[start_time, end_time)`：包含起点，不包含终点。
+`SOURCE_COVERAGE_START` 和 `SOURCE_COVERAGE_END` 应描述导出文件实际覆盖的时间范围，使用带时区的 RFC 3339 时间。查询范围采用半开区间 `[start_time, end_time)`：包含起点，不包含终点。
 
-例如，请求 09:00–10:00 UTC 时，文件覆盖范围可以填写更大的已知区间，如 00:00–24:00 UTC。没有可靠的导出覆盖说明时不要猜测；工具会将完整性标为未能证明。
+例如，请求 09:00–10:00 UTC 时，导出文件可声明已知覆盖范围为 00:00–24:00 UTC。文件内观测到的首末消息时间也必须覆盖请求边界。没有可靠的覆盖说明时不要猜测；工具会将完整性标为未能证明。
 
-## 支持的导出格式
+## English summary
 
-| 选择 | 支持格式 | 说明 |
-| --- | --- | --- |
-| `qq_csv` | CSV | 支持 `时间,发送人,内容` 简表头及包含 `timestamp`、`sender`、`msg_id`、`text`、`attachments` 的导出表头 |
-| `qq_json` | JSON | 支持消息数组、含 `messages` / `records` / `items` / `data` 列表的对象，以及单条消息对象 |
-| `qq_json` | JSONL / NDJSON | 每行一条消息对象；格式错误的行会跳过并计入解析错误 |
-| `mock_csv` | CSV | 项目原有的简单示例格式 |
+A local-only MCP server for reading user-exported QQ CSV/JSON/JSONL and Telegram Desktop JSON files. It supports multiple conversations in a Telegram export and gives agents range-based retrieval with explicit completeness evidence and traceable message provenance. It does not connect to platform APIs or access encrypted client data.
 
-QQ 字段映射参考公开的 [qq-bak-chat-history-export README](https://github.com/zywstudy123/qq-bak-chat-history-export) 和[导出脚本](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py)。本项目只读取导出结果，不会运行该工具。
+## 专业设计说明
 
-## 如何理解完整性状态
+### 完整性判定
 
-完整结果要求以下条件同时成立：文件扫描到 EOF、没有解析错误、声明和观测到的时间边界都覆盖请求范围、所有结果分页已取完，并且没有触及 `max_messages` 上限。
+一个结果只有在以下条件同时成立时，才会标记为完整：
 
-- `fetch_status` 表示读取操作状态；`is_truncated` 表示返回结果是否已知或可能缺少请求范围内的记录。
-- `complete_for_requested_scope` 只有在所有完整性门槛通过时才为 `true`。
-- `completeness_category` 给出稳定的通用原因分类；`completeness_basis` 给出本地文件适配器的具体原因，例如 `file_time_coverage_partial`。
-- 文件读到 EOF **不代表**文件覆盖了请求的整个时间窗。若已知覆盖范围或文件内观测到的首末消息时间不足以覆盖请求，工具会返回 `partial`。
-- 即使导出文件覆盖了请求范围，也无法由此证明平台导出的历史记录没有缺失；`source_history_completeness` 会保持 `unknown_export_coverage`。
-- Agent Prompt 指导模型在不完整时先给出警告，并要求结论附消息证据；Prompt 是指导内容，MCP 服务端不会强制模型遵循。
+1. 解析器读到文件结尾（`eof_reached = true`）。
+2. 请求会话内以及无法确认所属会话/时间范围的记录，没有因解析错误被跳过（`in_scope_parse_errors = 0` 且 `scope_unknown_parse_errors = 0`）。其他会话的已定位坏行不会阻断本次查询。
+3. 导出声明的覆盖范围包含请求时间窗。
+4. 文件中观测到的首条消息不晚于请求起点，末条消息不早于请求终点。
+5. 所有匹配消息页均已返回。
+6. `max_messages` 上限没有阻断仍存在的匹配消息。
 
-通用五门槛实现可单独安装和复用：
+核心字段：
+
+- `fetch_status`：读取状态，取值为 `complete`、`partial`、`failed`、`denied`。
+- `is_truncated`：结果是否已知或可能因读取、解析、分页或上限而缺少记录。
+- `complete_for_requested_scope`：当前响应是否有足够证据覆盖请求范围。
+- `completeness_category`：来源无关的完整性原因分类。
+- `completeness_basis`：本地文件适配器的具体原因，例如 `file_time_coverage_partial`。
+- `source_history_completeness`：保持为 `unknown_export_coverage`。文件级检查不能证明平台导出的历史记录没有缺失。
+
+观测到首末时间只能作为必要边界检查，不能证明两者之间没有缺行。EOF 说明文件扫描结束，不说明请求时间窗已被覆盖。详细枚举和返回结构见 [docs/contract.md](docs/contract.md) 与 [docs/tool-schemas.json](docs/tool-schemas.json)。
+
+### 消息映射与来源标记
+
+- `qq_csv` 支持 `时间,发送人,内容` 简表头，以及包含 `timestamp`、`time`、`sender`、`msg_id`、`text`、`attachments` 等字段的导出表头。
+- `qq_json` 支持消息数组、含 `messages` / `records` / `items` / `data` 列表的对象，以及单条消息对象。
+- `telegram_json` 支持 Telegram Desktop 的单聊导出和 `chats.list[]` 多会话导出；每个会话以导出文件里的会话类型与 ID 单独列出。
+- `auto` 根据本地文件头部和结构识别格式。无法唯一识别时返回明确错误，不会静默猜格式；可将 `CHAT_PARSER` 设为相应解析器。
+- JSONL/NDJSON 每行解析一条消息；损坏行会跳过并计入解析错误。
+- Unix 秒、毫秒或微秒时间戳转换为 UTC。无时区文本按 `CHAT_SOURCE_TIMEZONE` 解释。
+- 缺少或重复的原生消息 ID 使用来源 ID 与 1-based 记录序号生成派生 ID；不使用消息正文或正文哈希。
+- 导出中没有的编辑、删除和线程状态保持为 `null`。附件元数据中的本地路径会被剔除。
+
+字段映射参考公开的 [qq-bak-chat-history-export README](https://github.com/zywstudy123/qq-bak-chat-history-export) 和[导出脚本](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py)。本项目只读取导出结果，不会运行该工具。
+
+### 游标、缓存与审计
+
+分页游标绑定来源指纹、解析器 ID/版本、会话、时间边界、页大小和结果上限；游标签名用于发现被修改的续读参数。解析结果最多在进程内存缓存 120 秒，续读期间仍会重新计算本地源文件哈希以检测文件变化。
+
+审计日志输出到 stderr，记录查询边界、结果数量、状态和处理模式，不记录聊天正文或绝对源文件路径。哈希仅在本机用于文件变化检测，不会写入日志或返回给 Agent。
+
+### 通用完整性库
+
+`evidence-mcp` 把完整性判定提取为可独立安装的 Python 包：
 
 ```bash
 python -m pip install ./packages/evidence-mcp
 ```
 
-这个包不依赖 MCP 或第三方库；邮件、会议记录、发票、日志等其他 MCP 适配器也可以将其作为完整性判定模块。独立协议说明和 JSON Schema 位于 [docs/evidence-mcp-protocol.md](docs/evidence-mcp-protocol.md) 与 [docs/evidence-mcp.schema.json](docs/evidence-mcp.schema.json)。发布到 PyPI 前需先确认包名可用。
+邮件、会议记录、发票、日志等 MCP 适配器可以将来源信息映射到同一组完整性门槛。协议和 JSON Schema 位于 [docs/evidence-mcp-protocol.md](docs/evidence-mcp-protocol.md) 与 [docs/evidence-mcp.schema.json](docs/evidence-mcp.schema.json)。发布到 PyPI 前需确认包名可用。
 
-## 隐私与安全边界
+### 当前范围
 
-- 插件读取配置的本地文件，不接受工具参数传入任意路径。
+- 当前服务进程使用一个配置文件；Telegram Desktop 全量导出可以发现并查询其中多个会话。QQ 导出仍按配置的单个本地会话 ID 处理。
+- 当前没有平台 API、实时消息推送或后台同步功能。
+- Prompt 提供 Agent 使用工具和标注证据的明确指引；MCP 服务端不能强制模型遵循 Prompt。
 - 插件代码路径不发起网络请求，也不包含解密、客户端进程注入或内存读取逻辑。
-- 文件正文只在进程内存中暂存，供分页续读使用，最长约 120 秒；审计日志只记录元数据，不记录聊天正文或绝对文件路径。
-- 导出附件中的本地文件路径不会返回给 Agent。
-- 这是代码路径的隐私声明。若要独立验证无网络出口，可在系统防火墙或沙箱中运行。
-- MCP 主机可能将工具返回的消息文本发送给其配置的模型；这由 Agent 和客户端的设置决定。
+- 文件正文只在内存中暂存，供分页续读使用，最长约 120 秒；插件不把解析结果写入磁盘。
+- MCP 主机可能将工具返回的消息文本发送给其配置的模型；这取决于 Agent 和客户端设置。
+- 若要独立验证无网络出口，可在系统防火墙或沙箱中运行。
 
 ## 开发与测试
 
-运行标准库测试，无需安装 pytest：
+标准库测试，无需安装 pytest：
 
 ```bash
 python -m unittest discover tests
 ```
 
-测试夹具全部是虚构消息，覆盖 CSV/JSON/JSONL 解析、坏行、重复 ID、时间覆盖不足、分页续读和结果截断。
-
-## English summary
-
-A local-only MCP server for reading user-exported QQ CSV, JSON, and JSONL files. It exposes range-based message retrieval with explicit completeness metadata and evidence-oriented Agent guidance. It does not connect to platform APIs, decrypt client data, or make runtime network requests. See the Chinese quick start above for setup.
+合成测试夹具覆盖 QQ CSV/JSON/JSONL、Telegram JSON 自动识别与多会话、歧义格式、截断文件、坏行、重复 ID、按会话的时间覆盖不足、分页续读和结果截断。
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+

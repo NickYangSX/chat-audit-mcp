@@ -26,25 +26,31 @@ from .parsers.base import BaseChatParser, ParserError, ScanReport
 from .parsers.mock_csv import MockCSVParser
 from .parsers.qq_csv import QQCSVParser
 from .parsers.qq_json import QQJSONParser
+from .parsers.registry import (
+    AUTO_DETECTOR_VERSION,
+    AmbiguousFormatError,
+    PARSER_REGISTRY,
+    UnsupportedFormatError,
+    configured_parser,
+    detect_parser,
+)
+from .parsers.telegram_json import TelegramJSONParser
 
 
 # Runtime code uses local stdio and contains no API/HTTP calls.
 # Enforce the no-egress policy with an OS firewall or sandbox in deployment.
 PLUGIN_NETWORK_REQUESTS = 0
-PARSER_REGISTRY: dict[str, type[BaseChatParser]] = {
-    MockCSVParser.parser_id: MockCSVParser,
-    QQCSVParser.parser_id: QQCSVParser,
-    QQJSONParser.parser_id: QQJSONParser,
-}
-PARSER_NAME = os.getenv("CHAT_PARSER", "mock_csv").strip().lower()
-try:
-    PARSER_CLASS = PARSER_REGISTRY[PARSER_NAME]
-except KeyError as exc:
-    raise RuntimeError(
-        f"unsupported CHAT_PARSER {PARSER_NAME!r}; choose one of {sorted(PARSER_REGISTRY)}"
-    ) from exc
-PARSER_ID = PARSER_CLASS.parser_id
-PARSER_VERSION = PARSER_CLASS.parser_version
+PARSER_NAME = os.getenv("CHAT_PARSER", "auto").strip().lower()
+PARSER_CLASS = configured_parser(PARSER_NAME)
+PARSER_ID = PARSER_CLASS.parser_id if PARSER_CLASS else "auto"
+PARSER_VERSION = (
+    PARSER_CLASS.parser_version
+    if PARSER_CLASS
+    else "detector-" + AUTO_DETECTOR_VERSION + ":" + ",".join(
+        f"{name}={parser.parser_version}"
+        for name, parser in sorted(PARSER_REGISTRY.items())
+    )
+)
 PARSE_CACHE_TTL_SECONDS = 120
 MAX_PAGE_SIZE = 100
 MAX_MESSAGES_LIMIT = 5000
@@ -220,6 +226,8 @@ def _file_sha256(path: Path) -> str:
 def _canonical_binding(
     *,
     source_hash: str,
+    parser_id: str,
+    parser_version: str,
     chat_id: str,
     start_time: str,
     end_time: str,
@@ -231,8 +239,8 @@ def _canonical_binding(
     value = [
         SOURCE_ID,
         source_hash,
-        PARSER_ID,
-        PARSER_VERSION,
+        parser_id,
+        parser_version,
         chat_id,
         start_time,
         end_time,
@@ -260,6 +268,8 @@ def _encode_cursor(
     *,
     query_id: str,
     binding: str,
+    parser_id: str,
+    parser_version: str,
     offset: int,
     chat_id: str,
     start_time: str,
@@ -275,8 +285,8 @@ def _encode_cursor(
         "expires_at_unix": expires_at_unix,
         "query": {
             "query_id": query_id,
-            "parser_id": PARSER_ID,
-            "parser_version": PARSER_VERSION,
+            "parser_id": parser_id,
+            "parser_version": parser_version,
             "chat_id": chat_id,
             "start_time": start_time,
             "end_time": end_time,
@@ -313,8 +323,6 @@ def _decode_cursor(
         raise ValueError("query_id does not match cursor")
     expected_fields = {
         "query_id": query_id,
-        "parser_id": PARSER_ID,
-        "parser_version": PARSER_VERSION,
         "chat_id": chat_id,
         "start_time": start_time,
         "end_time": end_time,
@@ -326,6 +334,10 @@ def _decode_cursor(
     cursor_value = claims.get("query")
     if not isinstance(cursor_value, dict):
         raise ValueError("invalid cursor payload")
+    if not isinstance(cursor_value.get("parser_id"), str) or not isinstance(
+        cursor_value.get("parser_version"), str
+    ):
+        raise ValueError("cursor parser binding is missing")
     for key, expected_value in expected_fields.items():
         if cursor_value.get(key) != expected_value:
             raise ValueError("cursor does not match query")
@@ -333,12 +345,31 @@ def _decode_cursor(
     return claims
 
 
-def _new_parser() -> BaseChatParser:
-    return PARSER_CLASS(
+def _resolve_parser(path: Path) -> type[BaseChatParser]:
+    return PARSER_CLASS or detect_parser(path)
+
+
+def _cursor_parser_version(parser_class: type[BaseChatParser]) -> str:
+    if PARSER_CLASS is None:
+        return f"{parser_class.parser_version}+detector-{AUTO_DETECTOR_VERSION}"
+    return parser_class.parser_version
+
+
+def _new_parser(parser_class: type[BaseChatParser]) -> BaseChatParser:
+    return parser_class(
         source_id=SOURCE_ID,
         chat_id=CHAT_ID,
-        source_timezone=SOURCE_TIMEZONE,
+        source_timezone=(
+            "UTC" if getattr(parser_class, "platform", None) == "telegram"
+            else SOURCE_TIMEZONE
+        ),
     )
+
+
+def _platform_for(parser_class: type[BaseChatParser]) -> str:
+    if PLATFORM not in {"unknown", "auto"}:
+        return PLATFORM
+    return getattr(parser_class, "platform", PLATFORM)
 
 
 def _copy_report(report: ScanReport) -> ScanReport:
@@ -346,6 +377,11 @@ def _copy_report(report: ScanReport) -> ScanReport:
     values["warnings"] = list(report.warnings)
     values["warning_details"] = [dict(item) for item in report.warning_details]
     values["parse_error_timestamps"] = list(report.parse_error_timestamps)
+    values["parse_error_chat_ids"] = list(report.parse_error_chat_ids)
+    values["observed_time_ranges_by_chat"] = {
+        chat_id: dict(time_range)
+        for chat_id, time_range in report.observed_time_ranges_by_chat.items()
+    }
     return ScanReport(**values)
 
 
@@ -354,14 +390,20 @@ def _classify_parse_errors(
     *,
     start: datetime,
     end: datetime,
+    chat_id: str,
 ) -> dict[str, int]:
     """Classify skipped records without letting unrelated dated errors block a range."""
     in_scope = 0
     out_of_scope = 0
     scope_unknown = 0
     tracked = report.parse_error_timestamps[:report.parse_errors]
+    error_chat_ids = report.parse_error_chat_ids[:report.parse_errors]
 
-    for timestamp in tracked:
+    for index, timestamp in enumerate(tracked):
+        error_chat_id = error_chat_ids[index] if index < len(error_chat_ids) else None
+        if error_chat_id is not None and error_chat_id != chat_id:
+            out_of_scope += 1
+            continue
         if timestamp is None:
             scope_unknown += 1
             continue
@@ -464,6 +506,8 @@ def _failure(
     stage = {
         "INVALID_ARGUMENT": "argument_validation",
         "QUERY_ID_REQUIRED": "cursor_validation",
+        "FORMAT_AMBIGUOUS": "format_detection",
+        "FORMAT_UNSUPPORTED": "format_detection",
         "CHAT_NOT_ALLOWED": "authorization",
         "SOURCE_FILE_NOT_FOUND": "source_open",
         "FILE_CHANGED_DURING_QUERY": "source_validation",
@@ -560,27 +604,82 @@ def _failure(
 @mcp.tool()
 @audit_tool("list_allowed_chats")
 def list_allowed_chats() -> dict[str, Any]:
-    """List the user-selected local import and its conversation."""
+    """Discover and list the conversations present in the selected local file."""
     started_at = utc_now()
+    items: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    parser_id: str | None = None
+    parser_version: str | None = None
+    discovery_status = "failed"
+    path = _safe_source_path()
+    if not path.is_file():
+        warnings.append("The configured local source file does not exist.")
+    else:
+        try:
+            parser_class = _resolve_parser(path)
+            parser_id = parser_class.parser_id
+            parser_version = parser_class.parser_version
+            parser = _new_parser(parser_class)
+            messages = parser.parse(path)
+            descriptors = list(parser.chat_descriptors)
+            if not descriptors and not parser.supports_multiple_chats:
+                descriptors = [{
+                    "chat_id": CHAT_ID,
+                    "chat_name": CHAT_NAME,
+                    "chat_type": "group",
+                    "platform": _platform_for(parser_class),
+                }]
+            if parser.supports_multiple_chats and not descriptors:
+                descriptors = [
+                    {"chat_id": message["chat_id"], "chat_name": str(message["chat_id"]),
+                     "chat_type": "group", "platform": _platform_for(parser_class)}
+                    for message in messages
+                ]
+            seen_chat_ids: set[str] = set()
+            for descriptor in descriptors:
+                discovered_id = descriptor.get("chat_id")
+                if not discovered_id or discovered_id in seen_chat_ids:
+                    continue
+                seen_chat_ids.add(discovered_id)
+                items.append({
+                    "platform": _platform_for(parser_class),
+                    "workspace_id": f"local:{SOURCE_ID}",
+                    "source_id": SOURCE_ID,
+                    "chat_id": discovered_id,
+                    "chat_name": descriptor.get("chat_name") or discovered_id,
+                    "chat_type": descriptor.get("chat_type") or "group",
+                    "is_bot_member": None,
+                    "history_readable": True,
+                    "access_basis": "user_selected_local_file",
+                    "limitations": [
+                        "This describes the imported file, not complete platform history."
+                    ],
+                })
+            warnings.extend(parser.scan_report.warnings[:100])
+            discovery_status = "partial" if parser.scan_report.parse_errors else "complete"
+        except AmbiguousFormatError as exc:
+            warnings.append(str(exc))
+        except UnsupportedFormatError as exc:
+            warnings.append(str(exc))
+        except ParserError as exc:
+            warnings.append(str(exc))
+            parser_id = PARSER_CLASS.parser_id if PARSER_CLASS else None
+            parser_version = PARSER_CLASS.parser_version if PARSER_CLASS else None
+        except OSError:
+            warnings.append("The configured local source file could not be read.")
+
     return {
-        "items": [{
-            "platform": PLATFORM,
-            "workspace_id": f"local:{SOURCE_ID}",
-            "source_id": SOURCE_ID,
-            "chat_id": CHAT_ID,
-            "chat_name": CHAT_NAME,
-            "chat_type": "group",
-            "is_bot_member": None,
-            "history_readable": _safe_source_path().is_file(),
-            "access_basis": "user_selected_local_file",
-            "limitations": [
-                "This describes the imported file, not complete platform history."
-            ],
-        }],
+        "items": items,
         "page": {"has_more": False, "next_page_token": None},
         "access_context": {
             "principal_type": "local_user",
-            "scope_summary": "Only the configured local file is readable.",
+            "scope_summary": "Only conversations discovered in the configured local file are readable.",
+        },
+        "discovery": {
+            "status": discovery_status,
+            "parser_id": parser_id,
+            "parser_version": parser_version,
+            "warnings": warnings[:100],
         },
         "audit": {
             "started_at": started_at,
@@ -661,18 +760,6 @@ def get_messages_by_range(
         )
     query_id = query_id or f"q_{uuid.uuid4().hex}"
 
-    if chat_id != CHAT_ID:
-        return _failure(
-            code="CHAT_NOT_ALLOWED",
-            message="chat_id is not present in the configured local import.",
-            status="denied",
-            chat_id=chat_id,
-            start_time=normalized_start,
-            end_time=normalized_end,
-            query_id=query_id,
-            completeness_basis="access_denied",
-        )
-
     path = _safe_source_path()
     if not path.is_file():
         return _failure(
@@ -686,7 +773,9 @@ def get_messages_by_range(
             completeness_basis="source_file_not_found",
         )
 
-    # Validate the signed cursor and request binding before any full-file read.
+    # Validate a continuation before even sampling the local file. The cursor
+    # is signed and carries the selected parser identity; that identity is
+    # compared with auto detection below.
     cursor: dict[str, Any] | None = None
     if continuation_token is not None:
         try:
@@ -711,6 +800,71 @@ def get_messages_by_range(
                 completeness_basis="invalid_continuation_token",
             )
 
+    try:
+        parser_class = _resolve_parser(path)
+    except AmbiguousFormatError as exc:
+        return _failure(
+            code="FORMAT_AMBIGUOUS",
+            message=str(exc),
+            status="failed",
+            chat_id=chat_id,
+            start_time=normalized_start,
+            end_time=normalized_end,
+            query_id=query_id,
+            completeness_basis="format_ambiguous",
+        )
+    except UnsupportedFormatError as exc:
+        return _failure(
+            code="FORMAT_UNSUPPORTED",
+            message=str(exc),
+            status="failed",
+            chat_id=chat_id,
+            start_time=normalized_start,
+            end_time=normalized_end,
+            query_id=query_id,
+            completeness_basis="format_unsupported",
+        )
+    except OSError:
+        return _failure(
+            code="SOURCE_READ_FAILED",
+            message="The configured local source could not be inspected.",
+            status="failed",
+            chat_id=chat_id,
+            start_time=normalized_start,
+            end_time=normalized_end,
+            query_id=query_id,
+            completeness_basis="source_read_failed",
+        )
+
+    if cursor is not None:
+        query_claims = cursor.get("query", {})
+        if (
+            query_claims.get("parser_id") != parser_class.parser_id
+            or query_claims.get("parser_version") != _cursor_parser_version(parser_class)
+        ):
+            return _failure(
+                code="INVALID_CONTINUATION_TOKEN",
+                message="The cursor parser identity does not match the selected file format.",
+                status="failed",
+                chat_id=chat_id,
+                start_time=normalized_start,
+                end_time=normalized_end,
+                query_id=query_id,
+                completeness_basis="invalid_continuation_token",
+            )
+
+    if not parser_class.supports_multiple_chats and chat_id != CHAT_ID:
+        return _failure(
+            code="CHAT_NOT_ALLOWED",
+            message="chat_id is not present in the configured local import.",
+            status="denied",
+            chat_id=chat_id,
+            start_time=normalized_start,
+            end_time=normalized_end,
+            query_id=query_id,
+            completeness_basis="access_denied",
+        )
+
     started_at = utc_now()
     cache_hit = False
     try:
@@ -725,6 +879,8 @@ def get_messages_by_range(
 
         binding = _canonical_binding(
             source_hash=source_hash,
+            parser_id=parser_class.parser_id,
+            parser_version=_cursor_parser_version(parser_class),
             chat_id=chat_id,
             start_time=normalized_start,
             end_time=normalized_end,
@@ -758,7 +914,7 @@ def get_messages_by_range(
 
         cached = _get_cached_query(binding, source_hash)
         if cached is None:
-            parser = _new_parser()
+            parser = _new_parser(parser_class)
             all_messages = parser.parse(path)
             report = parser.scan_report
             stat_after_parse = path.stat()
@@ -767,6 +923,23 @@ def get_messages_by_range(
                 or stat_before.st_mtime_ns != stat_after_parse.st_mtime_ns
             ):
                 raise FileChangedError
+
+            if parser.supports_multiple_chats:
+                allowed_chat_ids = {
+                    item.get("chat_id") for item in parser.chat_descriptors
+                    if item.get("chat_id")
+                }
+                if chat_id not in allowed_chat_ids:
+                    return _failure(
+                        code="CHAT_NOT_ALLOWED",
+                        message="chat_id is not present in the configured local export.",
+                        status="denied",
+                        chat_id=chat_id,
+                        start_time=normalized_start,
+                        end_time=normalized_end,
+                        query_id=query_id,
+                        completeness_basis="access_denied",
+                    )
 
             matched = [
                 message for message in all_messages
@@ -844,6 +1017,8 @@ def get_messages_by_range(
         next_token = _encode_cursor(
             query_id=query_id,
             binding=binding,
+            parser_id=parser_class.parser_id,
+            parser_version=_cursor_parser_version(parser_class),
             offset=page_end,
             chat_id=chat_id,
             start_time=normalized_start,
@@ -853,14 +1028,13 @@ def get_messages_by_range(
             expires_at_unix=cursor_expiry,
         )
 
-    observed = (
-        {
-            "first": report.first_observed_at,
-            "last": report.last_observed_at,
-        }
-        if report.first_observed_at is not None
-        else None
-    )
+    observed = report.observed_time_ranges_by_chat.get(chat_id)
+    if observed is None and not parser_class.supports_multiple_chats:
+        observed = (
+            {"first": report.first_observed_at, "last": report.last_observed_at}
+            if report.first_observed_at is not None
+            else None
+        )
     observed_covers = bool(
         observed
         and parse_utc(observed["first"]) <= start
@@ -872,7 +1046,9 @@ def get_messages_by_range(
         and parse_utc(SOURCE_COVERAGE_RANGE["end_time"]) >= end
     )
     time_coverage_proven = observed_covers and declared_covers
-    parse_error_counts = _classify_parse_errors(report, start=start, end=end)
+    parse_error_counts = _classify_parse_errors(
+        report, start=start, end=end, chat_id=chat_id
+    )
     parse_errors = report.parse_errors > 0
     relevant_parse_errors = (
         parse_error_counts["in_scope_parse_errors"]
@@ -942,7 +1118,7 @@ def get_messages_by_range(
         "query_id": query_id,
         "receipt_id": f"r_{query_id}",
         "boundary": {
-            "platform": PLATFORM,
+            "platform": _platform_for(parser_class),
             "workspace_id": f"local:{SOURCE_ID}",
             "source_mode": "local_file",
             "source_id": SOURCE_ID,
@@ -973,8 +1149,8 @@ def get_messages_by_range(
                 "observed_bounds_cover_request": observed_covers,
                 "declared_range_covers_request": declared_covers,
                 "time_coverage_proven": time_coverage_proven,
-                "parser_id": PARSER_ID,
-                "parser_version": PARSER_VERSION,
+                "parser_id": parser_class.parser_id,
+                "parser_version": parser_class.parser_version,
                 "parsed_cache_hit": cache_hit,
                 "records_scanned_this_call": (
                     0 if cache_hit else report.records_scanned
@@ -1012,7 +1188,9 @@ def summarize_chat_range(chat_id: str, start_time: str, end_time: str) -> str:
     return f"""Summarize chat `{chat_id}` for the half-open UTC interval
 [{start_time}, {end_time}). Use only results from this MCP server.
 
-1. Call `list_allowed_chats` if the selected chat is ambiguous.
+1. Call `list_allowed_chats` if the selected chat is ambiguous. Select only a
+   returned chat. If discovery.status is failed, surface its warning and ask
+   the user to configure an explicit CHAT_PARSER; do not guess.
 2. Call `get_messages_by_range` with the requested bounds. If a continuation
    token is returned, repeat with the same query_id, bounds, page_size, and
    max_messages until all available pages are read or continuation is stopped.
@@ -1021,9 +1199,9 @@ def summarize_chat_range(chat_id: str, start_time: str, end_time: str) -> str:
    can_continue, and warnings.
 4. For a local file, EOF alone is insufficient. A complete scope requires EOF,
    zero in-scope and scope-unknown parse errors, all matching pages, declared
-   coverage containing the request, observed first timestamp <= start_time,
-   and observed last timestamp >= end_time. The source's full platform-history
-   coverage remains unknown.
+   coverage containing the request, and the selected chat's observed first
+   timestamp <= start_time and last timestamp >= end_time. The source's full
+   platform-history coverage remains unknown.
 5. If fetch_status is not complete, is_truncated is true, or
    complete_for_requested_scope is false, put an explicit warning on the first
    line. If completeness_basis is file_time_coverage_partial, state that the

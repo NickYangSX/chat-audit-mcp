@@ -61,10 +61,10 @@ class MockCSVParser(BaseChatParser):
                     native_id = clean["消息ID"] or None
                 except (KeyError, ParserError, TypeError):
                     # Do not log or echo the raw row; it may contain chat text.
-                    self.scan_report.record_parse_error()
+                    self.scan_report.record_parse_error(chat_id=self.chat_id)
                     continue
 
-                self.scan_report.observe(timestamp)
+                self.scan_report.observe(timestamp, chat_id=self.chat_id)
                 message_id = native_id or f"local:{self.source_id}:row:{record_index}"
                 messages.append({
                     "message_id": message_id,

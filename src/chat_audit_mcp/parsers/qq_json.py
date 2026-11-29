@@ -30,7 +30,7 @@ class QQJSONParser(QQExportParserBase):
                             record = json.loads(line)
                         except json.JSONDecodeError:
                             self.scan_report.records_scanned += 1
-                            self.scan_report.record_parse_error()
+                            self.scan_report.record_parse_error(chat_id=self.chat_id)
                             self._warn(
                                 line_number,
                                 "malformed JSONL record",

@@ -123,6 +123,7 @@
             "SOURCE_FILE_NOT_FOUND", "SOURCE_READ_FAILED", "PARSE_FAILED",
             "FILE_CHANGED_DURING_QUERY", "INVALID_CONTINUATION_TOKEN",
             "MALFORMED_RECORD", "FILE_TIME_COVERAGE_PARTIAL",
+            "FORMAT_AMBIGUOUS", "FORMAT_UNSUPPORTED",
             "MAX_MESSAGES_REACHED", "INTERNAL_ERROR"
           ]
         },
@@ -201,6 +202,7 @@
                 "stopped_at_message_limit", "parse_failed", "source_file_not_found",
                 "source_read_failed", "file_changed_during_query",
                 "invalid_argument", "invalid_continuation_token", "query_id_required",
+                "format_ambiguous", "format_unsupported",
                 "access_denied", "internal_error", "request_failed"
               ]
             },
@@ -286,7 +288,7 @@
     },
     "listAllowedChatsOutput": {
       "type": "object",
-      "required": ["items", "page", "access_context", "audit"],
+      "required": ["items", "page", "access_context", "discovery", "audit"],
       "properties": {
         "items": {
           "type": "array",
@@ -323,6 +325,17 @@
           "properties": {
             "principal_type": { "type": "string" },
             "scope_summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "discovery": {
+          "type": "object",
+          "required": ["status", "parser_id", "parser_version", "warnings"],
+          "properties": {
+            "status": { "enum": ["complete", "partial", "failed"] },
+            "parser_id": { "type": ["string", "null"] },
+            "parser_version": { "type": ["string", "null"] },
+            "warnings": { "type": "array", "items": { "type": "string" }, "maxItems": 100 }
           },
           "additionalProperties": false
         },

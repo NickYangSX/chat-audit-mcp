@@ -45,6 +45,8 @@ DEFAULT_COLUMNS: dict[str, tuple[str, ...]] = {
 class QQExportParserBase(BaseChatParser):
     """Shared record mapping for user-exported QQ JSON, JSONL and CSV."""
 
+    platform = "qq-export"
+
     def __init__(
         self,
         *,
@@ -278,7 +280,7 @@ class QQExportParserBase(BaseChatParser):
             if not text.strip() and not attachments:
                 raise ParserError("missing content and attachments")
         except ParserError as exc:
-            self.scan_report.record_parse_error(timestamp)
+            self.scan_report.record_parse_error(timestamp, chat_id=self.chat_id)
             reason = {
                 "invalid timestamp": "timestamp could not be parsed",
                 "timestamp fields disagree": "timestamp fields disagree",
@@ -329,7 +331,7 @@ class QQExportParserBase(BaseChatParser):
         if not message_type:
             message_type = "attachment" if attachments else "text"
 
-        self.scan_report.observe(timestamp)
+        self.scan_report.observe(timestamp, chat_id=self.chat_id)
         return {
             "message_id": message_id,
             "chat_id": self.chat_id,
@@ -369,7 +371,7 @@ class QQExportParserBase(BaseChatParser):
     ) -> dict[str, Any] | None:
         self.scan_report.records_scanned += 1
         if not isinstance(value, Mapping):
-            self.scan_report.record_parse_error()
+            self.scan_report.record_parse_error(chat_id=self.chat_id)
             self._warn(
                 line_number,
                 "record is not a JSON object",

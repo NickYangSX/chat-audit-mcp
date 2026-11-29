@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,6 +208,120 @@ class LocalQueryTests(unittest.TestCase):
         self.assertEqual(source_scan["scope_unknown_parse_errors"], 0)
         self.assertEqual(integrity["completeness_category"], "record_errors")
         self.assertFalse(integrity["complete_for_requested_scope"])
+
+    def test_auto_telegram_file_discovers_chats_and_paginates_with_chat_scoped_coverage(self) -> None:
+        server.SOURCE_PATH = FIXTURES / "telegram_export.synthetic.json"
+        server.CHAT_ID = "configured-fallback"
+        server.PLATFORM = "unknown"
+        # Telegram's naive Desktop export date values are UTC. This source
+        # timezone is intentionally non-UTC to ensure QQ's setting does not
+        # shift Telegram messages.
+        server.SOURCE_TIMEZONE = "Asia/Shanghai"
+        server.PARSER_CLASS = None
+        server.SOURCE_COVERAGE_RANGE = {
+            "start_time": "2026-11-27T08:00:00Z",
+            "end_time": "2026-11-27T11:00:00Z",
+        }
+        self.clear_cache()
+
+        discovery = server.list_allowed_chats()
+        self.assertEqual(discovery["discovery"]["status"], "partial")
+        self.assertEqual(discovery["discovery"]["parser_id"], "telegram_json")
+        self.assertEqual(
+            [item["chat_id"] for item in discovery["items"]],
+            [
+                "telegram:private_group:101",
+                "telegram:private_group:202",
+                "telegram:private_group:303",
+            ],
+        )
+        self.assertEqual(discovery["items"][0]["chat_name"], "合成测试群 Alpha")
+
+        first = server.get_messages_by_range(
+            chat_id="telegram:private_group:101",
+            start_time=START,
+            end_time=END,
+            page_size=2,
+            max_messages=10,
+        )
+        self.assertEqual([item["message_id"] for item in first["messages"]], ["2", "3"])
+        self.assertEqual(first["boundary"]["platform"], "telegram")
+        self.assertEqual(first["integrity"]["fetch_status"], "partial")
+        self.assertTrue(first["integrity"]["can_continue"])
+
+        second = server.get_messages_by_range(
+            chat_id="telegram:private_group:101",
+            start_time=START,
+            end_time=END,
+            page_size=2,
+            max_messages=10,
+            query_id=first["query_id"],
+            continuation_token=first["integrity"]["next_page_token"],
+        )
+        self.assertEqual(len(second["messages"]), 1)
+        self.assertEqual(second["messages"][0]["source"]["id_kind"], "derived")
+        self.assertEqual(second["integrity"]["fetch_status"], "complete")
+        self.assertTrue(second["integrity"]["complete_for_requested_scope"])
+        self.assertEqual(second["integrity"]["source_scan"]["out_of_scope_parse_errors"], 1)
+        self.assertNotIn("半开区间终点", str(first["messages"] + second["messages"]))
+
+        beta = server.get_messages_by_range(
+            chat_id="telegram:private_group:202",
+            start_time=START,
+            end_time=END,
+            page_size=10,
+            max_messages=10,
+        )
+        self.assertEqual(beta["integrity"]["completeness_basis"], "file_time_coverage_partial")
+        self.assertFalse(beta["integrity"]["complete_for_requested_scope"])
+
+        denied = server.get_messages_by_range(
+            chat_id="telegram:private_group:999",
+            start_time=START,
+            end_time=END,
+        )
+        self.assertEqual(denied["failure_reasons"][0]["code"], "CHAT_NOT_ALLOWED")
+
+    def test_auto_detection_returns_structured_errors_for_ambiguous_and_truncated_files(self) -> None:
+        server.PARSER_CLASS = None
+        server.SOURCE_COVERAGE_RANGE = None
+        server.SOURCE_PATH = FIXTURES / "ambiguous_export.synthetic.json"
+        ambiguous = server.get_messages_by_range(
+            chat_id="synthetic-chat", start_time=START, end_time=END,
+        )
+        self.assertEqual(ambiguous["failure_reasons"][0]["code"], "FORMAT_AMBIGUOUS")
+        self.assertIn("Set CHAT_PARSER explicitly", ambiguous["failure_reasons"][0]["message"])
+        discovery = server.list_allowed_chats()
+        self.assertEqual(discovery["discovery"]["status"], "failed")
+        self.assertEqual(discovery["items"], [])
+        self.assertTrue(any("matches both QQ and Telegram" in item for item in discovery["discovery"]["warnings"]))
+
+        server.SOURCE_PATH = FIXTURES / "telegram_export.truncated.synthetic.json"
+        truncated = server.get_messages_by_range(
+            chat_id="telegram:private_group:301", start_time=START, end_time=END,
+        )
+        self.assertEqual(truncated["failure_reasons"][0]["code"], "PARSE_FAILED")
+
+        with tempfile.TemporaryDirectory() as directory:
+            unsupported_path = Path(directory) / "export.bin"
+            unsupported_path.write_bytes(b"synthetic")
+            server.SOURCE_PATH = unsupported_path
+            unsupported = server.get_messages_by_range(
+                chat_id="synthetic-chat", start_time=START, end_time=END,
+            )
+        self.assertEqual(unsupported["failure_reasons"][0]["code"], "FORMAT_UNSUPPORTED")
+
+    def test_invalid_cursor_is_rejected_before_auto_detection_reads_file(self) -> None:
+        server.PARSER_CLASS = None
+        with patch.object(server, "_resolve_parser", side_effect=AssertionError("file sniff must not run")):
+            result = server.get_messages_by_range(
+                chat_id="synthetic-chat",
+                start_time=START,
+                end_time=END,
+                query_id="q_invalid_cursor",
+                continuation_token="not-a-valid-cursor",
+            )
+        self.assertEqual(result["failure_reasons"][0]["code"], "INVALID_CONTINUATION_TOKEN")
 
     def test_limit_failure_receipt_keeps_result_limit_classification(self) -> None:
         result = server._failure(

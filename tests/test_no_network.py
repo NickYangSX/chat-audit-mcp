@@ -91,6 +91,17 @@ class NoNetworkRegressionTests(unittest.TestCase):
             )
             server.SOURCE_PATH = original_path
 
+            # Auto detection and multi-chat discovery must remain local-only.
+            server.PARSER_CLASS = None
+            server.SOURCE_PATH = fixtures / "telegram_export.synthetic.json"
+            discovery = server.list_allowed_chats()
+            if discovery["discovery"]["parser_id"] != "telegram_json":
+                raise SystemExit("automatic Telegram JSON detection failed")
+            server.get_messages_by_range(
+                chat_id="telegram:private_group:101",
+                start_time=start, end_time=end, page_size=1, max_messages=20,
+            )
+
             if violations:
                 raise SystemExit("forbidden audit events: " + ", ".join(violations))
             print("NO_NETWORK_AUDIT_OK")
