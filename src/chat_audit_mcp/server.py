@@ -731,7 +731,7 @@ def get_messages_by_range(
                 if message["chat_id"] == chat_id
                 and start <= parse_utc(message["timestamp"]) < end
             ]
-            matched.sort(key=lambda message: message["timestamp"])
+            matched.sort(key=lambda message: parse_utc(message["timestamp"]))
             _put_cached_query(binding, source_hash, matched, report)
         else:
             cache_hit = True
