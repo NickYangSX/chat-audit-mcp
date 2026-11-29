@@ -22,9 +22,21 @@ class ScanReport:
     warnings: list[str] = field(default_factory=list)
 
     def observe(self, timestamp: str) -> None:
-        if self.first_observed_at is None or timestamp < self.first_observed_at:
+        observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        observed = observed.astimezone(timezone.utc)
+        first = (
+            datetime.fromisoformat(self.first_observed_at.replace("Z", "+00:00"))
+            if self.first_observed_at is not None
+            else None
+        )
+        last = (
+            datetime.fromisoformat(self.last_observed_at.replace("Z", "+00:00"))
+            if self.last_observed_at is not None
+            else None
+        )
+        if first is None or observed < first:
             self.first_observed_at = timestamp
-        if self.last_observed_at is None or timestamp > self.last_observed_at:
+        if last is None or observed > last:
             self.last_observed_at = timestamp
 
 
