@@ -160,9 +160,53 @@ class LocalQueryTests(unittest.TestCase):
 
         self.assertTrue(integrity["source_scan"]["eof_reached"])
         self.assertEqual(integrity["source_scan"]["parse_errors"], 1)
+        self.assertEqual(integrity["source_scan"]["in_scope_parse_errors"], 0)
+        self.assertEqual(integrity["source_scan"]["out_of_scope_parse_errors"], 0)
+        self.assertEqual(integrity["source_scan"]["scope_unknown_parse_errors"], 1)
         self.assertEqual(integrity["completeness_category"], "record_errors")
         self.assertFalse(integrity["complete_for_requested_scope"])
         self.assertTrue(any("timestamp could not be parsed" in warning for warning in integrity["warnings"]))
+
+    def test_parse_error_with_timestamp_outside_scope_does_not_block_query(self) -> None:
+        import json
+
+        self.path.write_text(json.dumps({"messages": [
+            {"timestamp": "2026-11-27T07:00:00Z", "sender": "合成", "text": "范围外有效消息"},
+            {"timestamp": "2026-11-27T07:30:00Z", "sender": "合成", "text": ""},
+            {"timestamp": "2026-11-27T08:00:00Z", "sender": "合成", "text": "左边界覆盖消息"},
+            {"timestamp": "2026-11-27T09:15:00Z", "sender": "合成", "text": "窗口内消息"},
+            {"timestamp": "2026-11-27T11:00:00Z", "sender": "合成", "text": "右侧覆盖消息"},
+        ]}, ensure_ascii=False), encoding="utf-8")
+
+        result = self.query(page_size=50, max_messages=50)
+        integrity = result["integrity"]
+        source_scan = integrity["source_scan"]
+
+        self.assertEqual(source_scan["parse_errors"], 1)
+        self.assertEqual(source_scan["in_scope_parse_errors"], 0)
+        self.assertEqual(source_scan["out_of_scope_parse_errors"], 1)
+        self.assertEqual(source_scan["scope_unknown_parse_errors"], 0)
+        self.assertEqual(integrity["fetch_status"], "complete")
+        self.assertTrue(integrity["complete_for_requested_scope"])
+
+    def test_parse_error_with_timestamp_inside_scope_blocks_completeness(self) -> None:
+        import json
+
+        self.path.write_text(json.dumps({"messages": [
+            {"timestamp": "2026-11-27T08:00:00Z", "sender": "合成", "text": "左边界覆盖消息"},
+            {"timestamp": "2026-11-27T09:30:00Z", "sender": "合成", "text": ""},
+            {"timestamp": "2026-11-27T11:00:00Z", "sender": "合成", "text": "右侧覆盖消息"},
+        ]}, ensure_ascii=False), encoding="utf-8")
+
+        result = self.query(page_size=50, max_messages=50)
+        integrity = result["integrity"]
+        source_scan = integrity["source_scan"]
+
+        self.assertEqual(source_scan["in_scope_parse_errors"], 1)
+        self.assertEqual(source_scan["out_of_scope_parse_errors"], 0)
+        self.assertEqual(source_scan["scope_unknown_parse_errors"], 0)
+        self.assertEqual(integrity["completeness_category"], "record_errors")
+        self.assertFalse(integrity["complete_for_requested_scope"])
 
     def test_limit_failure_receipt_keeps_result_limit_classification(self) -> None:
         result = server._failure(

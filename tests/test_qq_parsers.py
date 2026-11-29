@@ -40,6 +40,19 @@ class QQParserTests(unittest.TestCase):
         self.assertIsNone(duplicate["thread"]["thread_id"])
         self.assertTrue(any("timestamp could not be parsed" in item for item in parser.scan_report.warnings))
         self.assertTrue(any("duplicate native message ID" in item for item in parser.scan_report.warnings))
+        duplicate_warning = next(
+            item for item in parser.scan_report.warning_details
+            if "duplicate native message ID" in item["reason"]
+        )
+        self.assertEqual(duplicate_warning["record_index"], 4)
+        self.assertEqual(duplicate_warning["physical_line"], 5)
+        self.assertEqual(duplicate_warning["message_id"], duplicate["message_id"])
+        duplicate_warning_text = next(
+            item for item in parser.scan_report.warnings
+            if "duplicate native message ID" in item
+        )
+        self.assertIn("record_index=4", duplicate_warning_text)
+        self.assertIn("physical_line=5", duplicate_warning_text)
 
     def test_json_export_envelope_and_attachment_path_redaction(self) -> None:
         parser = QQJSONParser(

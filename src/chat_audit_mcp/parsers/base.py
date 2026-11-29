@@ -16,10 +16,17 @@ class ScanReport:
     records_scanned: int = 0
     records_skipped: int = 0
     parse_errors: int = 0
+    parse_error_timestamps: list[str | None] = field(default_factory=list)
     eof_reached: bool = False
     first_observed_at: str | None = None
     last_observed_at: str | None = None
     warnings: list[str] = field(default_factory=list)
+    warning_details: list[dict[str, Any]] = field(default_factory=list)
+
+    def record_parse_error(self, timestamp: str | None = None) -> None:
+        self.records_skipped += 1
+        self.parse_errors += 1
+        self.parse_error_timestamps.append(timestamp)
 
     def observe(self, timestamp: str) -> None:
         observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))

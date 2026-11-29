@@ -30,9 +30,12 @@ class QQJSONParser(QQExportParserBase):
                             record = json.loads(line)
                         except json.JSONDecodeError:
                             self.scan_report.records_scanned += 1
-                            self.scan_report.records_skipped += 1
-                            self.scan_report.parse_errors += 1
-                            self._warn(line_number, "malformed JSONL record")
+                            self.scan_report.record_parse_error()
+                            self._warn(
+                                line_number,
+                                "malformed JSONL record",
+                                record_index=record_index,
+                            )
                             continue
                         normalized = self._accept_record(
                             record,
@@ -75,7 +78,7 @@ class QQJSONParser(QQExportParserBase):
             normalized = self._accept_record(
                 record,
                 record_index=index,
-                line_number=index,
+                line_number=None,
                 seen_ids=seen_ids,
             )
             if normalized is not None:

@@ -73,13 +73,33 @@ class QQExportParserBase(BaseChatParser):
         self.scan_report = ScanReport()
         self.warnings = []
 
-    def _warn(self, row_number: int, reason: str) -> None:
-        warning = f"row {row_number}: {reason}"
+    def _warn(
+        self,
+        line_number: int | None,
+        reason: str,
+        *,
+        record_index: int,
+        message_id: str | None = None,
+    ) -> None:
+        # record_index is the stable one-based source-record ordinal;
+        # line_number is a physical line only when the format exposes one.
+        location = [f"record_index={record_index}"]
+        if line_number is not None:
+            location.append(f"physical_line={line_number}")
+        if message_id is not None:
+            location.append(f"message_id={message_id}")
+        warning = f"{'; '.join(location)}: {reason}"
         # Bound memory and stderr output for pathological files; never retain
         # row text. The server can add up to three query-level warnings later.
         if len(self.warnings) < MAX_RECORDED_WARNINGS:
             self.warnings.append(warning)
             self.scan_report.warnings.append(warning)
+            self.scan_report.warning_details.append({
+                "record_index": record_index,
+                "physical_line": line_number,
+                "message_id": message_id,
+                "reason": reason,
+            })
             logger.warning("%s %s", self.parser_id, warning)
 
     def _value(self, record: Mapping[str, Any], field: str) -> Any:
@@ -239,9 +259,10 @@ class QQExportParserBase(BaseChatParser):
         record: Mapping[str, Any],
         *,
         record_index: int,
-        line_number: int,
+        line_number: int | None,
         seen_ids: set[str],
     ) -> dict[str, Any] | None:
+        timestamp: str | None = None
         try:
             timestamp, timestamp_warning = self._timestamp(record)
             sender_value = self._value(record, "sender")
@@ -257,33 +278,50 @@ class QQExportParserBase(BaseChatParser):
             if not text.strip() and not attachments:
                 raise ParserError("missing content and attachments")
         except ParserError as exc:
-            self.scan_report.records_skipped += 1
-            self.scan_report.parse_errors += 1
+            self.scan_report.record_parse_error(timestamp)
             reason = {
                 "invalid timestamp": "timestamp could not be parsed",
                 "timestamp fields disagree": "timestamp fields disagree",
             }.get(str(exc), str(exc))
-            self._warn(line_number, reason)
+            self._warn(
+                line_number,
+                reason,
+                record_index=record_index,
+            )
             return None
 
         if timestamp_warning:
-            self._warn(line_number, timestamp_warning)
+            self._warn(
+                line_number,
+                timestamp_warning,
+                record_index=record_index,
+            )
         text, path_redacted = self._redact_local_paths(text, raw_attachments)
         if path_redacted:
-            self._warn(line_number, "local attachment path redacted from message text")
+            self._warn(
+                line_number,
+                "local attachment path redacted from message text",
+                record_index=record_index,
+            )
 
         native_value = self._value(record, "native_id")
         native_id = str(native_value).strip() if native_value is not None else ""
-        if native_id and native_id not in seen_ids:
+        duplicate_native_id = bool(native_id and native_id in seen_ids)
+        if native_id and not duplicate_native_id:
             message_id = native_id
             id_kind = "native"
         else:
-            if native_id:
-                self._warn(line_number, "duplicate native message ID; using a row-scoped ID")
             message_id = self._derived_message_id(record_index)
             id_kind = "derived"
             while message_id in seen_ids:
                 message_id += "_duplicate"
+        if duplicate_native_id:
+            self._warn(
+                line_number,
+                "duplicate native message ID; using a row-scoped ID",
+                record_index=record_index,
+                message_id=message_id,
+            )
         seen_ids.add(message_id)
 
         raw_type = self._value(record, "message_type")
@@ -326,14 +364,17 @@ class QQExportParserBase(BaseChatParser):
         value: Any,
         *,
         record_index: int,
-        line_number: int,
+        line_number: int | None,
         seen_ids: set[str],
     ) -> dict[str, Any] | None:
         self.scan_report.records_scanned += 1
         if not isinstance(value, Mapping):
-            self.scan_report.records_skipped += 1
-            self.scan_report.parse_errors += 1
-            self._warn(line_number, "record is not a JSON object")
+            self.scan_report.record_parse_error()
+            self._warn(
+                line_number,
+                "record is not a JSON object",
+                record_index=record_index,
+            )
             return None
         return self._normalize_record(
             value,

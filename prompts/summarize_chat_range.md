@@ -21,11 +21,17 @@ For local_file sources, EOF alone does not prove time-window coverage.
 complete_for_requested_scope may be treated as true only if all are true:
 
 - eof_reached is true;
-- parse_errors is zero;
+- in_scope_parse_errors is zero;
+- scope_unknown_parse_errors is zero;
 - has_more is false;
 - declared_coverage_range contains the requested [start_time, end_time);
 - source_scan.observed_message_time_range.first is at or before start_time;
 - source_scan.observed_message_time_range.last is at or after end_time.
+
+`parse_errors` is a whole-file quality count. Errors proven to be outside the
+requested interval do not block this query, but unknown-scope errors do. Use
+`warning_details.record_index` to locate the record ordinal and
+`warning_details.physical_line` only when the source format reports one.
 
 If fetch_status is not complete, is_truncated is true, or
 complete_for_requested_scope is false, the first line of the answer must be an

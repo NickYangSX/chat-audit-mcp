@@ -209,13 +209,33 @@
               "type": "object",
               "required": [
                 "records_scanned", "records_skipped", "parse_errors", "eof_reached",
-                "warnings", "observed_message_time_range", "declared_coverage_range", "time_coverage_proven"
+                "in_scope_parse_errors", "out_of_scope_parse_errors",
+                "scope_unknown_parse_errors", "warnings", "warning_details",
+                "observed_message_time_range", "declared_coverage_range", "time_coverage_proven"
               ],
               "properties": {
                 "records_scanned": { "type": "integer", "minimum": 0 },
                 "records_skipped": { "type": "integer", "minimum": 0 },
                 "parse_errors": { "type": "integer", "minimum": 0 },
+                "in_scope_parse_errors": { "type": "integer", "minimum": 0 },
+                "out_of_scope_parse_errors": { "type": "integer", "minimum": 0 },
+                "scope_unknown_parse_errors": { "type": "integer", "minimum": 0 },
                 "warnings": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+                "warning_details": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "required": ["record_index", "physical_line", "message_id", "reason"],
+                    "properties": {
+                      "record_index": { "type": "integer", "minimum": 1 },
+                      "physical_line": { "type": ["integer", "null"], "minimum": 1 },
+                      "message_id": { "type": ["string", "null"] },
+                      "reason": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  }
+                },
                 "eof_reached": { "type": "boolean" },
                 "observed_message_time_range": {
                   "oneOf": [

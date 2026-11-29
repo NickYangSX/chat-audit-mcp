@@ -344,7 +344,45 @@ def _new_parser() -> BaseChatParser:
 def _copy_report(report: ScanReport) -> ScanReport:
     values = vars(report).copy()
     values["warnings"] = list(report.warnings)
+    values["warning_details"] = [dict(item) for item in report.warning_details]
+    values["parse_error_timestamps"] = list(report.parse_error_timestamps)
     return ScanReport(**values)
+
+
+def _classify_parse_errors(
+    report: ScanReport,
+    *,
+    start: datetime,
+    end: datetime,
+) -> dict[str, int]:
+    """Classify skipped records without letting unrelated dated errors block a range."""
+    in_scope = 0
+    out_of_scope = 0
+    scope_unknown = 0
+    tracked = report.parse_error_timestamps[:report.parse_errors]
+
+    for timestamp in tracked:
+        if timestamp is None:
+            scope_unknown += 1
+            continue
+        try:
+            in_requested_scope = start <= parse_utc(timestamp) < end
+        except (ValueError, TypeError, AttributeError):
+            scope_unknown += 1
+            continue
+        if in_requested_scope:
+            in_scope += 1
+        else:
+            out_of_scope += 1
+
+    # Third-party/future parsers that only report an aggregate count provide no
+    # evidence to scope those errors, so treat the untracked records as unknown.
+    scope_unknown += max(report.parse_errors - len(tracked), 0)
+    return {
+        "in_scope_parse_errors": in_scope,
+        "out_of_scope_parse_errors": out_of_scope,
+        "scope_unknown_parse_errors": scope_unknown,
+    }
 
 
 def _expire_query_cache(binding: str, source_hash: str, expires_at: float) -> None:
@@ -479,7 +517,11 @@ def _failure(
                 "records_scanned": 0,
                 "records_skipped": 0,
                 "parse_errors": 0,
+                "in_scope_parse_errors": 0,
+                "out_of_scope_parse_errors": 0,
+                "scope_unknown_parse_errors": 0,
                 "warnings": [],
+                "warning_details": [],
                 "eof_reached": False,
                 "observed_message_time_range": None,
                 "declared_coverage_range": SOURCE_COVERAGE_RANGE,
@@ -830,11 +872,16 @@ def get_messages_by_range(
         and parse_utc(SOURCE_COVERAGE_RANGE["end_time"]) >= end
     )
     time_coverage_proven = observed_covers and declared_covers
+    parse_error_counts = _classify_parse_errors(report, start=start, end=end)
     parse_errors = report.parse_errors > 0
+    relevant_parse_errors = (
+        parse_error_counts["in_scope_parse_errors"]
+        + parse_error_counts["scope_unknown_parse_errors"]
+    )
 
     assessment = assess_completeness(
         source_exhausted=report.eof_reached,
-        record_errors=report.parse_errors,
+        record_errors=relevant_parse_errors,
         scope_coverage_proven=time_coverage_proven,
         results_exhausted=not has_more,
         result_limit_reached=cap_reached,
@@ -865,11 +912,14 @@ def get_messages_by_range(
         warnings.append("max_messages was reached; more matching rows were omitted.")
 
     failure_reasons: list[dict[str, Any]] = []
-    if parse_errors:
+    if relevant_parse_errors:
         failure_reasons.append({
             "code": "MALFORMED_RECORD",
             "stage": "parse",
-            "message": "One or more rows were skipped because required fields could not be parsed.",
+            "message": (
+                "One or more source records in or potentially overlapping the "
+                "requested interval could not be parsed."
+            ),
             "retryable": False,
         })
     if not time_coverage_proven:
@@ -914,7 +964,9 @@ def get_messages_by_range(
                 "records_scanned": report.records_scanned,
                 "records_skipped": report.records_skipped,
                 "parse_errors": report.parse_errors,
+                **parse_error_counts,
                 "warnings": list(report.warnings),
+                "warning_details": [dict(item) for item in report.warning_details],
                 "eof_reached": report.eof_reached,
                 "observed_message_time_range": observed,
                 "declared_coverage_range": SOURCE_COVERAGE_RANGE,
@@ -968,9 +1020,10 @@ def summarize_chat_range(chat_id: str, start_time: str, end_time: str) -> str:
    complete_for_requested_scope, completeness_basis, source_scan, has_more,
    can_continue, and warnings.
 4. For a local file, EOF alone is insufficient. A complete scope requires EOF,
-   zero parse errors, all matching pages, declared coverage containing the
-   request, observed first timestamp <= start_time, and observed last timestamp
-   >= end_time. The source's full platform-history coverage remains unknown.
+   zero in-scope and scope-unknown parse errors, all matching pages, declared
+   coverage containing the request, observed first timestamp <= start_time,
+   and observed last timestamp >= end_time. The source's full platform-history
+   coverage remains unknown.
 5. If fetch_status is not complete, is_truncated is true, or
    complete_for_requested_scope is false, put an explicit warning on the first
    line. If completeness_basis is file_time_coverage_partial, state that the

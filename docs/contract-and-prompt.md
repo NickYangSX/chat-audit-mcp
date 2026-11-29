@@ -192,7 +192,11 @@ QQ 格式参考 [qq-bak-chat-history-export README](https://github.com/zywstudy1
       "records_scanned": 0,
       "records_skipped": 0,
       "parse_errors": 0,
+      "in_scope_parse_errors": 0,
+      "out_of_scope_parse_errors": 0,
+      "scope_unknown_parse_errors": 0,
       "warnings": [],
+      "warning_details": [],
       "eof_reached": false,
       "observed_message_time_range": null,
       "declared_coverage_range": null,
@@ -233,7 +237,8 @@ QQ 格式参考 [qq-bak-chat-history-export README](https://github.com/zywstudy1
 **完整性判定（`complete_for_requested_scope = true` 仅当全部成立）**
 
 1. 解析器读到文件结尾（`eof_reached = true`）；
-2. 无记录因解析错误被跳过（`parse_errors = 0`）；
+2. 请求范围内及范围未知的解析错误数均为 0
+   （`in_scope_parse_errors = 0` 且 `scope_unknown_parse_errors = 0`）；
 3. 所有匹配结果页已返回，且未超过 `max_messages`；
 4. 声明的导出覆盖区间包含 `[start_time, end_time)`；
 5. 整个文件观测到的首条消息时间 `<= start_time`；
@@ -241,6 +246,11 @@ QQ 格式参考 [qq-bak-chat-history-export README](https://github.com/zywstudy1
 
 > 观测首/末消息只是**必要**的边界检查，不能证明中间无缺行；因此还需声明覆盖区间。即便文件级检查通过，`source_history_completeness` 仍为 `unknown_export_coverage`。
 > 若无任何消息可建立观测边界，当前实现返回 `file_time_coverage_partial`。
+
+`source_scan.parse_errors` 是全文件解析错误总数。每条可定位的错误还会按
+请求范围分类；无法确定时间范围的错误记为 `scope_unknown_parse_errors`，仍会阻止完整性声明。
+`warning_details` 将 `record_index`（记录序号）与可选的 `physical_line`（物理行号）分开，
+并在可用时附上 `message_id`。JSON 数组通常无法可靠定位物理行，因此该字段为 `null`。
 
 **`fetch_status` 枚举**
 
@@ -378,7 +388,7 @@ For local_file sources, EOF alone does not prove time-window coverage.
 complete_for_requested_scope may be treated as true only if all are true:
 
 - eof_reached is true;
-- parse_errors is zero;
+- in_scope_parse_errors and scope_unknown_parse_errors are both zero;
 - has_more is false;
 - declared_coverage_range contains the requested [start_time, end_time);
 - source_scan.observed_message_time_range.first is at or before start_time;

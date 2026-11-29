@@ -114,7 +114,10 @@ this contract.
 complete_for_requested_scope is true only when all conditions hold:
 
 1. parser reached EOF;
-2. no records were skipped due to parse errors;
+2. no records known to be in the requested interval, or whose scope is unknown,
+   were skipped due to parse errors. `source_scan.parse_errors` remains the
+   whole-file quality count; `in_scope_parse_errors` and
+   `scope_unknown_parse_errors` determine whether this request is complete;
 3. all matching result pages were returned and max_messages was not exceeded;
 4. the declared export coverage interval contains [start_time, end_time);
 5. the entire file's observed first message is at or before start_time;
@@ -124,6 +127,14 @@ The observed-first/last check is conservative, but it is not proof that no
 internal records are missing. The declared export coverage range is also
 required. source_history_completeness remains unknown_export_coverage even
 after this file-level check succeeds.
+
+`source_scan.parse_errors` is the total whole-file parse-error count. The
+adapter also returns `in_scope_parse_errors`, `out_of_scope_parse_errors`,
+and `scope_unknown_parse_errors`. Errors with a valid timestamp can be assigned
+to the requested half-open interval. Errors without a trustworthy timestamp
+remain scope-unknown and block completeness. `warning_details` identifies each
+warning by its one-based `record_index`, optional `physical_line`, optional
+`message_id`, and reason; a JSON array may not provide a reliable physical line.
 
 If no messages exist to establish observed bounds, the current implementation
 returns file_time_coverage_partial. A future import manifest may add an

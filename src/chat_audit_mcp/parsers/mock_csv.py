@@ -61,8 +61,7 @@ class MockCSVParser(BaseChatParser):
                     native_id = clean["消息ID"] or None
                 except (KeyError, ParserError, TypeError):
                     # Do not log or echo the raw row; it may contain chat text.
-                    self.scan_report.records_skipped += 1
-                    self.scan_report.parse_errors += 1
+                    self.scan_report.record_parse_error()
                     continue
 
                 self.scan_report.observe(timestamp)
