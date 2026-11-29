@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -12,6 +13,17 @@ from .base import BaseChatParser, ParserError, ScanReport
 
 logger = logging.getLogger(__name__)
 MAX_RECORDED_WARNINGS = 97
+# QQ exports are modern chat archives; reject epoch values that clearly came
+# from malformed numerics such as 0 or YYYYMMDD interpreted as seconds.
+MIN_SUPPORTED_MESSAGE_TIME = datetime(1990, 1, 1, tzinfo=timezone.utc)
+MAX_SUPPORTED_MESSAGE_TIME = datetime(2100, 1, 1, tzinfo=timezone.utc)
+_LOCAL_FILE_PATH_RE = re.compile(
+    r"(?ix)(?<![\w])"
+    r"(?:[A-Z]:[\\/]|\\\\(?:\?\\)?[^\\/\r\n]+[\\/][^\\/\r\n]+[\\/]"
+    r"|/(?:Users|home|private|var/folders)/)"
+    r"[^\r\n\]\)\}<>\"']*?\.[A-Z0-9]{1,12}"
+    r"(?=$|[\s\]\),;.!?\"'])"
+)
 
 
 DEFAULT_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -100,24 +112,41 @@ class QQExportParserBase(BaseChatParser):
                 parsed = datetime.strptime(raw, "%Y/%m/%d %H:%M:%S")
             if parsed.tzinfo is None:
                 parsed = parsed.replace(tzinfo=self._source_zone)
+        parsed = parsed.astimezone(timezone.utc)
+        if not MIN_SUPPORTED_MESSAGE_TIME <= parsed < MAX_SUPPORTED_MESSAGE_TIME:
+            raise ValueError("timestamp outside supported range")
         return self.to_utc_iso(parsed)
 
-    def _timestamp(self, record: Mapping[str, Any]) -> str:
-        raw_values = [
-            record.get(name)
-            for name in self._column_names["timestamp"]
-        ]
-        # `timestamp` is Unix seconds in the target exporter. If absent or
-        # malformed, fall back to its display-time field and configured zone.
-        errors: list[Exception] = []
-        for value in raw_values:
+    def _timestamp(self, record: Mapping[str, Any]) -> tuple[str, str | None]:
+        candidates: list[tuple[str, str]] = []
+        invalid_fields: list[str] = []
+        for name in self._column_names["timestamp"]:
+            value = record.get(name)
             if value is None or value == "":
                 continue
             try:
-                return self._timestamp_candidate(value)
-            except (ValueError, TypeError, OverflowError, OSError) as exc:
-                errors.append(exc)
-        raise ParserError("invalid timestamp") from (errors[-1] if errors else None)
+                candidates.append((name, self._timestamp_candidate(value)))
+            except (ValueError, TypeError, OverflowError, OSError):
+                invalid_fields.append(name)
+
+        if not candidates:
+            raise ParserError("invalid timestamp")
+
+        # The first valid field is authoritative. When an epoch timestamp and
+        # a display-time field are both available, verify that they agree so a
+        # timezone/configuration mistake cannot silently move a message.
+        chosen_name, chosen = candidates[0]
+        chosen_dt = datetime.fromisoformat(chosen.replace("Z", "+00:00"))
+        for other_name, other in candidates[1:]:
+            other_dt = datetime.fromisoformat(other.replace("Z", "+00:00"))
+            if abs((chosen_dt - other_dt).total_seconds()) > 1:
+                raise ParserError("timestamp fields disagree")
+
+        warning = None
+        if invalid_fields:
+            invalid_names = ", ".join(repr(name) for name in invalid_fields)
+            warning = f"invalid timestamp candidate(s) {invalid_names}; used {chosen_name!r}"
+        return chosen, warning
 
     @staticmethod
     def _as_optional_bool(value: Any) -> bool | None:
@@ -164,6 +193,43 @@ class QQExportParserBase(BaseChatParser):
                 raise ParserError("attachment entries must be objects or strings")
         return normalized
 
+    @staticmethod
+    def _redact_local_paths(
+        text: str,
+        raw_attachments: Any,
+    ) -> tuple[str, bool]:
+        """Remove local paths that exporters may embed in rendered message text."""
+        paths: set[str] = set()
+        attachment_items = raw_attachments
+        if isinstance(attachment_items, str):
+            # _attachments validates this JSON before this helper is called.
+            attachment_items = json.loads(attachment_items)
+        if isinstance(attachment_items, dict):
+            attachment_items = [attachment_items]
+        if isinstance(attachment_items, list):
+            for item in attachment_items:
+                if not isinstance(item, dict):
+                    continue
+                for key in ("file_path", "thumb_path", "path", "local_path"):
+                    value = item.get(key)
+                    if isinstance(value, str) and value:
+                        paths.add(value)
+
+        cleaned = text
+        replacement = "[local path omitted]"
+        # Replace known exporter paths exactly first; this also handles paths
+        # without a file extension and paths containing spaces.
+        variants: set[str] = set()
+        for path in paths:
+            variants.update({path, path.replace("\\", "/"), path.replace("/", "\\")})
+        for path in sorted(variants, key=len, reverse=True):
+            cleaned = cleaned.replace(path, replacement)
+
+        # Catch common absolute paths rendered in text when attachment metadata
+        # is absent. The extension boundary avoids consuming following prose.
+        cleaned, redacted = _LOCAL_FILE_PATH_RE.subn(replacement, cleaned)
+        return cleaned, bool(variants and cleaned != text) or redacted > 0
+
     def _derived_message_id(self, record_index: int) -> str:
         source_key = quote(self.source_id or "source", safe="-_.")
         return f"derived_qq_{source_key}_row_{record_index}"
@@ -177,7 +243,7 @@ class QQExportParserBase(BaseChatParser):
         seen_ids: set[str],
     ) -> dict[str, Any] | None:
         try:
-            timestamp = self._timestamp(record)
+            timestamp, timestamp_warning = self._timestamp(record)
             sender_value = self._value(record, "sender")
             sender_id_value = self._value(record, "sender_id")
             sender = str(sender_value or sender_id_value or "").strip()
@@ -186,15 +252,25 @@ class QQExportParserBase(BaseChatParser):
 
             raw_text = self._value(record, "text")
             text = "" if raw_text is None else str(raw_text)
-            attachments = self._attachments(self._value(record, "attachments"))
+            raw_attachments = self._value(record, "attachments")
+            attachments = self._attachments(raw_attachments)
             if not text.strip() and not attachments:
                 raise ParserError("missing content and attachments")
         except ParserError as exc:
             self.scan_report.records_skipped += 1
             self.scan_report.parse_errors += 1
-            reason = "timestamp could not be parsed" if "timestamp" in str(exc) else str(exc)
+            reason = {
+                "invalid timestamp": "timestamp could not be parsed",
+                "timestamp fields disagree": "timestamp fields disagree",
+            }.get(str(exc), str(exc))
             self._warn(line_number, reason)
             return None
+
+        if timestamp_warning:
+            self._warn(line_number, timestamp_warning)
+        text, path_redacted = self._redact_local_paths(text, raw_attachments)
+        if path_redacted:
+            self._warn(line_number, "local attachment path redacted from message text")
 
         native_value = self._value(record, "native_id")
         native_id = str(native_value).strip() if native_value is not None else ""
