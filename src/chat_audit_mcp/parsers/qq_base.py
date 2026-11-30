@@ -69,11 +69,9 @@ class QQExportParserBase(BaseChatParser):
         for key, value in (column_overrides or {}).items():
             if key in self._column_names:
                 self._column_names[key] = (value.strip(), *self._column_names[key])
-        self.warnings: list[str] = []
 
     def _reset(self) -> None:
         self.scan_report = ScanReport()
-        self.warnings = []
 
     def _warn(
         self,
@@ -93,8 +91,7 @@ class QQExportParserBase(BaseChatParser):
         warning = f"{'; '.join(location)}: {reason}"
         # Bound memory and stderr output for pathological files; never retain
         # row text. The server can add up to three query-level warnings later.
-        if len(self.warnings) < MAX_RECORDED_WARNINGS:
-            self.warnings.append(warning)
+        if len(self.scan_report.warnings) < MAX_RECORDED_WARNINGS:
             self.scan_report.warnings.append(warning)
             self.scan_report.warning_details.append({
                 "record_index": record_index,
@@ -344,7 +341,7 @@ class QQExportParserBase(BaseChatParser):
             "text": text,
             "thread": {
                 "thread_id": self._value(record, "thread_id"),
-                "root_message_id": record.get("root_message_id"),
+                "root_message_id": self._value(record, "root_message_id"),
                 "parent_message_id": self._value(record, "parent_message_id"),
             },
             "state": {
@@ -384,4 +381,3 @@ class QQExportParserBase(BaseChatParser):
             line_number=line_number,
             seen_ids=seen_ids,
         )
-

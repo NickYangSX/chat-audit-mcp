@@ -11,11 +11,42 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from chat_audit_mcp.parsers.qq_csv import QQCSVParser
 from chat_audit_mcp.parsers.qq_json import QQJSONParser
+from chat_audit_mcp.parsers.telegram_json import TelegramJSONParser
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
 class QQParserTests(unittest.TestCase):
+    def test_empty_thread_ids_are_normalized_to_none(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "empty-thread-fields.json"
+            path.write_text(json.dumps({
+                "timestamp": "2026-11-27T09:00:00Z",
+                "sender": "synthetic sender",
+                "text": "synthetic message",
+                "thread_id": "",
+                "root_message_id": "",
+                "parent_message_id": "",
+            }), encoding="utf-8")
+            parser = QQJSONParser(
+                source_id="synthetic-source",
+                chat_id="synthetic-chat",
+                source_timezone="UTC",
+            )
+            message = parser.parse(path)[0]
+
+        self.assertEqual(message["thread"], {
+            "thread_id": None,
+            "root_message_id": None,
+            "parent_message_id": None,
+        })
+
+    def test_telegram_parser_is_in_package_exports(self) -> None:
+        from chat_audit_mcp import parsers
+
+        self.assertIn("TelegramJSONParser", parsers.__all__)
+        self.assertIs(parsers.TelegramJSONParser, TelegramJSONParser)
+
     def test_real_exporter_csv_layout_normalizes_and_reports_bad_duplicate_rows(self) -> None:
         parser = QQCSVParser(
             source_id="synthetic-source",
@@ -130,4 +161,3 @@ class QQParserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
