@@ -139,7 +139,8 @@ QQ 格式参考 [qq-bak-chat-history-export README](https://github.com/zywstudy1
 - 续读必须同时提供 `query_id` 与 `continuation_token`；缺 `query_id` 返回 `QUERY_ID_REQUIRED`，单独传 `query_id` 不带游标返回 `INVALID_ARGUMENT`。
 - 游标绑定：来源指纹（文件 SHA-256）、`parser_id`、`parser_version`、`chat_id`、时间边界、`page_size`、`max_messages`。
 - 游标有效期 120 秒，不随翻页滑动；进程重启即失效（进程内 HMAC 密钥）。
-- 解析/筛选结果按同一 120 秒窗口在内存缓存，续读避免重解析，但仍保留 O(文件大小) 的哈希成本（每次调用都重算文件哈希以检测变更）。
+- 完整标准化来源快照按文件 SHA-256 与解析配置在内存缓存最多 120 秒；切换同一文件的时间窗可复用解析结果，并使用每会话 UTC 时间索引定位范围，返回时只深拷贝当前页。缓存会占用完整导出的内存，超大文件仍需关注内存使用。
+- 每次调用仍重算文件哈希以检测变化，因此缓存命中仍有 O(文件大小) 的哈希读取成本。
 - 文件在首查与续读之间变化 → `FILE_CHANGED_DURING_QUERY`。
 
 **消息形状**
@@ -464,4 +465,3 @@ speaker is absent, cite the speaker as unknown rather than guessing.
 响应与 stderr 元数据日志记录：处理模式、时间戳、`plugin_network_requests`、`source_file_copied`、`source_file_path_logged`、`temporary_files_created`、`message_bodies_persisted`、`transient_message_cache_in_memory`、`receipt_retention_days`。不记录聊天正文、不记录绝对源文件路径。解析后的消息最多在进程内存缓存 120 秒；本脚手架不把消息正文或源文件落盘。
 
 > 响应里的 `audit` 对象是对本代码路径的**声明**，不是对已被攻破的运行时或宿主的证明。要独立验证无出口属性，请在 OS 防火墙/沙箱下运行并检查部署环境。MCP 主机可能把返回文本发送给它配置的模型。
-

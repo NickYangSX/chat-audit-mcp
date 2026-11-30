@@ -23,10 +23,13 @@ adapter additions. Time bounds are UTC RFC 3339 and use the half-open interval
   page_size, and max_messages. It expires when the process restarts or after
   120 seconds, whichever comes first. Its expiry is part of the signed cursor
   and does not slide forward when the Agent requests another page. The server
-  hashes the file once per call to detect changes; parsing/filtering results
-  are cached in memory for the same 120-second window, so a continuation avoids
-  reparsing but still has O(file size) hashing cost. The raw file digest stays
-  local; the client-visible cursor contains only a process-keyed binding.
+  hashes the file once per call to detect changes. The complete normalized
+  source snapshot is cached in memory for up to 120 seconds under a content
+  fingerprint and parser-configuration binding. A different time window over
+  that same source reuses the parsed snapshot and per-chat UTC timestamp index;
+  only the requested page is deep-copied for the response. Cache hits still
+  have O(file size) hashing cost. The raw file digest stays local; the
+  client-visible cursor contains only a process-keyed binding.
 - If max_messages is reached while more matching rows exist, fetch_status is
   partial, has_more is true, can_continue is false, next_page_token is null,
   and completeness_basis is stopped_at_message_limit.
@@ -209,8 +212,10 @@ The response and stderr metadata log record processing mode, timestamps,
 plugin_network_requests, source_file_copied, source_file_path_logged,
 temporary_files_created, message_bodies_persisted, transient_message_cache_in_memory,
 and receipt_retention_days. Chat bodies and absolute source paths are not logged.
-Parsed messages are cached in process memory for up to 120 seconds; no message
-body or source file is persisted to disk by this scaffold.
+The complete normalized source snapshot is cached in process memory for up to
+120 seconds; this reduces repeated parsing but can use substantial memory for
+very large exports. No message body or source file is persisted to disk by this
+scaffold.
 
 The response's audit object is a client-visible declaration about this code
 path, not proof against a compromised runtime or host. To independently verify
@@ -232,4 +237,3 @@ not implemented by this first local CSV scaffold. The `summarize_chat_range`
 MCP Prompt is registered by the server and accepts chat_id, start_time, and
 end_time as string arguments; its policy is also kept in
 `prompts/summarize_chat_range.md` for review and reuse.
-

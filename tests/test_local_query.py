@@ -25,6 +25,16 @@ FULL_COVERAGE = {
 }
 
 
+class CountingQQJSONParser(QQJSONParser):
+    parser_id = "qq_json_counting_test"
+    parser_version = "1"
+    parse_calls = 0
+
+    def parse(self, file_path: Path) -> list[dict]:
+        type(self).parse_calls += 1
+        return super().parse(file_path)
+
+
 class LocalQueryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -61,7 +71,9 @@ class LocalQueryTests(unittest.TestCase):
             if server._CACHE_TIMER is not None:
                 server._CACHE_TIMER.cancel()
             server._CACHE_TIMER = None
-            server._QUERY_CACHE = None
+            server._PARSED_SOURCE_CACHE = None
+        CountingQQJSONParser.parse_calls = 0
+        CountingQQJSONParser.parser_version = "1"
 
     def query(self, **kwargs):
         return server.get_messages_by_range(
@@ -93,6 +105,81 @@ class LocalQueryTests(unittest.TestCase):
         self.assertFalse(second["integrity"]["has_more"])
         self.assertTrue(second["integrity"]["source_scan"]["parsed_cache_hit"])
         self.assertNotIn("json-006", [m["message_id"] for m in first["messages"] + second["messages"]])
+
+    def test_different_time_windows_reuse_one_parsed_source_snapshot(self) -> None:
+        server.PARSER_CLASS = CountingQQJSONParser
+        first = server.get_messages_by_range(
+            chat_id="synthetic-chat",
+            start_time="2026-11-27T09:00:00Z",
+            end_time="2026-11-27T09:30:00Z",
+        )
+        second = server.get_messages_by_range(
+            chat_id="synthetic-chat",
+            start_time="2026-11-27T09:30:00Z",
+            end_time="2026-11-27T10:00:00Z",
+        )
+
+        self.assertEqual(
+            [item["message_id"] for item in first["messages"]],
+            ["json-002", "json-003"],
+        )
+        self.assertEqual(
+            [item["message_id"] for item in second["messages"]],
+            ["json-004", "json-005"],
+        )
+        self.assertFalse(first["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertTrue(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(second["integrity"]["source_scan"]["records_scanned_this_call"], 0)
+        self.assertEqual(CountingQQJSONParser.parse_calls, 1)
+
+    def test_source_hash_change_invalidates_the_parsed_snapshot(self) -> None:
+        import json
+
+        server.PARSER_CLASS = CountingQQJSONParser
+        first = self.query()
+        document = json.loads(self.path.read_text(encoding="utf-8"))
+        document["messages"][1]["text"] = "文件变更后的合成消息"
+        self.path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+
+        second = self.query()
+
+        self.assertFalse(first["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertFalse(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(second["messages"][0]["text"], "文件变更后的合成消息")
+        self.assertEqual(CountingQQJSONParser.parse_calls, 2)
+
+    def test_parser_version_change_invalidates_the_parsed_snapshot(self) -> None:
+        server.PARSER_CLASS = CountingQQJSONParser
+        self.query()
+        CountingQQJSONParser.parser_version = "2"
+
+        second = self.query()
+
+        self.assertFalse(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(CountingQQJSONParser.parse_calls, 2)
+
+    def test_returned_page_mutation_cannot_modify_the_cached_source(self) -> None:
+        server.PARSER_CLASS = CountingQQJSONParser
+        first = self.query()
+        first["messages"][0]["text"] = "已由调用方修改"
+
+        second = self.query()
+
+        self.assertEqual(second["messages"][0]["text"], "合成消息甲")
+        self.assertTrue(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(CountingQQJSONParser.parse_calls, 1)
+
+    def test_returned_coverage_metadata_cannot_mutate_cached_scan_report(self) -> None:
+        first = self.query()
+        first["integrity"]["source_scan"]["observed_message_time_range"]["first"] = (
+            "2026-11-27T09:59:00Z"
+        )
+
+        second = self.query()
+
+        observed = second["integrity"]["source_scan"]["observed_message_time_range"]
+        self.assertEqual(observed["first"], "2026-11-27T08:00:00Z")
+        self.assertTrue(second["integrity"]["complete_for_requested_scope"])
 
     def test_max_messages_cap_marks_result_truncated_and_blocks_continuation(self) -> None:
         first = self.query(page_size=2, max_messages=3)
@@ -345,4 +432,3 @@ class LocalQueryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

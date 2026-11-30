@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from bisect import bisect_left
 import hashlib
 import hmac
 import inspect
@@ -131,16 +132,21 @@ except ZoneInfoNotFoundError as exc:
 
 
 @dataclass
-class QueryCacheEntry:
+class ParsedSourceCacheEntry:
     expires_at: float
     source_hash: str
     binding: str
-    messages: list[dict[str, Any]]
+    messages_by_chat: dict[str, tuple[dict[str, Any], ...]]
+    timestamps_by_chat: dict[str, tuple[datetime, ...]]
+    chat_descriptors: tuple[dict[str, str], ...]
+    parser_id: str
+    parser_version: str
     scan_report: ScanReport
 
 
 _CACHE_LOCK = threading.Lock()
-_QUERY_CACHE: QueryCacheEntry | None = None
+_SOURCE_PARSE_LOCK = threading.Lock()
+_PARSED_SOURCE_CACHE: ParsedSourceCacheEntry | None = None
 _CACHE_TIMER: threading.Timer | None = None
 _CURSOR_KEY = os.urandom(32)  # Process-local; cursors expire on server restart.
 
@@ -355,6 +361,24 @@ def _cursor_parser_version(parser_class: type[BaseChatParser]) -> str:
     return parser_class.parser_version
 
 
+def _source_cache_binding(path: Path, parser_class: type[BaseChatParser]) -> str:
+    """Bind a parsed snapshot to every setting that can affect normalization."""
+    effective_timezone = (
+        "UTC" if getattr(parser_class, "platform", None) == "telegram"
+        else SOURCE_TIMEZONE
+    )
+    settings = {
+        "source_id": SOURCE_ID,
+        "fallback_chat_id": CHAT_ID,
+        "source_timezone": effective_timezone,
+        "parser_id": parser_class.parser_id,
+        "parser_version": _cursor_parser_version(parser_class),
+        "file_suffix": path.suffix.lower(),
+    }
+    canonical = json.dumps(settings, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def _new_parser(parser_class: type[BaseChatParser]) -> BaseChatParser:
     return parser_class(
         source_id=SOURCE_ID,
@@ -427,10 +451,10 @@ def _classify_parse_errors(
     }
 
 
-def _expire_query_cache(binding: str, source_hash: str, expires_at: float) -> None:
-    global _CACHE_TIMER, _QUERY_CACHE
+def _expire_source_cache(binding: str, source_hash: str, expires_at: float) -> None:
+    global _CACHE_TIMER, _PARSED_SOURCE_CACHE
     with _CACHE_LOCK:
-        entry = _QUERY_CACHE
+        entry = _PARSED_SOURCE_CACHE
         if (
             entry is not None
             and entry.binding == binding
@@ -438,58 +462,151 @@ def _expire_query_cache(binding: str, source_hash: str, expires_at: float) -> No
             and entry.expires_at == expires_at
             and time.monotonic() >= expires_at
         ):
-            _QUERY_CACHE = None
+            _PARSED_SOURCE_CACHE = None
             _CACHE_TIMER = None
 
 
-def _get_cached_query(binding: str, source_hash: str) -> QueryCacheEntry | None:
-    global _CACHE_TIMER, _QUERY_CACHE
+def _get_cached_source(
+    binding: str,
+    source_hash: str,
+) -> ParsedSourceCacheEntry | None:
+    global _CACHE_TIMER, _PARSED_SOURCE_CACHE
     with _CACHE_LOCK:
-        entry = _QUERY_CACHE
+        entry = _PARSED_SOURCE_CACHE
         if entry is not None and entry.expires_at <= time.monotonic():
-            _QUERY_CACHE = None
+            _PARSED_SOURCE_CACHE = None
             if _CACHE_TIMER is not None:
                 _CACHE_TIMER.cancel()
                 _CACHE_TIMER = None
             entry = None
         if entry is None or entry.binding != binding or entry.source_hash != source_hash:
             return None
-        return QueryCacheEntry(
-            expires_at=entry.expires_at,
-            source_hash=entry.source_hash,
-            binding=entry.binding,
-            messages=deepcopy(entry.messages),
-            scan_report=_copy_report(entry.scan_report),
+        # The entry stays private to this module. Callers must deepcopy only
+        # the page they return to the Agent; copying the whole source defeats
+        # the memory benefit of a parsed-source cache.
+        return entry
+
+
+def _parsed_source_cache_is_live() -> bool:
+    with _CACHE_LOCK:
+        return bool(
+            _PARSED_SOURCE_CACHE is not None
+            and _PARSED_SOURCE_CACHE.expires_at > time.monotonic()
         )
 
 
-def _put_cached_query(
+def _put_cached_source(
     binding: str,
     source_hash: str,
-    messages: list[dict[str, Any]],
+    messages_by_chat: dict[str, tuple[dict[str, Any], ...]],
+    timestamps_by_chat: dict[str, tuple[datetime, ...]],
+    chat_descriptors: tuple[dict[str, str], ...],
+    parser_id: str,
+    parser_version: str,
     report: ScanReport,
-) -> None:
+) -> ParsedSourceCacheEntry:
     global _CACHE_TIMER
-    global _QUERY_CACHE
+    global _PARSED_SOURCE_CACHE
     with _CACHE_LOCK:
         if _CACHE_TIMER is not None:
             _CACHE_TIMER.cancel()
         expires_at = time.monotonic() + PARSE_CACHE_TTL_SECONDS
-        _QUERY_CACHE = QueryCacheEntry(
+        entry = ParsedSourceCacheEntry(
             expires_at=expires_at,
             source_hash=source_hash,
             binding=binding,
-            messages=deepcopy(messages),
+            messages_by_chat=messages_by_chat,
+            timestamps_by_chat=timestamps_by_chat,
+            chat_descriptors=chat_descriptors,
+            parser_id=parser_id,
+            parser_version=parser_version,
             scan_report=_copy_report(report),
         )
+        _PARSED_SOURCE_CACHE = entry
         timer = threading.Timer(
             PARSE_CACHE_TTL_SECONDS,
-            _expire_query_cache,
+            _expire_source_cache,
             args=(binding, source_hash, expires_at),
         )
         timer.daemon = True
         _CACHE_TIMER = timer
         timer.start()
+        return entry
+
+
+def _build_source_cache_entry(
+    *,
+    binding: str,
+    source_hash: str,
+    parser: BaseChatParser,
+    messages: list[dict[str, Any]],
+) -> ParsedSourceCacheEntry:
+    grouped: dict[str, list[tuple[datetime, dict[str, Any]]]] = {}
+    for message in messages:
+        message_chat_id = message["chat_id"]
+        timestamp = parse_utc(message["timestamp"])
+        grouped.setdefault(message_chat_id, []).append((timestamp, message))
+
+    messages_by_chat: dict[str, tuple[dict[str, Any], ...]] = {}
+    timestamps_by_chat: dict[str, tuple[datetime, ...]] = {}
+    for message_chat_id, dated_messages in grouped.items():
+        # Python's sort is stable, preserving file order for equal timestamps.
+        dated_messages.sort(key=lambda item: item[0])
+        timestamps_by_chat[message_chat_id] = tuple(
+            item[0] for item in dated_messages
+        )
+        messages_by_chat[message_chat_id] = tuple(
+            item[1] for item in dated_messages
+        )
+
+    descriptors = tuple(dict(item) for item in parser.chat_descriptors)
+    return _put_cached_source(
+        binding=binding,
+        source_hash=source_hash,
+        messages_by_chat=messages_by_chat,
+        timestamps_by_chat=timestamps_by_chat,
+        chat_descriptors=descriptors,
+        parser_id=parser.parser_id,
+        parser_version=_cursor_parser_version(type(parser)),
+        report=parser.scan_report,
+    )
+
+
+def _load_parsed_source(
+    path: Path,
+    parser_class: type[BaseChatParser],
+) -> tuple[ParsedSourceCacheEntry, bool, tuple[int, int], str]:
+    """Hash-check, then reuse or build one immutable-in-practice source index."""
+    stat_before = path.stat()
+    source_hash = _file_sha256(path)
+    stat_after_hash = path.stat()
+    signature = (stat_after_hash.st_size, stat_after_hash.st_mtime_ns)
+    if (stat_before.st_size, stat_before.st_mtime_ns) != signature:
+        raise FileChangedError
+
+    binding = _source_cache_binding(path, parser_class)
+    cached = _get_cached_source(binding, source_hash)
+    if cached is not None:
+        return cached, True, signature, source_hash
+
+    # Avoid duplicate full parses when two concurrent requests miss together.
+    with _SOURCE_PARSE_LOCK:
+        cached = _get_cached_source(binding, source_hash)
+        if cached is not None:
+            return cached, True, signature, source_hash
+
+        parser = _new_parser(parser_class)
+        messages = parser.parse(path)
+        stat_after_parse = path.stat()
+        if (stat_after_parse.st_size, stat_after_parse.st_mtime_ns) != signature:
+            raise FileChangedError
+        entry = _build_source_cache_entry(
+            binding=binding,
+            source_hash=source_hash,
+            parser=parser,
+            messages=messages,
+        )
+        return entry, False, signature, source_hash
 
 
 def _failure(
@@ -594,7 +711,7 @@ def _failure(
             "source_file_path_logged": False,
             "temporary_files_created": False,
             "message_bodies_persisted": False,
-            "transient_message_cache_in_memory": False,
+            "transient_message_cache_in_memory": _parsed_source_cache_is_live(),
             "receipt_retention_days": 0,
             "stderr_metadata_log": True,
         },
@@ -690,7 +807,7 @@ def list_allowed_chats() -> dict[str, Any]:
             "source_file_path_logged": False,
             "temporary_files_created": False,
             "message_bodies_persisted": False,
-            "transient_message_cache_in_memory": False,
+            "transient_message_cache_in_memory": _parsed_source_cache_is_live(),
             "receipt_retention_days": 0,
         },
     }
@@ -868,14 +985,9 @@ def get_messages_by_range(
     started_at = utc_now()
     cache_hit = False
     try:
-        stat_before = path.stat()
-        source_hash = _file_sha256(path)
-        stat_after_hash = path.stat()
-        if (
-            stat_before.st_size != stat_after_hash.st_size
-            or stat_before.st_mtime_ns != stat_after_hash.st_mtime_ns
-        ):
-            raise FileChangedError
+        cached_source, cache_hit, file_signature, source_hash = _load_parsed_source(
+            path, parser_class
+        )
 
         binding = _canonical_binding(
             source_hash=source_hash,
@@ -912,46 +1024,42 @@ def get_messages_by_range(
                 completeness_basis="stopped_at_message_limit",
             )
 
-        cached = _get_cached_query(binding, source_hash)
-        if cached is None:
-            parser = _new_parser(parser_class)
-            all_messages = parser.parse(path)
-            report = parser.scan_report
-            stat_after_parse = path.stat()
-            if (
-                stat_before.st_size != stat_after_parse.st_size
-                or stat_before.st_mtime_ns != stat_after_parse.st_mtime_ns
-            ):
-                raise FileChangedError
+        if parser_class.supports_multiple_chats:
+            allowed_chat_ids = {
+                item.get("chat_id") for item in cached_source.chat_descriptors
+                if item.get("chat_id")
+            }
+            if chat_id not in allowed_chat_ids:
+                return _failure(
+                    code="CHAT_NOT_ALLOWED",
+                    message="chat_id is not present in the configured local export.",
+                    status="denied",
+                    chat_id=chat_id,
+                    start_time=normalized_start,
+                    end_time=normalized_end,
+                    query_id=query_id,
+                    completeness_basis="access_denied",
+                )
 
-            if parser.supports_multiple_chats:
-                allowed_chat_ids = {
-                    item.get("chat_id") for item in parser.chat_descriptors
-                    if item.get("chat_id")
-                }
-                if chat_id not in allowed_chat_ids:
-                    return _failure(
-                        code="CHAT_NOT_ALLOWED",
-                        message="chat_id is not present in the configured local export.",
-                        status="denied",
-                        chat_id=chat_id,
-                        start_time=normalized_start,
-                        end_time=normalized_end,
-                        query_id=query_id,
-                        completeness_basis="access_denied",
-                    )
+        report = cached_source.scan_report
+        chat_messages = cached_source.messages_by_chat.get(chat_id, ())
+        timestamp_index = cached_source.timestamps_by_chat.get(chat_id, ())
+        matched_start = bisect_left(timestamp_index, start)
+        matched_end = bisect_left(timestamp_index, end)
+        matched_count = matched_end - matched_start
+        page_end = min(offset + page_size, max_messages, matched_count)
+        page = deepcopy(
+            chat_messages[matched_start + offset:matched_start + page_end]
+        )
+        has_more = page_end < matched_count
+        cap_reached = has_more and page_end >= max_messages
+        can_continue = has_more and not cap_reached
 
-            matched = [
-                message for message in all_messages
-                if message["chat_id"] == chat_id
-                and start <= parse_utc(message["timestamp"]) < end
-            ]
-            matched.sort(key=lambda message: parse_utc(message["timestamp"]))
-            _put_cached_query(binding, source_hash, matched, report)
-        else:
-            cache_hit = True
-            matched = cached.messages
-            report = cached.scan_report
+        # Catch ordinary edits that occur after hashing/parsing but before the
+        # response is assembled. The next call also re-hashes before reuse.
+        stat_after_query = path.stat()
+        if (stat_after_query.st_size, stat_after_query.st_mtime_ns) != file_signature:
+            raise FileChangedError
 
     except FileChangedError:
         return _failure(
@@ -999,12 +1107,6 @@ def get_messages_by_range(
             completeness_basis="internal_error",
         )
 
-    page_end = min(offset + page_size, max_messages, len(matched))
-    page = deepcopy(matched[offset:page_end])
-    has_more = page_end < len(matched)
-    cap_reached = has_more and page_end >= max_messages
-    can_continue = has_more and not cap_reached
-
     next_token = None
     if can_continue:
         # Keep a fixed lifetime for the logical query; subsequent pages do not
@@ -1029,6 +1131,9 @@ def get_messages_by_range(
         )
 
     observed = report.observed_time_ranges_by_chat.get(chat_id)
+    if observed is not None:
+        # Do not expose the mutable cache metadata through the response object.
+        observed = dict(observed)
     if observed is None and not parser_class.supports_multiple_chats:
         observed = (
             {"first": report.first_observed_at, "last": report.last_observed_at}
@@ -1229,4 +1334,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
