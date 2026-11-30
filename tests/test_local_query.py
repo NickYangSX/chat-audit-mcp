@@ -35,6 +35,33 @@ class CountingQQJSONParser(QQJSONParser):
         return super().parse(file_path)
 
 
+class CountingIndexedQQJSONParser(QQJSONParser):
+    parser_id = "qq_json_indexed_counting_test"
+    parser_version = "1"
+    parse_calls = 0
+    indexed_scan_rows = 0
+    indexed_page_reads = 0
+    indexed_batch_reads = 0
+
+    def parse(self, file_path: Path) -> list[dict]:
+        type(self).parse_calls += 1
+        raise AssertionError("the byte-offset path must not materialize the full file")
+
+    def iter_indexed_messages(self, file_path: Path):
+        for item in super().iter_indexed_messages(file_path):
+            type(self).indexed_scan_rows += 1
+            yield item
+
+    def parse_indexed_message(self, file_path: Path, index):
+        type(self).indexed_page_reads += 1
+        return super().parse_indexed_message(file_path, index)
+
+    def parse_indexed_messages(self, file_path: Path, indexes):
+        type(self).indexed_batch_reads += 1
+        type(self).indexed_page_reads += len(indexes)
+        return super().parse_indexed_messages(file_path, indexes)
+
+
 class LocalQueryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -74,6 +101,10 @@ class LocalQueryTests(unittest.TestCase):
             server._PARSED_SOURCE_CACHE = None
         CountingQQJSONParser.parse_calls = 0
         CountingQQJSONParser.parser_version = "1"
+        CountingIndexedQQJSONParser.parse_calls = 0
+        CountingIndexedQQJSONParser.indexed_scan_rows = 0
+        CountingIndexedQQJSONParser.indexed_page_reads = 0
+        CountingIndexedQQJSONParser.indexed_batch_reads = 0
 
     def query(self, **kwargs):
         return server.get_messages_by_range(
@@ -180,6 +211,84 @@ class LocalQueryTests(unittest.TestCase):
         observed = second["integrity"]["source_scan"]["observed_message_time_range"]
         self.assertEqual(observed["first"], "2026-11-27T08:00:00Z")
         self.assertTrue(second["integrity"]["complete_for_requested_scope"])
+
+    def test_jsonl_queries_build_metadata_index_and_only_reread_requested_pages(self) -> None:
+        import json
+
+        jsonl_path = Path(self.temp_dir.name) / "indexed.jsonl"
+        rows = [
+            {"timestamp": "2026-11-27T08:00:00Z", "sender": "甲", "msg_id": "before", "text": "范围前合成"},
+            {"timestamp": "2026-11-27T09:05:00Z", "sender": "甲", "msg_id": "duplicate", "text": "第一条合成"},
+            {"timestamp": "2026-11-27T09:25:00Z", "sender": "乙", "msg_id": "duplicate", "text": "重复 ID 合成"},
+            {"timestamp": "2026-11-27T09:45:00Z", "sender": "丙", "msg_id": "last", "text": "最后一条合成"},
+            {"timestamp": "2026-11-27T10:00:00Z", "sender": "甲", "msg_id": "at-end", "text": "终点合成"},
+        ]
+        jsonl_path.write_text(
+            "\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n",
+            encoding="utf-8",
+        )
+        server.SOURCE_PATH = jsonl_path
+        server.PARSER_CLASS = CountingIndexedQQJSONParser
+        server.PARSER_ID = CountingIndexedQQJSONParser.parser_id
+        server.PARSER_VERSION = CountingIndexedQQJSONParser.parser_version
+        server.SOURCE_COVERAGE_RANGE = dict(FULL_COVERAGE)
+
+        first = self.query(page_size=1, max_messages=10)
+        first_scan = first["integrity"]["source_scan"]
+        self.assertEqual(first["messages"][0]["message_id"], "duplicate")
+        self.assertFalse(first_scan["parsed_cache_hit"])
+        self.assertEqual(first_scan["cache_mode"], "byte_offset_index")
+        self.assertEqual(first_scan["records_scanned_this_call"], 5)
+        self.assertEqual(first_scan["indexed_records_read_this_call"], 1)
+        self.assertEqual(CountingIndexedQQJSONParser.parse_calls, 0)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_scan_rows, 5)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_page_reads, 1)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_batch_reads, 1)
+        self.assertEqual(server._PARSED_SOURCE_CACHE.messages_by_chat, {})
+        columns = {
+            row[1]
+            for row in server._PARSED_SOURCE_CACHE.indexed_db.execute(
+                "PRAGMA table_info(source_records)"
+            ).fetchall()
+        }
+        self.assertNotIn("text", columns)
+
+        second = self.query(
+            page_size=1,
+            max_messages=10,
+            query_id=first["query_id"],
+            continuation_token=first["integrity"]["next_page_token"],
+        )
+        self.assertEqual(second["messages"][0]["source"]["id_kind"], "derived")
+        self.assertTrue(second["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(second["integrity"]["source_scan"]["records_scanned_this_call"], 0)
+        self.assertEqual(second["integrity"]["source_scan"]["indexed_records_read_this_call"], 1)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_batch_reads, 2)
+
+        third = self.query(
+            page_size=1,
+            max_messages=10,
+            query_id=first["query_id"],
+            continuation_token=second["integrity"]["next_page_token"],
+        )
+        self.assertEqual(third["messages"][0]["message_id"], "last")
+        self.assertEqual(third["integrity"]["fetch_status"], "complete")
+        self.assertTrue(third["integrity"]["complete_for_requested_scope"])
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_page_reads, 3)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_batch_reads, 3)
+
+        other_window = server.get_messages_by_range(
+            chat_id="synthetic-chat",
+            start_time="2026-11-27T08:00:00Z",
+            end_time="2026-11-27T09:00:00Z",
+        )
+        self.assertEqual(
+            [item["message_id"] for item in other_window["messages"]],
+            ["before"],
+        )
+        self.assertTrue(other_window["integrity"]["source_scan"]["parsed_cache_hit"])
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_scan_rows, 5)
+        self.assertEqual(CountingIndexedQQJSONParser.indexed_page_reads, 4)
 
     def test_max_messages_cap_marks_result_truncated_and_blocks_continuation(self) -> None:
         first = self.query(page_size=2, max_messages=3)

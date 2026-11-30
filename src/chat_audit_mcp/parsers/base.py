@@ -4,11 +4,41 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, Iterator
+
+MAX_TRACKED_PARSE_ERRORS = 10_000
 
 
 class ParserError(Exception):
     """Raised when the file format cannot be parsed safely."""
+
+
+@dataclass(frozen=True)
+class ParserCapabilities:
+    """File and access features declared by a parser for one file suffix."""
+
+    supported: bool
+    supports_multiple_chats: bool
+    streams_records: bool
+    supports_byte_offset_index: bool
+
+
+@dataclass(frozen=True)
+class SourceRecordIndex:
+    """Metadata needed to seek back to one normalized source record."""
+
+    byte_offset: int
+    record_index: int
+    chat_id: str
+    timestamp: str
+    message_id: str
+    id_kind: str
+
+
+@dataclass(frozen=True)
+class IndexedMessage:
+    index: SourceRecordIndex
+    message: dict[str, Any]
 
 
 @dataclass
@@ -18,6 +48,7 @@ class ScanReport:
     parse_errors: int = 0
     parse_error_timestamps: list[str | None] = field(default_factory=list)
     parse_error_chat_ids: list[str | None] = field(default_factory=list)
+    parse_error_details_truncated: bool = False
     observed_time_ranges_by_chat: dict[str, dict[str, str]] = field(default_factory=dict)
     eof_reached: bool = False
     first_observed_at: str | None = None
@@ -33,8 +64,13 @@ class ScanReport:
     ) -> None:
         self.records_skipped += 1
         self.parse_errors += 1
-        self.parse_error_timestamps.append(timestamp)
-        self.parse_error_chat_ids.append(chat_id)
+        if len(self.parse_error_timestamps) < MAX_TRACKED_PARSE_ERRORS:
+            self.parse_error_timestamps.append(timestamp)
+            self.parse_error_chat_ids.append(chat_id)
+        else:
+            # Untracked errors are treated as scope-unknown by completeness
+            # checks, so this cap cannot turn an incomplete result complete.
+            self.parse_error_details_truncated = True
 
     def observe(self, timestamp: str, *, chat_id: str | None = None) -> None:
         observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
@@ -71,12 +107,20 @@ class ScanReport:
 
 
 class BaseChatParser(ABC):
-    """Normalize an export file into the agreed message contract."""
+    """Normalize a user-provided export into the shared message contract.
+
+    Adapters declare supported file suffixes and optional read capabilities.
+    Those declarations are observable through ``capabilities_for`` and are
+    checked by the parser conformance suite.
+    """
 
     parser_id: str
     parser_version: str
     platform: str = "unknown"
     supports_multiple_chats: bool = False
+    supported_extensions: ClassVar[tuple[str, ...]] = ()
+    streaming_extensions: ClassVar[tuple[str, ...]] = ()
+    byte_offset_index_extensions: ClassVar[tuple[str, ...]] = ()
 
     def __init__(
         self,
@@ -96,7 +140,41 @@ class BaseChatParser(ABC):
         """Return normalized messages; keep scan metadata in scan_report."""
         raise NotImplementedError
 
+    def capabilities_for(self, file_path: Path) -> ParserCapabilities:
+        suffix = file_path.suffix.lower()
+        return ParserCapabilities(
+            supported=suffix in self.supported_extensions,
+            supports_multiple_chats=self.supports_multiple_chats,
+            streams_records=suffix in self.streaming_extensions,
+            supports_byte_offset_index=(
+                suffix in self.byte_offset_index_extensions
+            ),
+        )
+
+    def iter_messages(self, file_path: Path) -> Iterator[dict[str, Any]]:
+        """Yield normalized messages; override for genuinely streaming input."""
+        yield from self.parse(file_path)
+
+    def iter_indexed_messages(self, file_path: Path) -> Iterator[IndexedMessage]:
+        """Stream records with stable byte offsets when the adapter supports it."""
+        raise ParserError("adapter does not support byte-offset indexing")
+
+    def parse_indexed_message(
+        self,
+        file_path: Path,
+        index: SourceRecordIndex,
+    ) -> dict[str, Any]:
+        """Reread one indexed source record without relying on prior parser state."""
+        raise ParserError("adapter does not support indexed record reads")
+
+    def parse_indexed_messages(
+        self,
+        file_path: Path,
+        indexes: list[SourceRecordIndex],
+    ) -> list[dict[str, Any]]:
+        """Reread a page of indexed records; adapters may batch file access."""
+        return [self.parse_indexed_message(file_path, index) for index in indexes]
+
     @staticmethod
     def to_utc_iso(value: datetime) -> str:
         return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-

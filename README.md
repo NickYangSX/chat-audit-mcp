@@ -3,8 +3,10 @@
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
+>
+> 当前版本：`0.1.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
-[English version](#english-version) · [快速开始](#5-分钟开始) · [MIT License](LICENSE)
+[English version](#english-version) · [快速开始](#5-分钟开始) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## 核心竞争力
 
@@ -140,6 +142,19 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 - `completeness_basis`：本地文件适配器的具体原因，例如 `file_time_coverage_partial`。
 - `source_history_completeness`：保持为 `unknown_export_coverage`。文件级检查不能证明平台导出的历史记录没有缺失。
 
+### 大型 JSONL / NDJSON 文件
+
+QQ JSONL/NDJSON 使用逐行解析和内存中的 SQLite 字节偏移索引。构建索引时只保留
+会话、时间、记录序号、消息 ID 和文件偏移，不缓存消息正文，也不创建索引文件；
+查询分页时只重新读取所选消息行。CSV、JSON 数组和 Telegram JSON 当前仍走完整
+解析快照路径。为检测文件变更并安全复用索引，每次工具调用仍会顺序计算一次整份
+文件的 SHA-256，因此缓存命中可省去重新解析，但不会省去这次 O(文件大小) 的校验读取。
+
+`source_scan.cache_mode`、`records_scanned_this_call`、
+`indexed_records_read_this_call` 和 `file_hash_passes_this_call` 会显示本次调用采用的
+路径与读取量。更完整的适配器要求见 [`docs/adapter-spec.md`](docs/adapter-spec.md)。
+注意：首次 `records_scanned_this_call` 是建索引时的全文件扫描行数，不是当前查询页返回数；
+页回读量由 `indexed_records_read_this_call` 表示。
 观测到首末时间只能作为必要边界检查，不能证明两者之间没有缺行。EOF 说明文件扫描结束，不说明请求时间窗已被覆盖。详细枚举和返回结构见 [docs/contract.md](docs/contract.md) 与 [docs/tool-schemas.json](docs/tool-schemas.json)。
 
 ### 消息映射与来源标记
@@ -155,9 +170,11 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 
 字段映射参考公开的 [qq-bak-chat-history-export README](https://github.com/zywstudy123/qq-bak-chat-history-export) 和[导出脚本](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py)。本项目只读取导出结果，不会运行该工具。
 
+新增解析器需声明支持的扩展名和能力，遵循统一消息与扫描报告契约，并通过无第三方依赖的一致性校验。详见[适配器规范](docs/adapter-spec.md)和 `tests/test_parser_conformance.py`。
+
 ### 游标、缓存与审计
 
-分页游标绑定来源指纹、解析器 ID/版本、会话、时间边界、页大小和结果上限；游标签名用于发现被修改的续读参数。解析后的完整来源快照按文件内容指纹和解析配置在进程内存缓存最多 120 秒，同一文件的不同时间窗可复用解析结果；时间筛选通过每个会话的 UTC 时间索引定位，返回时只复制当前页。每次调用仍会重新计算本地文件哈希以检测文件变化，因此缓存命中仍有 O(文件大小) 的哈希读取成本。完整解析快照会暂存在内存中，插件不将正文写入磁盘。
+分页游标绑定来源指纹、解析器 ID/版本、会话、时间边界、页大小和结果上限；游标签名用于发现被修改的续读参数。标准化来源缓存最多保留 120 秒：JSONL/NDJSON 仅缓存内存 SQLite 元数据索引，其他格式缓存完整解析快照。JSONL 时间筛选通过 SQLite 时间索引定位，返回时按偏移重读当前页；其他格式使用会话 UTC 时间索引定位。每次调用仍会重新计算本地文件哈希以检测文件变化，因此缓存命中仍有 O(文件大小) 的哈希读取成本。插件不将正文写入磁盘。
 
 审计日志输出到 stderr，记录查询边界、结果数量、状态和处理模式，不记录聊天正文或绝对源文件路径。哈希仅在本机用于文件变化检测，不会写入日志或返回给 Agent。
 
@@ -177,7 +194,7 @@ python -m pip install ./packages/evidence-mcp
 - 当前没有平台 API、实时消息推送或后台同步功能。
 - Prompt 提供 Agent 使用工具和标注证据的明确指引；MCP 服务端不能强制模型遵循 Prompt。
 - 插件代码路径不发起网络请求，也不包含解密、客户端进程注入或内存读取逻辑。
-- 文件解析快照只在内存中暂存，最多 120 秒；插件不把解析结果写入磁盘。缓存存放完整的标准化消息，因此超大文件仍可能占用较多内存。
+- 缓存索引或解析快照只在内存中暂存，最多 120 秒；插件不把解析结果写入磁盘。JSONL/NDJSON 缓存不保存正文；CSV、JSON 数组和 Telegram JSON 仍缓存完整的标准化消息。
 - MCP 主机可能将工具返回的消息文本发送给其配置的模型；这取决于 Agent 和客户端设置。
 - 若要独立验证无网络出口，可在系统防火墙或沙箱中运行。
 
@@ -201,7 +218,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 
-[Quick start](#5-minute-quick-start) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests)
+[Quick start](#5-minute-quick-start) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
 ### Core strengths
 
@@ -339,6 +356,12 @@ Key fields:
 
 Observed first and last timestamps are necessary boundary checks; they cannot prove that there are no missing rows between those timestamps. See [docs/contract.md](docs/contract.md) and [docs/tool-schemas.json](docs/tool-schemas.json) for the complete contract and schemas.
 
+### Large JSONL / NDJSON files
+
+QQ JSONL/NDJSON uses incremental line parsing and an in-memory SQLite byte-offset index. The index stores conversation, timestamp, record ordinal, message ID, and byte offset only; it does not cache message bodies or create a sidecar file. A page rereads only its selected message lines. CSV, JSON arrays, and Telegram JSON still use a complete parsed-source snapshot.
+
+Before reusing an index, each tool call sequentially recomputes the full source SHA-256 to detect changes. A cache hit avoids reparsing but still performs one O(file size) integrity read. `source_scan.cache_mode`, `records_scanned_this_call`, `indexed_records_read_this_call`, and `file_hash_passes_this_call` report the path and work performed. On a cache miss, `records_scanned_this_call` may be the full source scan used to build the index; it does not mean that many messages were returned. See [docs/adapter-spec.md](docs/adapter-spec.md) for the adapter requirements.
+
 ### Supported formats and message provenance
 
 - `qq_csv` supports the simple `时间,发送人,内容` header and export headers containing fields such as `timestamp`, `time`, `sender`, `msg_id`, `text`, and `attachments`.
@@ -352,11 +375,13 @@ Observed first and last timestamps are necessary boundary checks; they cannot pr
 
 QQ field mapping references the public [`qq-bak-chat-history-export` README](https://github.com/zywstudy123/qq-bak-chat-history-export) and [export script](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py). This project only reads exported files; it does not run that tool.
 
+New adapters declare their file extensions and capabilities, follow the shared message and scan-report contract, and run the dependency-free conformance validators. See the [adapter specification](docs/adapter-spec.md) and `tests/test_parser_conformance.py`.
+
 ### Cursors, caching, and audit
 
 Continuation cursors bind the source fingerprint, parser ID/version, conversation, time bounds, page size, and result limit. A process-local HMAC detects modified cursor parameters. Cursors expire after 120 seconds and become invalid when the server process restarts.
 
-The complete normalized source snapshot is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. Different time windows over the same file reuse the parsed snapshot and per-conversation UTC timestamp index; only the requested page is deep-copied into a response. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The full normalized snapshot can use substantial memory for very large exports. The plugin does not persist source files or parsed messages to disk.
+Normalized source data is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. JSONL/NDJSON retains a metadata-only SQLite index and rereads only the selected page; other supported formats retain a complete normalized snapshot and per-conversation UTC timestamp index. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The plugin does not persist source files or parsed messages to disk.
 
 Audit logs go to stderr and record query metadata without message bodies or absolute source paths. The source hash is used locally for change detection and is not logged or returned to the agent. These are declarations about this code path, not proof against a compromised runtime; use an OS firewall or sandbox when independently verifying the no-egress property.
 
@@ -388,10 +413,16 @@ python -m compileall -q src tests benchmarks
 python -m json.tool docs/tool-schemas.json
 ```
 
-The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, pagination, and result limits. To run the synthetic source-cache benchmark:
+The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, parser conformance, byte-offset paging, and result limits. To run the synthetic source-cache benchmark:
 
 ```bash
 python benchmarks/benchmark_source_cache.py --rows 20000
+```
+
+To measure JSONL index construction and page reads on generated data:
+
+```bash
+python benchmarks/benchmark_jsonl_index.py --rows 100000
 ```
 
 ### License

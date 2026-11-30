@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:chat-audit-mcp:tool-schemas:0.1.0",
+  "$id": "urn:chat-audit-mcp:tool-schemas:0.1.1",
   "title": "chat-audit-mcp tool contracts",
   "x-mcp-tools": {
     "list_allowed_chats": {
@@ -210,7 +210,8 @@
             "source_scan": {
               "type": "object",
               "required": [
-                "records_scanned", "records_skipped", "parse_errors", "eof_reached",
+                "records_scanned", "records_skipped", "parse_errors",
+                "parse_error_details_truncated", "eof_reached",
                 "in_scope_parse_errors", "out_of_scope_parse_errors",
                 "scope_unknown_parse_errors", "warnings", "warning_details",
                 "observed_message_time_range", "declared_coverage_range", "time_coverage_proven"
@@ -219,6 +220,7 @@
                 "records_scanned": { "type": "integer", "minimum": 0 },
                 "records_skipped": { "type": "integer", "minimum": 0 },
                 "parse_errors": { "type": "integer", "minimum": 0 },
+                "parse_error_details_truncated": { "type": "boolean" },
                 "in_scope_parse_errors": { "type": "integer", "minimum": 0 },
                 "out_of_scope_parse_errors": { "type": "integer", "minimum": 0 },
                 "scope_unknown_parse_errors": { "type": "integer", "minimum": 0 },
@@ -265,7 +267,12 @@
                 "parser_id": { "type": "string" },
                 "parser_version": { "type": "string" },
                 "parsed_cache_hit": { "type": "boolean" },
+                "cache_mode": {
+                  "type": "string",
+                  "enum": ["byte_offset_index", "parsed_source_snapshot"]
+                },
                 "records_scanned_this_call": { "type": "integer", "minimum": 0 },
+                "indexed_records_read_this_call": { "type": "integer", "minimum": 0 },
                 "file_hash_passes_this_call": { "type": "integer", "minimum": 0 }
               },
               "additionalProperties": true
@@ -345,4 +352,3 @@
     }
   }
 }
-

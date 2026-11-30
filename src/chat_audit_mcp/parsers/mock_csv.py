@@ -12,6 +12,7 @@ from .base import BaseChatParser, ParserError, ScanReport
 class MockCSVParser(BaseChatParser):
     parser_id = "mock_csv"
     parser_version = "1"
+    supported_extensions = (".csv",)
     REQUIRED_HEADERS = {"发送时间", "发送人", "消息内容", "消息ID"}
 
     def _parse_timestamp(self, raw: str) -> str:
@@ -98,4 +99,3 @@ class MockCSVParser(BaseChatParser):
 
         self.scan_report.eof_reached = True
         return messages
-

@@ -169,6 +169,15 @@ identity can be assigned to the requested chat and half-open interval. Errors
 known to belong to another chat or outside the requested time interval count as
 out of scope. Errors without a
 trustworthy chat identity or time remain scope-unknown and block completeness.
+`parse_error_details_truncated` states whether the adapter capped its retained
+per-record error locations; aggregate parse counts remain exact, and
+untracked errors are classified as scope-unknown. On a successful query,
+`cache_mode` identifies `byte_offset_index` or `parsed_source_snapshot`,
+`records_scanned_this_call` reports records parsed during this call (on an
+index cache miss this is the full-file index scan, not the returned page size),
+`indexed_records_read_this_call` reports page records reread from an offset
+index, and `file_hash_passes_this_call` reports full-source fingerprint
+passes. Indexed cache hits still hash the whole source before reuse.
 `warning_details` identifies each warning by its one-based `record_index`, optional `physical_line`, optional
 `message_id`, and reason; a JSON array may not provide a reliable physical line.
 

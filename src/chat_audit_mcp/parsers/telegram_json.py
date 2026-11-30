@@ -20,6 +20,7 @@ class TelegramJSONParser(BaseChatParser):
     parser_version = "1"
     platform = "telegram"
     supports_multiple_chats = True
+    supported_extensions = (".json",)
 
     def __init__(
         self,
@@ -280,4 +281,3 @@ class TelegramJSONParser(BaseChatParser):
 
         self.scan_report.eof_reached = True
         return output
-

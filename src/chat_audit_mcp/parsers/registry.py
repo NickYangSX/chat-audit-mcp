@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Type
 
 from .base import BaseChatParser, ParserError
+from .conformance import validate_parser_declaration
 from .mock_csv import MockCSVParser
 from .qq_csv import QQCSVParser
 from .qq_json import QQJSONParser
@@ -20,10 +21,28 @@ class UnsupportedFormatError(ParserError):
     """No bundled parser recognizes the local export signature."""
 
 
-PARSER_REGISTRY: dict[str, Type[BaseChatParser]] = {
-    parser.parser_id: parser
-    for parser in (MockCSVParser, QQCSVParser, QQJSONParser, TelegramJSONParser)
-}
+def _build_parser_registry(
+    parser_classes: tuple[Type[BaseChatParser], ...],
+) -> dict[str, Type[BaseChatParser]]:
+    """Validate adapters at import/registration time before exposing tools."""
+    registry: dict[str, Type[BaseChatParser]] = {}
+    for parser_class in parser_classes:
+        issues = validate_parser_declaration(parser_class)
+        if issues:
+            detail = "; ".join(issues)
+            raise RuntimeError(
+                f"invalid parser declaration for {parser_class.__name__}: {detail}"
+            )
+        parser_id = parser_class.parser_id
+        if parser_id in registry:
+            raise RuntimeError(f"duplicate parser_id registered: {parser_id}")
+        registry[parser_id] = parser_class
+    return registry
+
+
+PARSER_REGISTRY = _build_parser_registry(
+    (MockCSVParser, QQCSVParser, QQJSONParser, TelegramJSONParser)
+)
 
 # Cursor bindings include this registry version when CHAT_PARSER=auto. Bump it
 # if signature selection changes independently of an individual parser version.
@@ -124,4 +143,3 @@ def detect_parser(file_path: Path) -> Type[BaseChatParser]:
     raise UnsupportedFormatError(
         "Unsupported file extension; auto detection supports CSV, JSON, JSONL, and NDJSON."
     )
-

@@ -13,6 +13,7 @@ class QQCSVParser(QQExportParserBase):
 
     parser_id = "qq_csv"
     parser_version = "2"
+    supported_extensions = (".csv",)
 
     def __init__(
         self,
@@ -97,4 +98,3 @@ class QQCSVParser(QQExportParserBase):
 
         self.scan_report.eof_reached = True
         return output
-
