@@ -4,7 +4,7 @@
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 
-[English summary](#english-summary) · [快速开始](#5-分钟开始) · [MIT License](LICENSE)
+[English version](#english-version) · [快速开始](#5-分钟开始) · [MIT License](LICENSE)
 
 ## 核心竞争力
 
@@ -118,10 +118,6 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 
 例如，请求 09:00–10:00 UTC 时，导出文件可声明已知覆盖范围为 00:00–24:00 UTC。文件内观测到的首末消息时间也必须覆盖请求边界。没有可靠的覆盖说明时不要猜测；工具会将完整性标为未能证明。
 
-## English summary
-
-A local-only MCP server for reading user-exported QQ CSV/JSON/JSONL and Telegram Desktop JSON files. It supports multiple conversations in a Telegram export and gives agents range-based retrieval with explicit completeness evidence and traceable message provenance. It does not connect to platform APIs or access encrypted client data.
-
 ## 专业设计说明
 
 ### 完整性判定
@@ -196,5 +192,208 @@ python -m unittest discover tests
 合成测试夹具覆盖 QQ CSV/JSON/JSONL、Telegram JSON 自动识别与多会话、歧义格式、截断文件、坏行、重复 ID、按会话的时间覆盖不足、分页续读和结果截断。
 
 ## License
+
+MIT. See [LICENSE](LICENSE).
+
+## English version
+
+**An auditable chat retrieval MCP for general-purpose agents.** It turns user-exported chat files into normalized, time-bounded messages with source metadata and explicit completeness evidence. It currently supports QQ CSV/JSON/JSONL exports and Telegram Desktop JSON exports, including multiple conversations in one Telegram export.
+
+> **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
+
+[Quick start](#5-minute-quick-start) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests)
+
+### Core strengths
+
+#### Honest completeness
+
+The tools distinguish whether the file reached EOF, whether the requested time window has coverage evidence, whether records failed to parse, whether more pages remain, and whether a result limit stopped retrieval. EOF means the file scan ended; it does not prove that the file covers the requested interval.
+
+#### Traceable conclusions
+
+Normalized messages retain their message ID, timestamp, sender, and source record. When an export lacks a native message ID, the parser derives one from the source ID and 1-based record ordinal. It never hashes the message body to generate an ID. The MCP Prompt tells agents to separate facts from inferences and cite each conclusion with a message ID, timestamp, and speaker.
+
+#### A reusable evidence protocol
+
+`evidence-mcp` packages the completeness checks as a standalone Python library. Chat, email, meeting, invoice, log, and other data adapters can map their source-specific evidence to the same checks.
+
+#### A clear local-processing boundary
+
+The plugin reads only its configured local file and its code path makes no network requests. Audit logs contain metadata, not message bodies. Local attachment paths are removed from returned data. The MCP host or agent may still send returned text to its configured model; that depends on the host and model settings.
+
+### 5-minute quick start
+
+#### 1. Prepare an export
+
+Use an export tool you trust, then place the exported file in a local directory:
+
+```text
+chat-audit-mcp/
+└── imports/
+    └── qq-group.csv
+```
+
+The repository contains no real chat data. Files under `imports/` are ignored by Git.
+
+#### 2. Install
+
+Python 3.11 or newer is required:
+
+```bash
+python -m venv .venv
+```
+
+macOS/Linux:
+
+```bash
+.venv/bin/python -m pip install -e .
+```
+
+Windows PowerShell:
+
+```powershell
+./.venv/Scripts/python.exe -m pip install -e .
+```
+
+The project installs `tzdata` for IANA time zones such as `Asia/Shanghai` on Windows.
+
+#### 3. Configure an MCP client
+
+The default parser setting, `auto`, detects supported QQ CSV/JSON/JSONL and Telegram Desktop JSON exports. For a Telegram full export, call `list_allowed_chats` to discover its conversations. If a JSON file is ambiguous, the tool returns `FORMAT_AMBIGUOUS`; set `CHAT_PARSER` explicitly instead of guessing.
+
+Add a server entry to an MCP client that supports stdio. Replace paths and conversation details with your own:
+
+```json
+{
+  "mcpServers": {
+    "chat-audit-mcp": {
+      "command": "/absolute/path/to/chat-audit-mcp/.venv/bin/chat-audit-mcp",
+      "args": [],
+      "env": {
+        "CHAT_IMPORT_ROOT": "/absolute/path/to/chat-audit-mcp/imports",
+        "CHAT_FILE_NAME": "qq-group.csv",
+        "CHAT_PARSER": "auto",
+        "CHAT_SOURCE_ID": "qq-export-2026-11",
+        "CHAT_PLATFORM": "qq-export",
+        "CHAT_ID": "local:qq-group-01",
+        "CHAT_NAME": "Project Discussion",
+        "CHAT_SOURCE_TIMEZONE": "Asia/Shanghai",
+        "SOURCE_COVERAGE_START": "2026-11-27T00:00:00Z",
+        "SOURCE_COVERAGE_END": "2026-11-28T00:00:00Z"
+      }
+    }
+  }
+}
+```
+
+On Windows, set `command` to the full path of `Scripts/chat-audit-mcp.exe` in the virtual environment. The MCP client starts the process and communicates over stdio. If started manually in a terminal, the process waits for an MCP client.
+
+| Environment variable | Example | Purpose |
+| --- | --- | --- |
+| `CHAT_IMPORT_ROOT` | `/absolute/path/to/imports` | Directory containing the export |
+| `CHAT_FILE_NAME` | `qq-group.csv` | File name relative to the import directory |
+| `CHAT_PARSER` | `auto` | `auto`, `mock_csv`, `qq_csv`, `qq_json`, or `telegram_json` |
+| `CHAT_SOURCE_ID` | `qq-export-2026-11` | Stable ID for this imported snapshot; use a new value when replacing the file |
+| `CHAT_PLATFORM` | `qq-export` | Source label; it does not imply official API access |
+| `CHAT_ID` | `local:qq-group-01` | Local ID for the configured conversation |
+| `CHAT_NAME` | `Project Discussion` | Display name for the agent |
+| `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | Time zone for QQ timestamps without an offset; Telegram Unix timestamps take precedence and naive `date` values use UTC |
+| `SOURCE_COVERAGE_START` | `2026-11-27T00:00:00Z` | Declared start of the export's known coverage |
+| `SOURCE_COVERAGE_END` | `2026-11-28T00:00:00Z` | Declared end of the export's known coverage |
+
+For Telegram full exports, `CHAT_ID` and `CHAT_NAME` can be omitted. Call `list_allowed_chats`, then query a returned ID such as `telegram:private_group:101`. If the export has no native conversation ID, the parser derives one from the conversation name and its position in the file.
+
+#### 4. Ask the agent to retrieve and summarize
+
+For example:
+
+> Summarize the discussion in `local:qq-group-01` from 09:00 to 10:00 UTC on 2026-11-27. Separate facts from inferences, cite each conclusion with message ID, timestamp, and speaker, and put an explicit warning at the top if the data is incomplete.
+
+The agent can call `list_allowed_chats` to confirm the conversation and then call `get_messages_by_range`. If the result contains `next_page_token`, continue with the same `query_id` and query boundaries. MCP clients that support Prompts can also use `summarize_chat_range` for the evidence and completeness instructions.
+
+#### 5. Declare the export's coverage
+
+`SOURCE_COVERAGE_START` and `SOURCE_COVERAGE_END` must describe the export's actual known coverage and use timezone-aware RFC 3339 timestamps. Query intervals are half-open: `[start_time, end_time)` includes the start and excludes the end.
+
+For a 09:00–10:00 UTC query, the export may declare a wider known range, such as 00:00–24:00 UTC. The first and last observed message times must also cover the requested boundaries. Do not guess when the export coverage is unknown; the tool will report that completeness could not be proven. EOF alone is not evidence that the requested time window was covered.
+
+### Completeness model
+
+A result is complete for the requested scope only when all of these checks pass:
+
+1. The parser reached EOF (`eof_reached = true`).
+2. No parse errors inside the requested conversation and interval, or with an unknown conversation/time scope, could have hidden records. A malformed row confidently assigned to another conversation does not block the current query.
+3. The declared export coverage contains the requested interval.
+4. The selected conversation's first observed message is at or before the requested start, and its last observed message is at or after the requested end.
+5. All matching result pages have been returned.
+6. `max_messages` did not stop retrieval while matching rows remained.
+
+Key fields:
+
+- `fetch_status`: retrieval state: `complete`, `partial`, `failed`, or `denied`.
+- `is_truncated`: whether records may be missing because of scanning, parsing, pagination, or a result limit.
+- `complete_for_requested_scope`: whether there is enough evidence to claim coverage of this query's scope.
+- `completeness_category`: a source-independent completeness classification.
+- `completeness_basis`: the local adapter's specific reason, such as `file_time_coverage_partial`.
+- `source_history_completeness`: always `unknown_export_coverage`. File-level checks cannot prove that the platform's export includes every historical message.
+
+Observed first and last timestamps are necessary boundary checks; they cannot prove that there are no missing rows between those timestamps. See [docs/contract.md](docs/contract.md) and [docs/tool-schemas.json](docs/tool-schemas.json) for the complete contract and schemas.
+
+### Supported formats and message provenance
+
+- `qq_csv` supports the simple `时间,发送人,内容` header and export headers containing fields such as `timestamp`, `time`, `sender`, `msg_id`, `text`, and `attachments`.
+- `qq_json` supports arrays, objects containing a `messages`, `records`, `items`, or `data` array, and a single message object.
+- `telegram_json` supports Telegram Desktop single-chat exports and `chats.list[]` multi-chat exports. Each conversation is listed with its exported type and ID.
+- `auto` inspects local file content and structure. Ambiguous formats return an explicit error; they are not silently guessed. Set `CHAT_PARSER` to select a parser explicitly.
+- JSONL/NDJSON files are read one record per line. Malformed lines are skipped and counted as parse errors.
+- Unix timestamps in seconds, milliseconds, or microseconds are converted to UTC. Naive text timestamps use `CHAT_SOURCE_TIMEZONE` (Telegram naive `date` values use UTC).
+- Missing or duplicate native message IDs are derived from the source ID and 1-based record ordinal. Message text and text hashes are never used to construct IDs.
+- Edit, deletion, and thread fields absent from the export remain `null`. Local attachment paths are removed from returned metadata.
+
+QQ field mapping references the public [`qq-bak-chat-history-export` README](https://github.com/zywstudy123/qq-bak-chat-history-export) and [export script](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py). This project only reads exported files; it does not run that tool.
+
+### Cursors, caching, and audit
+
+Continuation cursors bind the source fingerprint, parser ID/version, conversation, time bounds, page size, and result limit. A process-local HMAC detects modified cursor parameters. Cursors expire after 120 seconds and become invalid when the server process restarts.
+
+The complete normalized source snapshot is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. Different time windows over the same file reuse the parsed snapshot and per-conversation UTC timestamp index; only the requested page is deep-copied into a response. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The full normalized snapshot can use substantial memory for very large exports. The plugin does not persist source files or parsed messages to disk.
+
+Audit logs go to stderr and record query metadata without message bodies or absolute source paths. The source hash is used locally for change detection and is not logged or returned to the agent. These are declarations about this code path, not proof against a compromised runtime; use an OS firewall or sandbox when independently verifying the no-egress property.
+
+### Reusable `evidence-mcp` library
+
+The completeness rules are available as an independently installable Python package:
+
+```bash
+python -m pip install ./packages/evidence-mcp
+```
+
+Other MCP adapters for email, meetings, invoices, logs, and similar sources can map their evidence to the same checks. See [docs/evidence-mcp-protocol.md](docs/evidence-mcp-protocol.md) and [docs/evidence-mcp.schema.json](docs/evidence-mcp.schema.json). Confirm package-name availability before publishing to PyPI.
+
+### Current scope
+
+- One configured local file per server process. Telegram Desktop full exports can expose multiple conversations; QQ exports use the configured local conversation ID.
+- No platform API connector, real-time message push, or background synchronization.
+- The Prompt guides the agent but cannot force a model to follow its instructions.
+- The plugin code does not make network requests and does not decrypt data, inject into client processes, or read client memory.
+- The MCP host may send returned message text to its configured model, depending on the agent and client settings.
+
+### Development and tests
+
+Tests use the Python standard library; `pytest` is not required:
+
+```bash
+python -m unittest discover tests
+python -m compileall -q src tests benchmarks
+python -m json.tool docs/tool-schemas.json
+```
+
+The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, pagination, and result limits. To run the synthetic source-cache benchmark:
+
+```bash
+python benchmarks/benchmark_source_cache.py --rows 20000
+```
+
+### License
 
 MIT. See [LICENSE](LICENSE).
