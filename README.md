@@ -1,11 +1,10 @@
 # chat-audit-mcp
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx-chat-audit-mcp-48mtsj?v=034ed5ceda97916f4a7ae6be16bd5dea)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj?s=readme)
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx-chat-audit-mcp-48mtsj)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj?s=readme)
+
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.1.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.1.3`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
 [English version](#english-version) · [快速开始](#5-分钟开始) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -145,7 +144,7 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 
 ### 大型 JSONL / NDJSON 文件
 
-QQ JSONL/NDJSON 使用逐行解析和内存中的 SQLite 字节偏移索引。构建索引时只保留
+QQ JSONL/NDJSON 使用逐行解析和纯 Python 内存字节偏移索引。构建索引时只保留
 会话、时间、记录序号、消息 ID 和文件偏移，不缓存消息正文，也不创建索引文件；
 查询分页时只重新读取所选消息行。CSV、JSON 数组和 Telegram JSON 当前仍走完整
 解析快照路径。为检测文件变更并安全复用索引，每次工具调用仍会顺序计算一次整份
@@ -157,6 +156,17 @@ QQ JSONL/NDJSON 使用逐行解析和内存中的 SQLite 字节偏移索引。�
 注意：首次 `records_scanned_this_call` 是建索引时的全文件扫描行数，不是当前查询页返回数；
 页回读量由 `indexed_records_read_this_call` 表示。
 观测到首末时间只能作为必要边界检查，不能证明两者之间没有缺行。EOF 说明文件扫描结束，不说明请求时间窗已被覆盖。详细枚举和返回结构见 [docs/contract.md](docs/contract.md) 与 [docs/tool-schemas.json](docs/tool-schemas.json)。
+
+合成基准（100,000 行 / 13.7 MB JSONL，Windows，Python 3.15）：
+
+| 指标 | 结果 |
+| --- | ---: |
+| 构建索引 + 首个 25 条页 | 4.16 s |
+| 缓存命中（换时间窗，含全文件 SHA-256） | 0.0126 s |
+| 每页重读的源记录 | 25 条（而非全量） |
+| 索引是否含消息正文列 | 否 |
+
+基准命令见 `benchmarks/benchmark_jsonl_index.py`；完整记录见 [docs/test-records/adapter-and-jsonl-index.md](docs/test-records/adapter-and-jsonl-index.md)。
 
 ### 消息映射与来源标记
 
@@ -175,7 +185,7 @@ QQ JSONL/NDJSON 使用逐行解析和内存中的 SQLite 字节偏移索引。�
 
 ### 游标、缓存与审计
 
-分页游标绑定来源指纹、解析器 ID/版本、会话、时间边界、页大小和结果上限；游标签名用于发现被修改的续读参数。标准化来源缓存最多保留 120 秒：JSONL/NDJSON 仅缓存内存 SQLite 元数据索引，其他格式缓存完整解析快照。JSONL 时间筛选通过 SQLite 时间索引定位，返回时按偏移重读当前页；其他格式使用会话 UTC 时间索引定位。每次调用仍会重新计算本地文件哈希以检测文件变化，因此缓存命中仍有 O(文件大小) 的哈希读取成本。插件不将正文写入磁盘。
+分页游标绑定来源指纹、解析器 ID/版本、会话、时间边界、页大小和结果上限；游标签名用于发现被修改的续读参数。标准化来源缓存最多保留 120 秒：JSONL/NDJSON 仅缓存纯 Python 内存元数据索引，其他格式缓存完整解析快照。JSONL 时间筛选通过内存字节偏移索引（二分查找）定位，返回时按偏移重读当前页；其他格式使用会话 UTC 时间索引定位。每次调用仍会重新计算本地文件哈希以检测文件变化，因此缓存命中仍有 O(文件大小) 的哈希读取成本。插件不将正文写入磁盘。
 
 审计日志输出到 stderr，记录查询边界、结果数量、状态和处理模式，不记录聊天正文或绝对源文件路径。哈希仅在本机用于文件变化检测，不会写入日志或返回给 Agent。
 
@@ -359,9 +369,20 @@ Observed first and last timestamps are necessary boundary checks; they cannot pr
 
 ### Large JSONL / NDJSON files
 
-QQ JSONL/NDJSON uses incremental line parsing and an in-memory SQLite byte-offset index. The index stores conversation, timestamp, record ordinal, message ID, and byte offset only; it does not cache message bodies or create a sidecar file. A page rereads only its selected message lines. CSV, JSON arrays, and Telegram JSON still use a complete parsed-source snapshot.
+QQ JSONL/NDJSON uses incremental line parsing and a pure-Python in-memory byte-offset index. The index stores conversation, timestamp, record ordinal, message ID, and byte offset only; it does not cache message bodies or create a sidecar file. A page rereads only its selected message lines. CSV, JSON arrays, and Telegram JSON still use a complete parsed-source snapshot.
 
 Before reusing an index, each tool call sequentially recomputes the full source SHA-256 to detect changes. A cache hit avoids reparsing but still performs one O(file size) integrity read. `source_scan.cache_mode`, `records_scanned_this_call`, `indexed_records_read_this_call`, and `file_hash_passes_this_call` report the path and work performed. On a cache miss, `records_scanned_this_call` may be the full source scan used to build the index; it does not mean that many messages were returned. See [docs/adapter-spec.md](docs/adapter-spec.md) for the adapter requirements.
+
+Synthetic benchmark (100,000 rows / 13.7 MB JSONL, Windows, Python 3.15):
+
+| Measurement | Result |
+| --- | ---: |
+| Index build + first 25-message page | 4.16 s |
+| Cached query (different window, incl. full-source SHA-256) | 0.0126 s |
+| Source rows reread per page | 25 (not the full file) |
+| Message-body column in index | No |
+
+See `benchmarks/benchmark_jsonl_index.py` and [docs/test-records/adapter-and-jsonl-index.md](docs/test-records/adapter-and-jsonl-index.md) for the full record.
 
 ### Supported formats and message provenance
 
@@ -382,7 +403,7 @@ New adapters declare their file extensions and capabilities, follow the shared m
 
 Continuation cursors bind the source fingerprint, parser ID/version, conversation, time bounds, page size, and result limit. A process-local HMAC detects modified cursor parameters. Cursors expire after 120 seconds and become invalid when the server process restarts.
 
-Normalized source data is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. JSONL/NDJSON retains a metadata-only SQLite index and rereads only the selected page; other supported formats retain a complete normalized snapshot and per-conversation UTC timestamp index. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The plugin does not persist source files or parsed messages to disk.
+Normalized source data is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. JSONL/NDJSON retains a metadata-only in-memory byte-offset index and rereads only the selected page; other supported formats retain a complete normalized snapshot and per-conversation UTC timestamp index. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The plugin does not persist source files or parsed messages to disk.
 
 Audit logs go to stderr and record query metadata without message bodies or absolute source paths. The source hash is used locally for change detection and is not logged or returned to the agent. These are declarations about this code path, not proof against a compromised runtime; use an OS firewall or sandbox when independently verifying the no-egress property.
 
