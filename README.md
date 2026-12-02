@@ -26,6 +26,31 @@
 
 插件只读取配置文件，代码路径不发起网络请求；审计日志记录元数据而不记录消息正文。导出文件的本地附件路径会从返回内容中剔除。Agent 主机仍可能把返回文本发送给它配置的模型，用户可以按自己的模型和客户端策略选择使用方式。
 
+## 使用场景
+
+这些场景里，结论的可信度和可对证性比总结本身更重要。
+
+### 取证与对证
+
+- **交易、拼团、群接龙纠纷**：群里谈好的价格、数量、交付时间，事后一方不认。每条结论附消息 ID、时间和发言人，直接指回原话。
+- **业主群 / 物业承诺回溯**：谁承诺了什么、谁同意过什么。事实与推断分开，只认原文可证的结论。
+- **网暴 / 骚扰取证**：按时间窗还原时间线；导出覆盖不全时明确标注缺失，不假装完整。
+
+### 复盘与追责
+
+- **项目事故复盘**：谁在什么时间拍板、决定是几号定的。按时间窗检索，产出决定 / 待办 / 未决，每条带证据。
+- **家庭群照护沟通留痕**：谁说过带老人复查、哪天说的。本地处理不上传，结论可回原文对证。
+
+### 高保真信息提取
+
+- **家长群通知 / 作业 / 缴费**：要的是老师原话，不是 AI 概括；输出可回原文核对。
+- **技术 / 学习群答疑沉淀**：按话题拉取讨论，结论指向原始消息，沉淀成可追溯的知识而非转述。
+- **群聊会议纪要**：结构化输出决定 / 负责人 / 截止时间，每条附证据——给你能对证的纪要，不只是漂亮的纪要。
+
+### 隐私敏感场景
+
+- **医疗 / 法律 / 商业机密群聊**：纯本地解析、代码路径零网络请求、正文不落磁盘，敏感内容不出本机即可被整理。
+
 ## 5 分钟开始
 
 ### 1. 准备导出文件
@@ -248,6 +273,31 @@ Normalized messages retain their message ID, timestamp, sender, and source recor
 #### A clear local-processing boundary
 
 The plugin reads only its configured local file and its code path makes no network requests. Audit logs contain metadata, not message bodies. Local attachment paths are removed from returned data. The MCP host or agent may still send returned text to its configured model; that depends on the host and model settings.
+
+### Use cases
+
+Scenarios where the trustworthiness and verifiability of a conclusion matter more than the summary itself.
+
+#### Evidence and verification
+
+- **Second-hand trades, group buys, and order disputes**: prices, quantities, and delivery terms agreed in chat that one side later denies. Every conclusion cites a message ID, timestamp, and speaker, pointing back to the original words.
+- **Community and property commitments**: who promised what, who agreed to what. Facts are separated from inferences; only source-backed conclusions are trusted.
+- **Harassment / abuse documentation**: reconstruct a timeline by time window. Gaps in the export are flagged explicitly rather than hidden.
+
+#### Review and accountability
+
+- **Post-incident reviews**: who decided what and when. Retrieve by time window and produce decisions / action items / open questions, each backed by evidence.
+- **Family care coordination**: who said when to take an elderly relative for a checkup. Handled locally without upload, with conclusions traceable to source.
+
+#### High-fidelity extraction
+
+- **Parent-group notices, homework, and payments**: you want the teacher's exact words, not an AI paraphrase; outputs verify against the original.
+- **Technical and study-group Q&A**: pull a topic's discussion and point each conclusion at the original message — traceable knowledge instead of retold prose.
+- **Chat-based meeting minutes**: structured decisions, owners, and deadlines, each with evidence — minutes you can verify, not just minutes that read well.
+
+#### Privacy-sensitive scenarios
+
+- **Medical, legal, or business-confidential chats**: local-only parsing, zero network requests in the code path, and no message bodies written to disk, so sensitive content is organized without leaving the machine.
 
 ### 5-minute quick start
 
