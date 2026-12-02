@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-12-02
+
+- Declare all four MCP tool-annotation hints on both tools: read-only,
+  non-destructive, idempotent, and open-world.
+- Add name-based tool discovery tests covering both registered tools.
+
 ## 0.1.1 — 2026-11-30
 
 - Validate parser declarations while building the registry; invalid streaming or

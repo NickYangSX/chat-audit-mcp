@@ -23,6 +23,7 @@ from typing import Any, Callable, ParamSpec, TypeVar
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
 from evidence_mcp import BasisLabels, FetchStatus, assess_completeness
 
 from .parsers.base import (
@@ -855,7 +856,18 @@ def _failure(
     }
 
 
-@mcp.tool()
+# Both tools are read-only queries over the configured local file: they never
+# mutate state, have no side effects, and may return different results when the
+# underlying file changes between calls.
+_READ_ONLY_TOOL_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=True,
+)
+
+
+@mcp.tool(annotations=_READ_ONLY_TOOL_ANNOTATIONS)
 @audit_tool("list_allowed_chats")
 def list_allowed_chats() -> dict[str, Any]:
     """Discover and list the conversations present in the selected local file."""
@@ -968,7 +980,7 @@ def list_allowed_chats() -> dict[str, Any]:
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_TOOL_ANNOTATIONS)
 @audit_tool("get_messages_by_range")
 def get_messages_by_range(
     chat_id: str,
