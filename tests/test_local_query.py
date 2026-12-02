@@ -245,13 +245,11 @@ class LocalQueryTests(unittest.TestCase):
         self.assertEqual(CountingIndexedQQJSONParser.indexed_page_reads, 1)
         self.assertEqual(CountingIndexedQQJSONParser.indexed_batch_reads, 1)
         self.assertEqual(server._PARSED_SOURCE_CACHE.messages_by_chat, {})
-        columns = {
-            row[1]
-            for row in server._PARSED_SOURCE_CACHE.indexed_db.execute(
-                "PRAGMA table_info(source_records)"
-            ).fetchall()
-        }
-        self.assertNotIn("text", columns)
+        offset_index_by_chat = server._PARSED_SOURCE_CACHE.offset_index_by_chat
+        self.assertIsNotNone(offset_index_by_chat)
+        records = next(iter(offset_index_by_chat.values())).records
+        self.assertGreaterEqual(len(records), 1)
+        self.assertNotIn("text", vars(records[0]))
 
         second = self.query(
             page_size=1,
@@ -409,9 +407,6 @@ class LocalQueryTests(unittest.TestCase):
         server.SOURCE_PATH = FIXTURES / "telegram_export.synthetic.json"
         server.CHAT_ID = "configured-fallback"
         server.PLATFORM = "unknown"
-        # Telegram's naive Desktop export date values are UTC. This source
-        # timezone is intentionally non-UTC to ensure QQ's setting does not
-        # shift Telegram messages.
         server.SOURCE_TIMEZONE = "Asia/Shanghai"
         server.PARSER_CLASS = None
         server.SOURCE_COVERAGE_RANGE = {

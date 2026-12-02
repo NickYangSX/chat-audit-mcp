@@ -102,15 +102,10 @@ def main() -> None:
             tracemalloc.stop()
 
             entry = server._PARSED_SOURCE_CACHE
-            if entry is None or entry.indexed_db is None:
+            if entry is None or entry.offset_index_by_chat is None:
                 raise RuntimeError("the JSONL offset index was not created")
-            db = entry.indexed_db
-            page_count = db.execute("PRAGMA page_count").fetchone()[0]
-            page_size = db.execute("PRAGMA page_size").fetchone()[0]
-            db_columns = {
-                item[1]
-                for item in db.execute("PRAGMA table_info(source_records)").fetchall()
-            }
+            records = next(iter(entry.offset_index_by_chat.values())).records
+            index_fields = set(vars(records[0]))
 
             result: dict[str, Any] = {
                 "synthetic_rows": args.rows,
@@ -118,10 +113,9 @@ def main() -> None:
                 "index_build_and_first_query_seconds": round(build_seconds, 4),
                 "cached_query_seconds_including_sha256_seconds": round(cache_hit_seconds, 4),
                 "python_peak_traced_bytes": python_peak_bytes,
-                "sqlite_index_page_count": page_count,
-                "sqlite_index_page_size": page_size,
-                "sqlite_index_bytes": page_count * page_size,
-                "index_contains_message_body_column": "text" in db_columns,
+                "index_record_count": len(records),
+                "index_fields": sorted(index_fields),
+                "index_contains_message_body_field": "text" in index_fields,
                 "first_query_cache_mode": first["integrity"]["source_scan"]["cache_mode"],
                 "index_build_records_scanned_this_call": first["integrity"]["source_scan"]["records_scanned_this_call"],
                 "first_query_indexed_records_read": first["integrity"]["source_scan"]["indexed_records_read_this_call"],

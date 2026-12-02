@@ -8,14 +8,12 @@ import inspect
 import json
 import logging
 import os
-import sqlite3
 import sys
 import threading
 import time
 import uuid
-import weakref
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
@@ -139,6 +137,14 @@ except ZoneInfoNotFoundError as exc:
     raise RuntimeError("CHAT_SOURCE_TIMEZONE must be a valid IANA timezone") from exc
 
 
+@dataclass(frozen=True)
+class OffsetIndex:
+    """Read-only in-memory index over one chat's source records."""
+
+    timestamps_us: tuple[int, ...]
+    records: tuple[SourceRecordIndex, ...]
+
+
 @dataclass
 class ParsedSourceCacheEntry:
     expires_at: float
@@ -150,8 +156,7 @@ class ParsedSourceCacheEntry:
     parser_id: str
     parser_version: str
     scan_report: ScanReport
-    indexed_db: sqlite3.Connection | None = None
-    index_lock: Any = field(default_factory=threading.RLock, repr=False)
+    offset_index_by_chat: dict[str, OffsetIndex] | None = None
 
 
 _CACHE_LOCK = threading.Lock()
@@ -514,7 +519,7 @@ def _put_cached_source(
     parser_id: str,
     parser_version: str,
     report: ScanReport,
-    indexed_db: sqlite3.Connection | None = None,
+    offset_index_by_chat: dict[str, OffsetIndex] | None = None,
 ) -> ParsedSourceCacheEntry:
     global _CACHE_TIMER
     global _PARSED_SOURCE_CACHE
@@ -532,12 +537,8 @@ def _put_cached_source(
             parser_id=parser_id,
             parser_version=parser_version,
             scan_report=_copy_report(report),
-            indexed_db=indexed_db,
+            offset_index_by_chat=offset_index_by_chat,
         )
-        if indexed_db is not None:
-            # Active queries keep the entry alive; close the in-memory SQLite
-            # database exactly when its owning cache entry is released.
-            weakref.finalize(entry, indexed_db.close)
         _PARSED_SOURCE_CACHE = entry
         timer = threading.Timer(
             PARSE_CACHE_TTL_SECONDS,
@@ -601,53 +602,20 @@ def _build_offset_index_cache_entry(
     parser: BaseChatParser,
     path: Path,
 ) -> ParsedSourceCacheEntry:
-    """Build a metadata-only SQLite index in RAM; never retain message text."""
-    connection = sqlite3.connect(":memory:", check_same_thread=False)
-    try:
-        connection.execute("PRAGMA temp_store=MEMORY")
-        connection.execute("PRAGMA journal_mode=OFF")
-        connection.execute(
-            """CREATE TABLE source_records (
-                record_index INTEGER PRIMARY KEY,
-                chat_id TEXT NOT NULL,
-                timestamp_us INTEGER NOT NULL,
-                timestamp TEXT NOT NULL,
-                byte_offset INTEGER NOT NULL,
-                message_id TEXT NOT NULL,
-                id_kind TEXT NOT NULL
-            )"""
+    """Build a metadata-only, read-only index in RAM; never retain message text."""
+    grouped: dict[str, list[tuple[int, SourceRecordIndex]]] = {}
+    for indexed in parser.iter_indexed_messages(path):
+        record = indexed.index
+        timestamp_us = _epoch_microseconds(parse_utc(record.timestamp))
+        grouped.setdefault(record.chat_id, []).append((timestamp_us, record))
+
+    offset_index_by_chat: dict[str, OffsetIndex] = {}
+    for chat_id, dated in grouped.items():
+        dated.sort(key=lambda item: (item[0], item[1].record_index))
+        offset_index_by_chat[chat_id] = OffsetIndex(
+            timestamps_us=tuple(item[0] for item in dated),
+            records=tuple(item[1] for item in dated),
         )
-        batch: list[tuple[int, str, int, str, int, str, str]] = []
-        for indexed in parser.iter_indexed_messages(path):
-            record = indexed.index
-            batch.append((
-                record.record_index,
-                record.chat_id,
-                _epoch_microseconds(parse_utc(record.timestamp)),
-                record.timestamp,
-                record.byte_offset,
-                record.message_id,
-                record.id_kind,
-            ))
-            if len(batch) >= 1000:
-                connection.executemany(
-                    "INSERT INTO source_records VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    batch,
-                )
-                batch.clear()
-        if batch:
-            connection.executemany(
-                "INSERT INTO source_records VALUES (?, ?, ?, ?, ?, ?, ?)",
-                batch,
-            )
-        connection.execute(
-            "CREATE INDEX source_records_by_scope "
-            "ON source_records(chat_id, timestamp_us, record_index)"
-        )
-        connection.commit()
-    except Exception:
-        connection.close()
-        raise
 
     return _put_cached_source(
         binding=binding,
@@ -658,7 +626,7 @@ def _build_offset_index_cache_entry(
         parser_id=parser.parser_id,
         parser_version=_cursor_parser_version(type(parser)),
         report=parser.scan_report,
-        indexed_db=connection,
+        offset_index_by_chat=offset_index_by_chat,
     )
 
 
@@ -672,31 +640,20 @@ def _select_offset_index_page(
     page_size: int,
     max_messages: int,
 ) -> tuple[int, int, list[SourceRecordIndex]]:
-    connection = entry.indexed_db
-    if connection is None:
+    offset_index_by_chat = entry.offset_index_by_chat
+    if offset_index_by_chat is None:
         raise RuntimeError("source cache entry has no offset index")
-    with entry.index_lock:
-        matched_count = connection.execute(
-            """SELECT COUNT(*) FROM source_records
-               WHERE chat_id = ? AND timestamp_us >= ? AND timestamp_us < ?""",
-            (chat_id, _epoch_microseconds(start), _epoch_microseconds(end)),
-        ).fetchone()[0]
-        page_end = min(offset + page_size, max_messages, matched_count)
-        rows = connection.execute(
-            """SELECT byte_offset, record_index, chat_id, timestamp, message_id, id_kind
-               FROM source_records
-               WHERE chat_id = ? AND timestamp_us >= ? AND timestamp_us < ?
-               ORDER BY timestamp_us, record_index
-               LIMIT ? OFFSET ?""",
-            (
-                chat_id,
-                _epoch_microseconds(start),
-                _epoch_microseconds(end),
-                page_end - offset,
-                offset,
-            ),
-        ).fetchall()
-    return matched_count, page_end, [SourceRecordIndex(*row) for row in rows]
+    index = offset_index_by_chat.get(chat_id)
+    if index is None:
+        return 0, offset, []
+    start_us = _epoch_microseconds(start)
+    end_us = _epoch_microseconds(end)
+    matched_start = bisect_left(index.timestamps_us, start_us)
+    matched_end = bisect_left(index.timestamps_us, end_us)
+    matched_count = matched_end - matched_start
+    page_end = min(offset + page_size, max_messages, matched_count)
+    page = list(index.records[matched_start + offset:matched_start + page_end])
+    return matched_count, page_end, page
 
 
 def _load_parsed_source(
@@ -905,14 +862,8 @@ def list_allowed_chats() -> dict[str, Any]:
                 }]
             if parser_class.supports_multiple_chats and not descriptors:
                 chat_ids = set(cached_source.messages_by_chat)
-                if cached_source.indexed_db is not None:
-                    with cached_source.index_lock:
-                        chat_ids.update(
-                            row[0]
-                            for row in cached_source.indexed_db.execute(
-                                "SELECT DISTINCT chat_id FROM source_records"
-                            ).fetchall()
-                        )
+                if cached_source.offset_index_by_chat is not None:
+                    chat_ids.update(cached_source.offset_index_by_chat)
                 descriptors = [{
                     "chat_id": discovered_id,
                     "chat_name": str(discovered_id),
@@ -949,7 +900,7 @@ def list_allowed_chats() -> dict[str, Any]:
             warnings.append(str(exc))
             parser_id = PARSER_CLASS.parser_id if PARSER_CLASS else None
             parser_version = PARSER_CLASS.parser_version if PARSER_CLASS else None
-        except (FileChangedError, OSError, sqlite3.Error):
+        except (FileChangedError, OSError):
             warnings.append("The configured local source file could not be read.")
 
     return {
@@ -1210,7 +1161,7 @@ def get_messages_by_range(
 
         report = cached_source.scan_report
         indexed_records_read = 0
-        if cached_source.indexed_db is not None:
+        if cached_source.offset_index_by_chat is not None:
             matched_count, page_end, indexed_records = _select_offset_index_page(
                 cached_source,
                 chat_id=chat_id,
@@ -1228,7 +1179,7 @@ def get_messages_by_range(
             matched_count = matched_end - matched_start
             indexed_records = []
             page_end = min(offset + page_size, max_messages, matched_count)
-        if cached_source.indexed_db is not None:
+        if cached_source.offset_index_by_chat is not None:
             page_parser = _new_parser(parser_class)
             page = page_parser.parse_indexed_messages(path, indexed_records)
             indexed_records_read = len(page)
@@ -1445,7 +1396,7 @@ def get_messages_by_range(
                 "parsed_cache_hit": cache_hit,
                 "cache_mode": (
                     "byte_offset_index"
-                    if cached_source.indexed_db is not None
+                    if cached_source.offset_index_by_chat is not None
                     else "parsed_source_snapshot"
                 ),
                 "records_scanned_this_call": (
