@@ -1,6 +1,6 @@
 # chat-audit-mcp
 
-[![M8ven Verified](https://m8ven.ai/api/mcp/badge?repo=NickYangSX/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj)
+[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj)
 
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
