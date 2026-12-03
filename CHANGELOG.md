@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.4 — 2026-12-03
+
+- Add `chat-audit-report`, a standalone CLI that parses a local export and
+  renders a self-contained, print-friendly HTML audit report: completeness
+  verdict badge, six-gate breakdown, requested/declared/observed time-coverage
+  comparison, source-file SHA-256 with independent verification commands, and
+  a `network = 0` processing declaration.
+- The CLI is a rendering layer over the same query/parsing/completeness logic
+  the MCP tools use; it never recomputes a completeness verdict.
+- Fix the CLI probe interval dropping the last message: with the half-open
+  interval `[start, end)`, an endpoint equal to the observed last message
+  excluded it, so the probe now bumps the end by one second.
+- Add `tests/test_report_cli.py` covering the renderer, CLI helpers, and two
+  end-to-end runs against the real server module (skipped when `mcp` is not
+  installed).
+
 ## 0.1.3 — 2026-12-02
 
 - Replace the in-memory SQLite offset index with a pure-Python byte-offset

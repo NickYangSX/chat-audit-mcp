@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "chat-audit-mcp"
-version = "0.1.1"
+version = "0.1.4"
 description = "Read-only local chat export parser exposed as MCP tools"
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1"]
@@ -14,6 +14,7 @@ dev = ["mcp[cli]>=2.0,<3.0"]
 
 [project.scripts]
 chat-audit-mcp = "chat_audit_mcp.server:main"
+chat-audit-report = "chat_audit_mcp.report_cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/chat_audit_mcp", "packages/evidence-mcp/src/evidence_mcp"]
