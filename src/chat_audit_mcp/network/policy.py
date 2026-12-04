@@ -43,14 +43,24 @@ class FixedWindow:
         self.window_seconds = window_seconds
         self._stamps: list[float] = []
 
-    def try_acquire(self, now: float) -> tuple[bool, float]:
-        """Return (allowed, retry_after_seconds)."""
+    def check(self, now: float) -> tuple[bool, float]:
+        """Check availability without consuming a slot."""
         cutoff = now - self.window_seconds
         self._stamps = [stamp for stamp in self._stamps if stamp > cutoff]
         if len(self._stamps) >= self.limit:
             return False, max(self._stamps[0] + self.window_seconds - now, 0.0)
-        self._stamps.append(now)
         return True, 0.0
+
+    def commit(self, now: float) -> None:
+        """Consume one slot. Call only after every window has been checked."""
+        self._stamps.append(now)
+
+    def try_acquire(self, now: float) -> tuple[bool, float]:
+        """Return (allowed, retry_after_seconds)."""
+        allowed, wait = self.check(now)
+        if allowed:
+            self.commit(now)
+        return allowed, wait
 
     def used(self, now: float) -> int:
         cutoff = now - self.window_seconds
@@ -74,14 +84,21 @@ class RateLimiter:
         }
 
     def try_acquire(self, now: float) -> tuple[bool, float]:
-        """Return (allowed, retry_after_seconds) honoring both windows."""
+        """Return (allowed, retry_after_seconds) honoring both windows.
+
+        Check every window first, then commit to all of them only when the
+        whole request is allowed. A request rejected by the per-minute window
+        must not silently consume a per-day slot.
+        """
         retry_after = 0.0
         for name, (limit, window) in self._limits.items():
-            allowed, wait = window.try_acquire(now)
+            allowed, wait = window.check(now)
             if not allowed:
                 retry_after = max(retry_after, wait)
         if retry_after:
             return False, retry_after
+        for name, (limit, window) in self._limits.items():
+            window.commit(now)
         return True, 0.0
 
     def usage(self, now: float) -> dict[str, int]:

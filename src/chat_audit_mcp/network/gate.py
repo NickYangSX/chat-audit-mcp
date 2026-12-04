@@ -26,14 +26,28 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import os
+import threading
 
 GATE_ENV = "CHAT_AUDIT_NETWORK_GATE"
 
 _CONSENT_PROCESS = "process"
 _CONSENT_CALL = "call"
 
+# Launch-time consent is process-wide; call-scoped consent is per-thread.
+# Keeping call grants in thread-local storage means one worker's grant can
+# never leak into another's gate_state(), and a non-LIFO/nested exit restores
+# that thread's own prior state.
 _consent_by: str | None = None
 _consent_scope: str | None = None
+_thread_local = threading.local()
+
+
+def _call_stack() -> list[tuple[str | None, str | None]]:
+    stack = getattr(_thread_local, "call_stack", None)
+    if stack is None:
+        stack = []
+        _thread_local.call_stack = stack
+    return stack
 
 
 @dataclasses.dataclass(frozen=True)
@@ -84,15 +98,14 @@ def call_scoped_grant(*, consent_by: str):
     ``allow_network=true``); use :func:`open_gate` only for launch-time
     operator consent.
     """
-    global _consent_by, _consent_scope
-    prior_by, prior_scope = _consent_by, _consent_scope
-    _consent_by = consent_by
-    _consent_scope = _CONSENT_CALL
+    stack = _call_stack()
+    stack.append((consent_by, _CONSENT_CALL))
     try:
         yield GateState(True, consent_by, "call-scoped consent (one proxy call)")
     finally:
-        _consent_by = prior_by
-        _consent_scope = prior_scope
+        # Restore this thread's prior state rather than a global one, so a
+        # concurrent worker's grant cannot be clobbered by our exit.
+        stack.pop()
 
 
 def close_gate() -> None:
@@ -100,16 +113,22 @@ def close_gate() -> None:
     global _consent_by, _consent_scope
     _consent_by = None
     _consent_scope = None
+    _call_stack().clear()
 
 
 def gate_state() -> GateState:
     """Current gate state, honoring explicit consent over the environment."""
+    stack = _call_stack()
+    if stack:
+        # Innermost active grant for this thread wins.
+        consent_by, _scope = stack[-1]
+        return GateState(
+            True, consent_by, "call-scoped consent (one proxy call)"
+        )
     if _consent_by is not None:
-        if _consent_scope == _CONSENT_CALL:
-            reason = "call-scoped consent (one proxy call)"
-        else:
-            reason = "explicit operator consent (process-scoped)"
-        return GateState(True, _consent_by, reason)
+        return GateState(
+            True, _consent_by, "explicit operator consent (process-scoped)"
+        )
     value = os.environ.get(GATE_ENV, "").strip().lower()
     if value in {"1", "true", "yes", "open"}:
         return GateState(True, f"env:{GATE_ENV}", "environment variable (process-scoped)")

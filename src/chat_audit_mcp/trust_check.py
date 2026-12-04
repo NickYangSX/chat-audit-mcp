@@ -106,15 +106,40 @@ def to_verdict(
     provider_verdict = payload.get("verdict")
     provider_reason = payload.get("verdict_reason")
     badge_state = payload.get("badge_state")
-    findings_raw = payload.get("findings_summary") or {}
-    findings = {
-        "pass": int(findings_raw.get("pass") or 0),
-        "info": int(findings_raw.get("info") or 0),
-        "warn": int(findings_raw.get("warn") or 0),
-        "fail": int(findings_raw.get("fail") or 0),
-    }
+    findings_raw = payload.get("findings_summary")
+    if findings_raw is None:
+        findings_raw = {}
     cached_at = str(payload.get("cached_at") or "")
     provider_verdict_lower = str(provider_verdict or "").lower()
+
+    # The payload is external, untrusted data. A malformed count must not
+    # raise int()/TypeError through the gate as an internal MCP error: fail
+    # closed to a block verdict instead. Keep the raw value only for the
+    # reason string (bounded), never in a returned field.
+    findings: dict[str, int] = {}
+    if not isinstance(findings_raw, dict):
+        return make(
+            VERDICT_BLOCK, "外部 findings_summary 不是对象，保守拦截",
+            score=None, grade=grade, provider_verdict=provider_verdict,
+            provider_reason=provider_reason, badge_state=badge_state,
+            findings={"pass": 0, "info": 0, "warn": 0, "fail": 0},
+            cached_at=cached_at,
+        )
+    for key in ("pass", "info", "warn", "fail"):
+        value = findings_raw.get(key) or 0
+        try:
+            # bool is an int subclass but is not a meaningful count.
+            if isinstance(value, bool):
+                raise ValueError("bool is not a count")
+            findings[key] = int(value)
+        except (TypeError, ValueError, OverflowError):
+            return make(
+                VERDICT_BLOCK, f"外部 findings_summary.{key} 不是合法计数，保守拦截",
+                score=None, grade=grade, provider_verdict=provider_verdict,
+                provider_reason=provider_reason, badge_state=badge_state,
+                findings={"pass": 0, "info": 0, "warn": 0, "fail": 0},
+                cached_at=cached_at,
+            )
 
     if not isinstance(score, int):
         return make(
