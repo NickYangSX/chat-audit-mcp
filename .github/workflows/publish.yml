@@ -1,0 +1,63 @@
+name: Publish to PyPI
+
+# Trusted Publishing — no API token is stored in this repository.
+# GitHub exchanges an OIDC token for a short-lived PyPI credential.
+#
+# One-time setup at https://pypi.org/manage/account/publishing/ :
+#   PyPI project name : chat-audit-mcp
+#   Owner             : NickYangSX
+#   Repository name   : chat-audit-mcp
+#   Workflow filename : publish.yml
+#   Environment       : (leave blank)
+#
+# Publishing is triggered by a version tag, e.g. `git tag v0.2.0 && git push origin v0.2.0`.
+# The tag must match __version__ in src/chat_audit_mcp/__init__.py — checked below.
+# The version number is always chosen by the maintainer; CI never bumps it.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # mandatory for PyPI Trusted Publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install build tooling
+        run: python -m pip install --upgrade build
+
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION=$(PYTHONPATH=src python -c "from chat_audit_mcp import __version__ as v; print(v)")
+          echo "tag version:     $TAG_VERSION"
+          echo "package version: $PKG_VERSION"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::tag version ($TAG_VERSION) does not match __init__.py ($PKG_VERSION). Bump the version yourself, then re-tag."
+            exit 1
+          fi
+
+      - name: Verify tests before publishing
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m unittest discover tests
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

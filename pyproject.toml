@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chat-audit-mcp"
+dynamic = ["version"]
+description = "Read-only local chat export parser exposed as MCP tools"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1", "cryptography>=42"]
+
+[tool.hatch.version]
+# Single source of truth: bump the version in src/chat_audit_mcp/__init__.py.
+path = "src/chat_audit_mcp/__init__.py"
+
+[project.optional-dependencies]
+dev = ["mcp[cli]>=2.0,<3.0"]
+
+[project.urls]
+Homepage = "https://github.com/NickYangSX/chat-audit-mcp"
+Repository = "https://github.com/NickYangSX/chat-audit-mcp"
+Issues = "https://github.com/NickYangSX/chat-audit-mcp/issues"
+Changelog = "https://github.com/NickYangSX/chat-audit-mcp/blob/main/CHANGELOG.md"
+Privacy = "https://github.com/NickYangSX/chat-audit-mcp/blob/main/PRIVACY.md"
+
+[project.scripts]
+chat-audit-mcp = "chat_audit_mcp.server:main"
+chat-audit-report = "chat_audit_mcp.report_cli:main"
+chat-audit-trust = "chat_audit_mcp.trust_check:main"
+# Human-side, out-of-band: meant to run in a terminal the Agent does not drive.
+chat-audit-keygen = "chat_audit_mcp.approval_cli:keygen_main"
+chat-audit-confirm = "chat_audit_mcp.approval_cli:confirm_main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chat_audit_mcp", "packages/evidence-mcp/src/evidence_mcp"]

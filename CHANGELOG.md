@@ -1,0 +1,207 @@
+# Changelog
+
+## 0.2.0 — 2026-12-04
+
+### Out-of-band approval (Ed25519)
+
+The gate can now verify that a human signed the exact decision it is about to
+execute, instead of only proving that the approval sequence was followed.
+
+- **New `chat-audit-keygen` / `chat-audit-confirm`.** The private key lives on
+  the human side, passphrase-encrypted (PKCS8, mode 600); the gate is given only
+  a public key via `CHAT_AUDIT_APPROVAL_PUBKEY`. The confirm CLI renders the
+  operation, target, verdict, every risk item and the summary, then signs that
+  same payload — it never asks a human to sign an opaque hash. Human-readable
+  output goes to stderr; stdout carries the proof JSON only.
+- **Three checks, not one.** Signature, hash binding to the stored decision
+  (`params_hash` / `verdict_hash` / `decision_id` / `nonce`), and readable
+  summary equality. A valid proof lifted onto a different decision, or a
+  re-signed payload whose prose contradicts its numbers, is refused with
+  `PROOF_MISMATCH`; the decision stays pending.
+- **Fail-closed when a key is configured.** Missing proof → `PROOF_REQUIRED`;
+  an unreadable or wrong key → `PROOF_INVALID`. It never silently falls back to
+  `agent_callable_tool`.
+- **Proof nonces enter `_used_nonces`.** Ed25519 is deterministic, so replay
+  defence cannot rely on "the signature looks different".
+- **New invariant I11**, contract §12.5 (how to enable it, what it does and does
+  not prove), six new error codes, and `cryptography>=42` as a runtime
+  dependency. That wheel was already pulled in transitively by `mcp`
+  (`mcp/server/request_state.py` imports it), so declaring it directly makes an
+  existing requirement explicit and pins a floor rather than adding a new
+  install burden. `consent_verifiable_by_gate` becomes true only with
+  `consent_verification_scope="key_holder_signature"` — a key holder, never a
+  verified person.
+- **Audit trail** records `approval_method` and a 16-hex `proof_fingerprint`,
+  never the proof itself.
+- **24 new tests** (`tests/test_out_of_band_approval.py`), including the
+  readable-field/hash mismatch case.
+
+### Outbound intent layer (egress extension)
+
+- The egress allowlist gains a two-field intent abstraction —
+  `OutboundRequest(action, target)` — so callers state *what* they want (`repo`,
+  `package`) rather than passing raw URLs. Two new allowlisted templates:
+  `github.repo` (GET repo metadata) and `osv.query` (POST package vulnerability
+  lookup; values travel in a JSON body, never the URL). `build_outbound_request`
+  validates the action against a whitelist and the target against format regexes
+  (`owner/repo`, `ecosystem:name[:version]` with an explicit ecosystem whitelist
+  and length/charset bounds on name and version); `resolve_outbound` /
+  `execute_outbound` then fetch. Non-GET redirects are refused outright (301/302
+  drop the body, 307/308 keep it), so a POST can never silently lose its
+  payload.
+
+### Fixed: `allow_network` was process-scoped, not call-scoped
+
+- `allow_network=true` used to open the process-wide network gate, so "consent
+  once" silently meant "consent for the whole process". It is now a call-scoped
+  grant revoked when the call ends (contract §5.4, invariant I10), with a
+  `gate-scope` test record covering the regression.
+
+### Directory readiness
+
+Directory-readiness pass. Everything here makes the published snapshot describe
+the real code; no new verdict behaviour.
+
+- **Corrected claim: "zero network requests" was no longer true.** The MCP
+  instructions and module constant said the package makes no outbound calls,
+  but `trust_gate` has had an opt-in outbound path since 0.1.6. Split into
+  `CHAT_PARSING_NETWORK_REQUESTS = 0` (the parsing path, still enforced by the
+  audit-hook test) plus `TRUST_GATE_OUTBOUND_POLICY` (opt-in, call-scoped,
+  allowlisted). README (zh + en), PRIVACY.md and both tool descriptions now say
+  which path is which.
+- **Soft start: configuration errors moved from import time to call time.**
+  A half-set `SOURCE_COVERAGE_*`, an unsupported `CHAT_PARSER`, an invalid
+  `CHAT_SOURCE_TIMEZONE`, or a `CHAT_FILE_NAME` escaping `CHAT_IMPORT_ROOT`
+  used to raise during import, so an MCP host (or a directory validator) could
+  never reach `initialize` / `tools/list`. The same misconfiguration now
+  surfaces as `discovery.status="unconfigured"` or `SOURCE_UNCONFIGURED`.
+  Fail-closed is unchanged: no source file is opened on that path.
+- **Annotations confirm the outbound side effect.** `trust_gate` keeps
+  `read_only=false`, `idempotent=false`, `open_world=true`, and its description
+  now names `allow_network` and the outbound condition; `resolve_decision`
+  stays `open_world=false` because it only changes process-local state. Neither
+  is marked read-only to look better in a review.
+- **Added `PRIVACY.md`** (required by the Claude and OpenAI directories):
+  data processed, where it stays, the one opt-in outbound path, the metadata
+  that cannot be hidden, retention, credentials, and user controls.
+- **Added `[project.urls]`** so directory checks can cross-reference the
+  project, and fixed the README version (said 0.1.4, actually 0.1.7).
+- **Fixed the shipped tool contract.** `docs/tool-schemas.json` declared only
+  the two parsing tools while README pointed at it as the complete contract — a
+  stale document that says "2 tools" no matter which commit is read. It now
+  declares all four tools, plus the new `SOURCE_UNCONFIGURED` /
+  `source_unconfigured` / `discovery.status="unconfigured"` values.
+- **Handshake tests.** `tests/test_stdio_handshake.py` spawns the real entry
+  point and speaks raw JSON-RPC over stdio, so "a host can start this server and
+  list its tools" is a verified claim rather than a manual check.
+
+## 0.1.7 — 2026-12-03
+
+Fixes five review findings, four of them behaviour and one of them an
+over-claim. The over-claim is the important one.
+
+- **Corrected claim: the degraded path cannot constrain the Agent.**
+  `resolve_decision` is an MCP tool and only an Agent can call an MCP tool, so
+  the Agent can approve its own block. The token enforces sequence and
+  auditability, not human authorship. `consent_provenance:
+  "mcp:resolve_decision"` was replaced by honest values —
+  `agent_callable_tool` / `host_elicitation_handler` — plus a constant
+  `consent_verifiable_by_gate: false` and a `consent_note` on approval. Contract,
+  README and both MCP tool descriptions say this out loud.
+- **Fixed: resume replaced the approved verdict.** Resume re-queried the source
+  and returned a fresh verdict, so a source that improved from F to A after
+  approval would come back `pass` with `human_approved=true`. The decision now
+  stores `verdict_obj` and resume replays it (`verdict_source:
+  "decision_snapshot"`) with no second outbound request; a missing snapshot
+  fails closed.
+- **Fixed: silent fallback into the soft path.** `ELICITATION_UNSUPPORTED` was
+  defined but never emitted. Both fallback reasons are now audited as
+  `elicitation_degraded` (`handler_not_injected` / `mode_off`).
+- **Fixed: caller error reported as human denial.** An unknown decision action
+  raised `HUMAN_DENIED`; it now raises `INVALID_DECISION_ACTION`.
+- **Fixed: `params` could shadow the real target.** Reserved keys (`target`,
+  `operation`) are rejected with `PARAMS_RESERVED_KEY` before any outbound call,
+  so the displayed source can no longer diverge from the hashed one.
+- New contract invariants **I8** (replay the approved verdict) and **I9** (never
+  claim a verified human). 14 new tests; trust-gate suite 47, full suite
+  **176 passed**, no regressions.
+
+## 0.1.6 — 2026-12-03
+
+- Move the trust verdict onto the MCP surface as a gate that is also the only
+  outbound proxy: `trust_gate` evaluates and forwards, `resolve_decision` is
+  the only path that issues a `decision_token`. A `block` result returns
+  `status="awaiting_human"` with `decision_token=null` and does not hand back
+  the payload that triggered it.
+- `decision_token` is HMAC-signed over `(decision_id, operation, params_hash)`,
+  single-use, TTL-limited and fail-closed on every anomaly (missing, expired,
+  bad signature, param mismatch, replay, unknown decision).
+- Two execution modes with honest labels: an injected elicitation handler keeps
+  the human brief out of LLM text generation (`verbatim_present=true`); the
+  degraded relay marks itself `verbatim_present=false` with a disclaimer and
+  never pretends to be a hard guarantee.
+- Non-pass results carry `trust_label.require_warning_prefix=true`, and
+  `summarize_chat_range` now enforces that prefix. `CHAT_AUDIT_TRUST_WARN=block`
+  optionally escalates warn to a human stop; the default stays "warn passes".
+- The API key stays inside the gate process: it appears in no result, no audit
+  line and no error message; audit records a token fingerprint only.
+- 33 new honesty negative-regression tests mapped to contract invariants
+  I1–I7; full suite **162 passed**, no regressions. Two real bugs were caught
+  and fixed in the process: the verdict was computed over the untrusted
+  envelope instead of its payload (every verdict silently became `block`), and
+  the elicitation branch called an unimplemented `_approve()`.
+- Add `docs/trust-gate-contract.md` and a test-record index with raw runner
+  output.
+
+## 0.1.5 — 2026-12-03
+
+- Add `chat-audit-trust`, a trust gate that queries the M8ven Tool Trust API
+  and returns a project-defined pass/warn/block recommendation with
+  grep-style exit codes (0/1/2; 3 = unable to evaluate).
+- Every outbound request goes through a five-piece network barrier: a
+  default-deny network gate (explicit `--allow-network` consent), an egress
+  allowlist of hard-coded endpoint templates with per-hop redirect checks,
+  pre-flight rate limiting plus circuit breaking, structured untrusted-data
+  markers on every parsed response, and a one-line JSON audit log on stderr
+  that never records API keys.
+- The MCP tools remain fully offline; the barrier lives in the CLI extension
+  only, and the CLI defaults to sending nothing without explicit consent.
+- 71 new tests (71 passed) covering the barrier and the verdict rules; full
+  suite 128 passed, no regressions.
+
+## 0.1.4 — 2026-12-03
+
+- Add `chat-audit-report`, a standalone CLI that parses a local export and
+  renders a self-contained, print-friendly HTML audit report (completeness
+  verdict, six-gate breakdown, source-file SHA-256 with independent
+  verification commands, `network = 0` processing declaration).
+- The CLI is a rendering layer over the same query/parsing/completeness logic
+  the MCP tools use; it never recomputes a completeness verdict.
+
+## 0.1.3 — 2026-12-02
+
+- Replace the in-memory SQLite offset index with a pure-Python byte-offset
+  index: a frozen `OffsetIndex` dataclass of sorted `(timestamp_us, record)`
+  tuples queried with `bisect_left`. A static directory scan misread
+  `sqlite3.connect(":memory:")` plus `CREATE TABLE`/`INSERT` as a write side
+  effect and flagged the read-only hint; the fix removes the write call instead
+  of weakening the annotation, so the read-only claim becomes actually true.
+  Cost: the SQL composite index is gone, but queries stay O(log n) via bisect.
+
+## 0.1.2 — 2026-12-02
+
+- Declare all four MCP tool-annotation hints on both tools: read-only,
+  non-destructive, idempotent, and open-world.
+- Add name-based tool discovery tests covering both registered tools.
+
+## 0.1.1 — 2026-11-30
+
+- Validate parser declarations while building the registry; invalid streaming or
+  byte-offset capabilities now fail during import/registration.
+- Use one computed page boundary for SQLite offset-index selection and response
+  paging.
+- Clarify that `records_scanned_this_call` on a cache miss describes the full
+  index-building scan, while `indexed_records_read_this_call` describes page
+  rereads.
+- Include QQ JSONL/NDJSON streaming and metadata-only byte-offset indexing, the
+  adapter conformance suite, and its synthetic benchmark.

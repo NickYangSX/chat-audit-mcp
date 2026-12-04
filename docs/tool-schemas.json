@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chat-audit-mcp:tool-schemas:0.2.0",
+  "title": "chat-audit-mcp tool contracts",
+  "x-mcp-tools": {
+    "list_allowed_chats": {
+      "input": { "$ref": "#/$defs/listAllowedChatsInput" },
+      "output": { "$ref": "#/$defs/listAllowedChatsOutput" }
+    },
+    "get_messages_by_range": {
+      "input": { "$ref": "#/$defs/getMessagesByRangeInput" },
+      "output": { "$ref": "#/$defs/getMessagesByRangeOutput" }
+    },
+    "trust_gate": {
+      "input": { "$ref": "#/$defs/trustGateInput" },
+      "output": { "$ref": "#/$defs/trustGateOutput" }
+    },
+    "resolve_decision": {
+      "input": { "$ref": "#/$defs/resolveDecisionInput" },
+      "output": { "$ref": "#/$defs/resolveDecisionOutput" }
+    }
+  },
+  "x-mcp-prompts": {
+    "summarize_chat_range": {
+      "arguments": ["chat_id", "start_time", "end_time"],
+      "description": "Summarize one chat interval using evidence-backed facts and inferences."
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with timezone; normalized responses use UTC Z."
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id", "chat_id", "timestamp", "sender", "message_type",
+        "text", "thread", "state", "attachments", "source"
+      ],
+      "properties": {
+        "message_id": { "type": "string", "minLength": 1 },
+        "chat_id": { "type": "string", "minLength": 1 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "sender": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "display_name"],
+          "properties": {
+            "id": { "type": ["string", "null"] },
+            "display_name": { "type": ["string", "null"] }
+          }
+        },
+        "message_type": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "thread": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thread_id", "root_message_id", "parent_message_id"],
+          "properties": {
+            "thread_id": { "type": ["string", "null"] },
+            "root_message_id": { "type": ["string", "null"] },
+            "parent_message_id": { "type": ["string", "null"] }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is_edited", "is_deleted"],
+          "properties": {
+            "is_edited": { "type": ["boolean", "null"] },
+            "is_deleted": { "type": ["boolean", "null"] }
+          }
+        },
+        "attachments": { "type": "array", "items": { "type": "object" } },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_id", "record_index", "id_kind", "parser_id", "parser_version"],
+          "properties": {
+            "source_id": { "type": "string" },
+            "record_index": { "type": "integer", "minimum": 1 },
+            "id_kind": { "enum": ["native", "derived"] },
+            "parser_id": { "type": "string" },
+            "parser_version": { "type": "string" }
+          }
+        }
+      }
+    },
+    "coverageRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_time", "end_time"],
+      "properties": {
+        "start_time": { "$ref": "#/$defs/timestamp" },
+        "end_time": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": [
+        "started_at", "finished_at", "processing_mode", "plugin_network_requests",
+        "source_file_copied", "source_file_path_logged", "temporary_files_created",
+        "message_bodies_persisted", "transient_message_cache_in_memory",
+        "receipt_retention_days"
+      ],
+      "properties": {
+        "started_at": { "$ref": "#/$defs/timestamp" },
+        "finished_at": { "$ref": "#/$defs/timestamp" },
+        "processing_mode": { "const": "local_read_only" },
+        "plugin_network_requests": { "const": 0 },
+        "source_file_copied": { "const": false },
+        "source_file_path_logged": { "const": false },
+        "temporary_files_created": { "const": false },
+        "message_bodies_persisted": { "const": false },
+        "transient_message_cache_in_memory": { "type": "boolean" },
+        "receipt_retention_days": { "const": 0 },
+        "stderr_metadata_log": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "failureReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "stage", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT", "QUERY_ID_REQUIRED", "CHAT_NOT_ALLOWED",
+            "SOURCE_FILE_NOT_FOUND", "SOURCE_UNCONFIGURED", "SOURCE_READ_FAILED",
+            "PARSE_FAILED",
+            "FILE_CHANGED_DURING_QUERY", "INVALID_CONTINUATION_TOKEN",
+            "MALFORMED_RECORD", "FILE_TIME_COVERAGE_PARTIAL",
+            "FORMAT_AMBIGUOUS", "FORMAT_UNSUPPORTED",
+            "MAX_MESSAGES_REACHED", "INTERNAL_ERROR"
+          ]
+        },
+        "stage": { "type": "string" },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "trustGateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "target"],
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Allowlisted operation name, e.g. m8ven_score."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Caller-supplied target identifier (repo or package). Chat content is never a valid target."
+        },
+        "allow_network": {
+          "type": "boolean",
+          "default": false,
+          "description": "Explicit consent for exactly one outbound call. Revoked when the call ends; never inherited by later calls."
+        },
+        "decision_token": {
+          "type": ["string", "null"],
+          "description": "Token issued by resolve_decision after approval; required to resume a blocked operation."
+        }
+      }
+    },
+    "trustGateOutput": {
+      "type": "object",
+      "description": "Verdict-shaped result. Fields vary by status; docs/trust-gate-contract.md is normative. consent_verifiable_by_gate is true ONLY on the out-of-band path, where the gate verified an Ed25519 proof against a configured public key; it never asserts that a particular human was identified.",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["ok", "awaiting_human", "denied", "expired", "failed"]
+        },
+        "verdict": { "type": "object" },
+        "result": { "type": ["object", "null"] },
+        "trust_label": { "type": ["object", "null"] },
+        "human_approved": { "type": "boolean" },
+        "decision_token": { "type": ["string", "null"] },
+        "decision_id": { "type": "string" },
+        "confirmation_request": {
+          "type": "object",
+          "description": "Present on awaiting_human: the payload the human is asked to approve. Carries hashes plus readable fields (operation, target, verdict, risks, summary). It is not a credential: no token, no key material.",
+          "properties": {
+            "version": { "const": 1 },
+            "decision_id": { "type": "string" },
+            "operation": { "type": "string" },
+            "target": { "type": "string" },
+            "verdict": { "enum": ["pass", "warn", "block"] },
+            "grade": { "type": ["string", "null"] },
+            "score": { "type": ["integer", "null"] },
+            "findings": { "type": "object" },
+            "risks": { "type": "array" },
+            "summary": { "type": "string" },
+            "params_hash": { "type": "string" },
+            "verdict_hash": { "type": "string" },
+            "nonce": { "type": "string" },
+            "expires_at": { "$ref": "#/$defs/timestamp" }
+          }
+        },
+        "approval_method": {
+          "enum": ["agent_callable_tool", "out_of_band_signature"]
+        },
+        "approval_requires_proof": {
+          "type": "boolean",
+          "description": "True when a public key is configured: approve must carry a proof from chat-audit-confirm."
+        },
+        "consent_provenance": {
+          "enum": [
+            "agent_callable_tool",
+            "host_elicitation_handler",
+            "out_of_band_signature"
+          ]
+        },
+        "consent_verifiable_by_gate": { "type": "boolean" },
+        "consent_verification_scope": {
+          "enum": ["key_holder_signature", null],
+          "description": "Present only when consent_verifiable_by_gate is true. Never 'human': a key holder is not a verified person."
+        },
+        "consent_note": { "type": "string" },
+        "verdict_source": {
+          "const": "decision_snapshot",
+          "description": "Present only on a resume: the verdict approved earlier is replayed, not re-evaluated."
+        },
+        "proxy_forwarded": { "type": "boolean" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "resolveDecisionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "action"],
+      "properties": {
+        "decision_id": { "type": "string", "minLength": 1 },
+        "action": { "enum": ["approve", "deny"] },
+        "proof": {
+          "type": ["string", "null"],
+          "description": "Output of chat-audit-confirm (Ed25519 proof JSON). Required for approve when CHAT_AUDIT_APPROVAL_PUBKEY is configured; a missing proof returns PROOF_REQUIRED instead of silently falling back to Agent self-approval."
+        }
+      }
+    },
+    "resolveDecisionOutput": {
+      "type": "object",
+      "description": "Only approval issues a decision_token. consent_provenance is out_of_band_signature and consent_verifiable_by_gate is true ONLY when a configured public key verified the proof; otherwise agent_callable_tool and false. Neither value asserts that a particular human was identified.",
+      "required": ["decision_id", "status"],
+      "properties": {
+        "decision_id": { "type": "string" },
+        "status": { "enum": ["approved", "denied"] },
+        "code": { "type": "string" },
+        "decision_token": { "type": ["string", "null"] },
+        "expires_at": { "$ref": "#/$defs/timestamp" },
+        "approval_method": {
+          "enum": ["agent_callable_tool", "out_of_band_signature"]
+        },
+        "proof_fingerprint": {
+          "type": ["string", "null"],
+          "description": "Short hash of the submitted proof. The proof itself is never returned or audited."
+        },
+        "consent_provenance": {
+          "enum": ["agent_callable_tool", "out_of_band_signature"]
+        },
+        "consent_verifiable_by_gate": { "type": "boolean" },
+        "consent_verification_scope": { "enum": ["key_holder_signature", null] },
+        "consent_note": { "type": "string" }
+      }
+    },
+    "getMessagesByRangeInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chat_id", "start_time", "end_time"],
+      "properties": {
+        "chat_id": { "type": "string", "minLength": 1 },
+        "start_time": { "$ref": "#/$defs/timestamp" },
+        "end_time": { "$ref": "#/$defs/timestamp" },
+        "page_size": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 },
+        "max_messages": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 500 },
+        "query_id": { "type": ["string", "null"] },
+        "continuation_token": { "type": ["string", "null"] }
+      }
+    },
+    "listAllowedChatsInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "getMessagesByRangeOutput": {
+      "type": "object",
+      "required": ["query_id", "receipt_id", "boundary", "messages", "integrity", "failure_reasons", "audit"],
+      "properties": {
+        "query_id": { "type": ["string", "null"] },
+        "receipt_id": { "type": ["string", "null"] },
+        "boundary": {
+          "type": "object",
+          "required": ["platform", "workspace_id", "source_mode", "source_id", "chat_id", "start_time", "end_time", "time_semantics"],
+          "properties": {
+            "platform": { "type": "string" },
+            "workspace_id": { "type": "string" },
+            "source_mode": { "const": "local_file" },
+            "source_id": { "type": "string" },
+            "chat_id": { "type": ["string", "null"] },
+            "start_time": { "type": ["string", "null"] },
+            "end_time": { "type": ["string", "null"] },
+            "time_semantics": { "const": "[start_time, end_time)" },
+            "max_messages": { "type": "integer" }
+          },
+          "additionalProperties": true
+        },
+        "messages": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+        "integrity": {
+          "type": "object",
+          "required": [
+            "fetch_status", "is_truncated", "complete_for_requested_scope",
+            "completeness_category", "completeness_basis",
+            "source_history_completeness", "source_scan",
+            "pages_fetched", "source_passes", "returned_count", "has_more",
+            "can_continue", "next_page_token", "warnings"
+          ],
+          "properties": {
+            "fetch_status": { "enum": ["complete", "partial", "failed", "denied"] },
+            "is_truncated": { "type": "boolean" },
+            "complete_for_requested_scope": { "type": "boolean" },
+            "completeness_category": {
+              "enum": [
+                "complete", "source_scan_incomplete", "record_errors",
+                "scope_coverage_unproven", "result_page_not_exhausted",
+                "result_limit_reached", "failed", "denied"
+              ]
+            },
+            "completeness_basis": {
+              "enum": [
+                "parsed_from_file_end", "file_time_coverage_partial",
+                "source_scan_incomplete", "parse_error_before_file_end",
+                "result_page_not_exhausted",
+                "stopped_at_message_limit", "parse_failed", "source_file_not_found",
+                "source_unconfigured",
+                "source_read_failed", "file_changed_during_query",
+                "invalid_argument", "invalid_continuation_token", "query_id_required",
+                "format_ambiguous", "format_unsupported",
+                "access_denied", "internal_error", "request_failed"
+              ]
+            },
+            "source_history_completeness": { "const": "unknown_export_coverage" },
+            "source_scan": {
+              "type": "object",
+              "required": [
+                "records_scanned", "records_skipped", "parse_errors",
+                "parse_error_details_truncated", "eof_reached",
+                "in_scope_parse_errors", "out_of_scope_parse_errors",
+                "scope_unknown_parse_errors", "warnings", "warning_details",
+                "observed_message_time_range", "declared_coverage_range", "time_coverage_proven"
+              ],
+              "properties": {
+                "records_scanned": { "type": "integer", "minimum": 0 },
+                "records_skipped": { "type": "integer", "minimum": 0 },
+                "parse_errors": { "type": "integer", "minimum": 0 },
+                "parse_error_details_truncated": { "type": "boolean" },
+                "in_scope_parse_errors": { "type": "integer", "minimum": 0 },
+                "out_of_scope_parse_errors": { "type": "integer", "minimum": 0 },
+                "scope_unknown_parse_errors": { "type": "integer", "minimum": 0 },
+                "warnings": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+                "warning_details": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "required": ["record_index", "physical_line", "message_id", "reason"],
+                    "properties": {
+                      "record_index": { "type": "integer", "minimum": 1 },
+                      "physical_line": { "type": ["integer", "null"], "minimum": 1 },
+                      "message_id": { "type": ["string", "null"] },
+                      "reason": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "eof_reached": { "type": "boolean" },
+                "observed_message_time_range": {
+                  "oneOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object",
+                      "required": ["first", "last"],
+                      "properties": {
+                        "first": { "$ref": "#/$defs/timestamp" },
+                        "last": { "$ref": "#/$defs/timestamp" }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "declared_coverage_range": {
+                  "oneOf": [
+                    { "type": "null" },
+                    { "$ref": "#/$defs/coverageRange" }
+                  ]
+                },
+                "observed_bounds_cover_request": { "type": "boolean" },
+                "declared_range_covers_request": { "type": "boolean" },
+                "time_coverage_proven": { "type": "boolean" },
+                "parser_id": { "type": "string" },
+                "parser_version": { "type": "string" },
+                "parsed_cache_hit": { "type": "boolean" },
+                "cache_mode": {
+                  "type": "string",
+                  "enum": ["byte_offset_index", "parsed_source_snapshot"]
+                },
+                "records_scanned_this_call": { "type": "integer", "minimum": 0 },
+                "indexed_records_read_this_call": { "type": "integer", "minimum": 0 },
+                "file_hash_passes_this_call": { "type": "integer", "minimum": 0 }
+              },
+              "additionalProperties": true
+            },
+            "pages_fetched": { "type": ["integer", "null"] },
+            "source_passes": { "type": "integer", "minimum": 0 },
+            "returned_count": { "type": "integer", "minimum": 0 },
+            "has_more": { "type": "boolean" },
+            "can_continue": { "type": "boolean" },
+            "stop_reason": { "type": ["string", "null"] },
+            "next_page_token": { "type": ["string", "null"] },
+            "warnings": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": true
+        },
+        "failure_reasons": { "type": "array", "items": { "$ref": "#/$defs/failureReason" } },
+        "audit": { "$ref": "#/$defs/audit" }
+      },
+      "additionalProperties": false
+    },
+    "listAllowedChatsOutput": {
+      "type": "object",
+      "required": ["items", "page", "access_context", "discovery", "audit"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["platform", "workspace_id", "source_id", "chat_id", "chat_name", "chat_type", "history_readable", "access_basis", "limitations"],
+            "properties": {
+              "platform": { "type": "string" },
+              "workspace_id": { "type": "string" },
+              "source_id": { "type": "string" },
+              "chat_id": { "type": "string" },
+              "chat_name": { "type": "string" },
+              "chat_type": { "type": "string" },
+              "is_bot_member": { "type": ["boolean", "null"] },
+              "history_readable": { "type": "boolean" },
+              "access_basis": { "type": "string" },
+              "limitations": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "page": {
+          "type": "object",
+          "required": ["has_more", "next_page_token"],
+          "properties": {
+            "has_more": { "type": "boolean" },
+            "next_page_token": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "access_context": {
+          "type": "object",
+          "required": ["principal_type", "scope_summary"],
+          "properties": {
+            "principal_type": { "type": "string" },
+            "scope_summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "discovery": {
+          "type": "object",
+          "required": ["status", "parser_id", "parser_version", "warnings"],
+          "properties": {
+            "status": { "enum": ["complete", "partial", "failed", "unconfigured"] },
+            "parser_id": { "type": ["string", "null"] },
+            "parser_version": { "type": ["string", "null"] },
+            "warnings": { "type": "array", "items": { "type": "string" }, "maxItems": 100 }
+          },
+          "additionalProperties": false
+        },
+        "audit": { "$ref": "#/$defs/audit" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
