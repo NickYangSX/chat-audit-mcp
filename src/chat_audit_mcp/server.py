@@ -961,13 +961,20 @@ _DENIED_GATE_CODES = frozenset({
 _RETRYABLE_GATE_CODES = frozenset({"TOKEN_EXPIRED", "HUMAN_TIMEOUT"})
 
 _trust_gate_instance: TrustGate | None = None
+_trust_gate_lock = threading.Lock()
 
 
 def _get_trust_gate() -> TrustGate:
-    """Build the gate lazily so a bad trust env cannot break chat parsing."""
+    """Build the gate lazily so a bad trust env cannot break chat parsing.
+
+    Double-checked locking: two concurrent tool calls must share one gate,
+    otherwise they would own different signing secrets and decision stores.
+    """
     global _trust_gate_instance
     if _trust_gate_instance is None:
-        _trust_gate_instance = TrustGate()
+        with _trust_gate_lock:
+            if _trust_gate_instance is None:
+                _trust_gate_instance = TrustGate()
     return _trust_gate_instance
 
 
@@ -1714,11 +1721,3 @@ Output format:
 Requested interval: [{start_time}, {end_time})
 Requested chat: {chat_id}
 """
-
-
-def main() -> None:
-    mcp.run(transport="stdio")
-
-
-if __name__ == "__main__":
-    main()
