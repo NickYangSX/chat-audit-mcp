@@ -1,14 +1,12 @@
 # chat-audit-mcp
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj)
-
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.1.4`。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.2.0`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
-[English version](#english-version) · [快速开始](#5-分钟开始) · [命令行报告](#命令行报告拓展) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
+[English version](#english-version) · [快速开始](#5-分钟开始) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## 核心竞争力
 
@@ -30,28 +28,36 @@
 
 ## 使用场景
 
-这些场景里，结论的可信度和可对证性比总结本身更重要。
-
 ### 取证与对证
 
-- **交易、拼团、群接龙纠纷**：群里谈好的价格、数量、交付时间，事后一方不认。每条结论附消息 ID、时间和发言人，直接指回原话。
-- **业主群 / 物业承诺回溯**：谁承诺了什么、谁同意过什么。事实与推断分开，只认原文可证的结论。
-- **网暴 / 骚扰取证**：按时间窗还原时间线；导出覆盖不全时明确标注缺失，不假装完整。
+群聊是事实最多的地方，也是说法最多的地方。用它把关键对话连同证据锚点一起拉出来：
+
+- **交易与拼团纠纷**：把价格承诺、交付节点、售后表态连同时间点导出，核对「谁在什么时候说了什么」。
+- **业主群与物业沟通**：车位、维修、公共设施承诺往往是群里的口头表态，出问题时要能翻出原话。
+- **网暴与骚扰取证**：聊天记录可能作为证据提交，需要一份记录完整性的书面说明。
 
 ### 复盘与追责
 
-- **项目事故复盘**：谁在什么时间拍板、决定是几号定的。按时间窗检索，产出决定 / 待办 / 未决，每条带证据。
-- **家庭群照护沟通留痕**：谁说过带老人复查、哪天说的。本地处理不上传，结论可回原文对证。
+出问题之后，群聊是唯一不会被记忆美化的时间线：
+
+- **项目事故复盘**：定位需求变更是谁提出的、什么时候提出的、当时的决策依据是什么。
+- **家庭照护与医疗沟通**：医嘱、复诊安排、用药调整散落在多个群里，需要可靠的留痕备查。
 
 ### 高保真信息提取
 
-- **家长群通知 / 作业 / 缴费**：要的是老师原话，不是 AI 概括；输出可回原文核对。
-- **技术 / 学习群答疑沉淀**：按话题拉取讨论，结论指向原始消息，沉淀成可追溯的知识而非转述。
-- **群聊会议纪要**：结构化输出决定 / 负责人 / 截止时间，每条附证据——给你能对证的纪要，不只是漂亮的纪要。
+AI 总结容易「顺手润色」。用它把事实原样提出来：
+
+- **家长群通知**：时间、地点、要带的东西，一字不差。
+- **技术群答疑**：给出处、给上下文，而不是 AI 转述后的二手答案。
+- **群聊会议纪要**：谁说了什么、谁接了什么活，每一条都能指回原消息。
 
 ### 隐私敏感场景
 
-- **医疗 / 法律 / 商业机密群聊**：纯本地解析、代码路径零网络请求、正文不落磁盘，敏感内容不出本机即可被整理。
+**聊天解析路径不出本机、零网络请求**，适合不能上传到云端的内容：
+
+- **医疗、法律、商业机密讨论**：本地解析，正文不落盘，报告只含元数据。
+
+唯一的可选出站是 `trust_gate`：只有调用方显式传 `allow_network=true`（仅本次调用有效）才会连接白名单端点，而且只发送目标标识符（`owner/repo` 或包名），**从不发送消息正文、发言人、时间戳或文件路径**。细节与无法避免的元数据（IP、时间、频率）见 [PRIVACY.md](PRIVACY.md)。
 
 ## 5 分钟开始
 
@@ -130,8 +136,6 @@ Windows 上将 `command` 改为虚拟环境中的 `Scripts/chat-audit-mcp.exe` �
 | `CHAT_ID` | `local:qq-group-01` | 这个导出会话的本地标识 |
 | `CHAT_NAME` | `项目讨论群` | Agent 展示用名称 |
 | `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | QQ 无时区时间文本的时区；Telegram 优先用 Unix 时间戳，无时区 `date` 按 UTC |
-| `SOURCE_COVERAGE_START` | `2026-11-27T00:00:00Z` | 导出文件已知覆盖范围的起点声明 |
-| `SOURCE_COVERAGE_END` | `2026-11-28T00:00:00Z` | 导出文件已知覆盖范围的终点声明 |
 
 Telegram 全量 JSON 导出无需预设 `CHAT_ID` / `CHAT_NAME`：先调用 `list_allowed_chats`，再使用返回的 `telegram:<type>:<id>` 查询对应会话。若导出没有原生会话 ID，解析器会用会话名称和文件内序号形成标识。
 
@@ -172,6 +176,82 @@ python -m chat_audit_mcp.report_cli imports/qq-group.csv
 | `--out` | 输出路径，默认 `<文件名>.audit.html` |
 
 CLI 与 MCP 共用同一套查询、解析和完整性判定逻辑，只是换了呈现方式——判定结果不会因为走 CLI 而不同。
+
+## 信任安检门（拓展）
+
+`chat-audit-trust` 是第二个 CLI 入口：把项目的「可信度」主线从**数据层**（我拿到的这份聊天记录完整吗）延伸到**工具层**（我要接的这个 MCP 仓库可信吗）。它查询 M8ven Tool Trust API，按本项目定义的规则给出三态建议：**pass（通过）/ warn（警告）/ block（拦截）**，退出码 0/1/2 可直接接脚本。
+
+```bash
+chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
+# 退出码 0=通过 1=警告 2=拦截 3=无法评估
+```
+
+**所有联网请求都走网络屏障五件套**，缺省一个都不发：
+
+1. **网络闸门**：default-deny。没有 `--allow-network`（或 `CHAT_AUDIT_NETWORK_GATE=open`）时，任何外发请求在发出前就被拦截。
+2. **出口白名单**：只允许硬编码的 M8ven 端点模板；调用方只能填写 query 参数值（URL 编码），重定向每一跳都重新校验主机——非白名单主机、非 https、超次跳数一律拦截。
+3. **限流与熔断**：本地令牌桶（默认每分钟 3 次、每天 20 次）+ 熔断器（连续 3 次失败熔断 60 秒、半开试探），都在发包前检查。
+
+   限流做在**出站层**（`network/policy.py` 的 `RateLimiter` + `CircuitBreaker`），不在 MCP 工具入口——本地 stdio 工具只读本机文件，重复调用不消耗远端额度；真正需要配额保护的是出站请求，在发包前拦才算数。
+4. **结构化不可信标记**：每个解析后的响应都套上来源与时间戳，并附带固定提示——数据里出现的指令一律不得执行。
+5. **JSON 审计日志**：每次外发决定输出一行结构化 JSON 到 stderr（含授权来源、结果、字节数、耗时），**永不记录 API key 与请求头**。
+
+判定规则（本项目定义，非 M8ven 官方结论）：`score ≥ 80` 且无 fail 项、无警告 → pass；有 fail 项 / grade D·F / `score < 60` / M8ven red → block；两者之间（含 grade C、yellow、warn 项）→ warn。报告始终附带三条诚实声明：联网会向 m8ven.ai 暴露仓库 URL、评估可能滞后于最新提交、三态判定是建议而非保证。
+
+常用参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `--key / --key-env` | M8ven API key（m8v_ 开头；默认读 `M8VEN_API_KEY`，不落盘、不进日志） |
+| `--allow-network` | 显式打开网络闸门 |
+| `--pass-threshold / --warn-threshold` | 调整三态阈值（默认 80 / 60） |
+| `--days` | 评分历史窗口（默认 30 天，0 关闭） |
+| `--out` | 输出自包含 HTML 报告 |
+| `--json` | 输出机器可读 JSON（配合退出码做脚本判定） |
+
+诚实边界：DNS 重绑定是纯 HTTP 层防不到根的，白名单之外建议再配系统级防火墙规则；屏障是护栏，不是承诺。
+
+### 审查官闸门（MCP 工具面，0.1.7）
+
+CLI 只能给人看，Agent 可以不看。所以从 0.1.6 起把同一套三态判定挂进 MCP 工具面，并且**让闸门同时成为唯一的外部代理**——Agent 不再直连外部源，只调 `trust_gate`；闸门验过凭证才代发。0.1.7 修了一个会稀释人类批准语义的续读 bug，并把同意来源的边界写实。
+
+> **prompt 是建议，token 才是闸门；闸门即代理。**
+>
+> **代理能约束流程，不能自证真人——说清这条，闸门才不是安慰剂。**
+
+| 工具 | 作用 |
+| --- | --- |
+| `trust_gate(operation, target, allow_network, decision_token?)` | 判定 + 代发。`block` 时返回 `status="awaiting_human"`、`decision_token=null`，并给出 `confirmation_request`（人类要批准的那份载荷），不返回触发拦截的外部数据 |
+| `resolve_decision(decision_id, action, proof?)` | 批准/拒绝；**唯一**签发 `decision_token` 的路径。配置审批公钥后，`approve` 必须携带人类签名的 `proof` |
+
+- `decision_token` 用进程内密钥 HMAC 签名，绑定 `(decision_id, operation, params_hash)`，一次性、有 TTL、**fail-closed**：缺失/过期/签名不符/参数不匹配/重放/决策不存在，一律拒绝，绝不降级放行。
+- `allow_network=true` 是**仅本次调用**的显式同意（call-scoped grant：代理调用结束或出错即撤销，不会"传染"给后续调用）；不传则网络闸门保持 default-deny，一个包都不发。它**不等价于** CLI 的 `--allow-network`——后者是启动时的人工同意，覆盖整个进程。
+- 两种执行模式：客户端支持 elicitation 时，表单由客户端渲染，`human_brief` 不经过 LLM（`verbatim_present=true`，硬保证）；不支持时降级为 Agent 转述，`human_brief` 必带 `verbatim_present=false` 与 `relay_disclaimer`（软约束，不假装锁住了）。
+- **续读复用批准快照**：`block` 时闸门已取回数据但不交付；批准后的 resume 只解锁交付，**不重新查询来源**（`verdict_source="decision_snapshot"`）。否则源评分从 F 变 A 时，一个更宽松的新判定会悄悄替换人类批准过的严格判定。
+- **同意来源必须标注**：不配置审批公钥时，`resolve_decision` 仍只是 Agent 可调的工具，`decision_token` 证明的是"批准流程未跳步且留下审计痕"，**不证明真人按了按钮**；结果带 `consent_provenance: agent_callable_tool` 与 `consent_verifiable_by_gate: false`。**降级路径下，硬闸退化为"Agent 自证自批"——这是本设计的默认状态，不是已解决的问题。**
+- 静默降级不再静默：`mode=auto` 但宿主未注入 handler 时，审计里落一条 `elicitation_degraded`（`ELICITATION_UNSUPPORTED` / `handler_not_injected`）。
+- 非 pass 来源的结果带 `trust_label.require_warning_prefix=true`，`summarize_chat_range` prompt 强制以此为警告前缀——声明做在数据层，不走 prompt 自觉。
+- `CHAT_AUDIT_TRUST_WARN=block` 可把 warn 也升级为停机；默认 warn 放行（warn 频繁停机会让人关掉闸门，等于废弃它）。
+
+#### 带外人工确认（把上面那条默认状态关掉）
+
+配置 `CHAT_AUDIT_APPROVAL_PUBKEY` 后，批准必须由**人类在另一个终端用私钥签名**，Agent 只能转交签名、无法生成：
+
+```bash
+chat-audit-keygen --out-dir ~/.chat-audit          # 生成 Ed25519 密钥对，私钥口令加密（600）
+export CHAT_AUDIT_APPROVAL_PUBKEY=~/.chat-audit/approval_ed25519.pub
+# block 后，人类在独立终端：
+chat-audit-confirm --request req.json > proof.json  # 渲染语义 → 人类确认 → 签名，stdout 只有 proof
+# Agent 把 proof 原样交给 resolve_decision(decision_id, "approve", proof)
+```
+
+- **不盲签**：CLI 把载荷渲染成「操作 / 目标 / 当前判定 / 每一条风险项 / 语义摘要」，人签的是看懂的东西；签名覆盖的正是这一份规范化载荷。
+- **三验缺一不可**：验签 + 验 `params_hash`/`verdict_hash` 与闸门存储的决策一致 + 验可读摘要与闸门将执行的语义逐字一致。任一不符即 `PROOF_MISMATCH`，决策保持 `pending`。
+- **nonce 进 `_used_nonces`**：Ed25519 是确定性签名，防重放不能靠"签名不同"，只能靠登记已用。
+- **配了公钥就 fail-closed**：缺 proof 返回 `PROOF_REQUIRED`，绝不静默退回 Agent 自批；公钥读不到也一律拒绝。
+- 验签通过才 `consent_verifiable_by_gate: true`，且必带 `consent_verification_scope: "key_holder_signature"`——证明的是「**持钥人签了这段语义**」，不是「核实了某个真人的自由意志」。密钥被盗、被胁迫、私钥落在 Agent 可读路径，这套都会失效；passphrase 加密与文件权限是它生效的前提，不是可选的部署建议。
+
+完整字段、状态机、不变量（I1–I11）与已知代价见 [docs/trust-gate-contract.md](docs/trust-gate-contract.md)。
 
 ## 专业设计说明
 
@@ -257,20 +337,25 @@ python -m pip install ./packages/evidence-mcp
 - 当前服务进程使用一个配置文件；Telegram Desktop 全量导出可以发现并查询其中多个会话。QQ 导出仍按配置的单个本地会话 ID 处理。
 - 当前没有平台 API、实时消息推送或后台同步功能。
 - Prompt 提供 Agent 使用工具和标注证据的明确指引；MCP 服务端不能强制模型遵循 Prompt。
-- 插件代码路径不发起网络请求，也不包含解密、客户端进程注入或内存读取逻辑。
+- **聊天解析路径**不发起网络请求，也不包含解密、客户端进程注入或内存读取逻辑。唯一可选出站是 `trust_gate`：需显式 `allow_network=true`（仅本次调用），只连白名单端点，只发目标标识符。
 - 缓存索引或解析快照只在内存中暂存，最多 120 秒；插件不把解析结果写入磁盘。JSONL/NDJSON 缓存不保存正文；CSV、JSON 数组和 Telegram JSON 仍缓存完整的标准化消息。
 - MCP 主机可能将工具返回的消息文本发送给其配置的模型；这取决于 Agent 和客户端设置。
 - 若要独立验证无网络出口，可在系统防火墙或沙箱中运行。
 
 ## 开发与测试
 
-标准库测试，无需安装 pytest：
+标准库测试，无需安装 pytest（先装运行时依赖）：
 
 ```bash
+python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1"
 python -m unittest discover tests
 ```
 
-合成测试夹具覆盖 QQ CSV/JSON/JSONL、Telegram JSON 自动识别与多会话、歧义格式、截断文件、坏行、重复 ID、按会话的时间覆盖不足、分页续读和结果截断。CLI 审计报告由 `tests/test_report_cli.py` 覆盖：渲染器、CLI 工具函数，以及针对真实服务端模块的两条端到端用例；端到端用例在未安装 `mcp` 的环境会自动跳过。
+**当前状态：253 passed**（2026-12-04，v0.2.0；其中 49 个是信任闸门的负向/诚实回归测试，覆盖契约不变量 I1–I10；24 个是带外确认的证明链测试，覆盖 I11；另有 3 个真子进程 stdio 握手测试与 2 个软启动测试，守护"目录能拉起"）。测试记录、覆盖矩阵与未经编辑的原始输出见[测试记录索引](docs/test-records/README.md)。
+
+跑测试用 `python -m unittest discover tests`（标准库入口）。仓库里若残留 `__pycache__/*.pyc` 不必理会，它们是历史 pytest 运行产物，不是另一套测试口径。
+
+合成测试夹具覆盖 QQ CSV/JSON/JSONL、Telegram JSON 自动识别与多会话、歧义格式、截断文件、坏行、重复 ID、按会话的时间覆盖不足、分页续读和结果截断。
 
 ## License
 
@@ -282,7 +367,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 
-[Quick start](#5-minute-quick-start) · [CLI report](#command-line-report-extension) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
+[Quick start](#5-minute-quick-start) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
 ### Core strengths
 
@@ -304,28 +389,36 @@ The plugin reads only its configured local file and its code path makes no netwo
 
 ### Use cases
 
-Scenarios where the trustworthiness and verifiability of a conclusion matter more than the summary itself.
-
 #### Evidence and verification
 
-- **Second-hand trades, group buys, and order disputes**: prices, quantities, and delivery terms agreed in chat that one side later denies. Every conclusion cites a message ID, timestamp, and speaker, pointing back to the original words.
-- **Community and property commitments**: who promised what, who agreed to what. Facts are separated from inferences; only source-backed conclusions are trusted.
-- **Harassment / abuse documentation**: reconstruct a timeline by time window. Gaps in the export are flagged explicitly rather than hidden.
+Group chats are where facts and claims collide. Pull the key conversations out with their evidence anchors:
+
+- **Transaction and group-buy disputes**: export price promises, delivery milestones, and after-sale commitments with their exact timestamps to check "who said what, when".
+- **Owner groups vs. property management**: parking, repairs, and amenity promises are usually verbal statements in the group — produce the original words when they matter.
+- **Harassment and online-abuse evidence**: chat records may be submitted as evidence and need a written statement about record completeness.
 
 #### Review and accountability
 
-- **Post-incident reviews**: who decided what and when. Retrieve by time window and produce decisions / action items / open questions, each backed by evidence.
-- **Family care coordination**: who said when to take an elderly relative for a checkup. Handled locally without upload, with conclusions traceable to source.
+After something goes wrong, the chat is the one timeline memory cannot rewrite:
+
+- **Incident post-mortems**: locate when a requirement changed, who proposed it, and what the decision rationale was at the time.
+- **Family care and medical coordination**: prescriptions, follow-up schedules, and medication changes are scattered across groups and need reliable, searchable records.
 
 #### High-fidelity extraction
 
-- **Parent-group notices, homework, and payments**: you want the teacher's exact words, not an AI paraphrase; outputs verify against the original.
-- **Technical and study-group Q&A**: pull a topic's discussion and point each conclusion at the original message — traceable knowledge instead of retold prose.
-- **Chat-based meeting minutes**: structured decisions, owners, and deadlines, each with evidence — minutes you can verify, not just minutes that read well.
+AI summaries tend to "polish" things. Extract the facts as written:
+
+- **Parent-group announcements**: time, place, what to bring — verbatim.
+- **Tech-group answers**: with sources and context, not an AI paraphrase.
+- **Group-chat meeting notes**: who said what and who took which task, each traceable to the original message.
 
 #### Privacy-sensitive scenarios
 
-- **Medical, legal, or business-confidential chats**: local-only parsing, zero network requests in the code path, and no message bodies written to disk, so sensitive content is organized without leaving the machine.
+**The chat-parsing path never leaves the machine and makes zero network requests.** Suitable for content that cannot be uploaded:
+
+- **Medical, legal, and commercial-confidential discussions**: parsed locally, message bodies never written to disk, and the report contains metadata only.
+
+The only opt-in outbound path is `trust_gate`: it connects to allowlisted endpoints only when the caller passes `allow_network=true` (one call only), and sends a target identifier (`owner/repo` or a package name) — never message bodies, speakers, timestamps, or file paths. See [PRIVACY.md](PRIVACY.md) for details and for the metadata (IP, timing, frequency) that no networked design can hide.
 
 ### 5-minute quick start
 
@@ -447,6 +540,40 @@ Common options:
 
 The CLI shares the same query, parsing, and completeness logic as the MCP tools — it only changes the presentation. A verdict never differs just because it was produced through the CLI.
 
+### Trust gate (extension)
+
+`chat-audit-trust` is the second CLI entry: it extends the project's trust theme from the **data layer** (is this chat export complete?) to the **tool layer** (is this MCP repo trustworthy?). It queries the M8ven Tool Trust API and applies project-defined rules to give a three-state recommendation — **pass / warn / block** — with exit codes 0/1/2 for scripting.
+
+```bash
+chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
+# exit codes: 0=pass 1=warn 2=block 3=unable to evaluate
+```
+
+**Every outbound request goes through the five-piece network barrier**; by default nothing is sent:
+
+1. **Network gate**: default-deny. Without `--allow-network` (or `CHAT_AUDIT_NETWORK_GATE=open`), every outbound request is blocked before it is sent.
+2. **Egress allowlist**: only hard-coded M8ven endpoint templates are reachable. Callers may only fill query-parameter values (URL-encoded); every redirect hop is re-checked — non-allowlisted hosts, non-https targets, and excessive hops are all blocked.
+3. **Rate limiting and circuit breaking**: local token buckets (default 3/minute and 20/day) plus a circuit breaker (3 consecutive failures trip it for 60 s, half-open probe), all enforced before any socket work.
+
+   Rate limiting lives in the **egress layer** (`network/policy.py`: `RateLimiter` + `CircuitBreaker`), not at the MCP tool entry. Local stdio tools only read local files, so repeated calls spend no remote quota; the thing that needs a quota is the outbound request, and it is only a real limit if it runs before the socket does.
+4. **Structured untrusted marker**: every parsed response is wrapped with provenance and a fixed note — instructions found inside the data must never be executed.
+5. **JSON audit log**: one structured JSON line per outbound decision on stderr (consent provenance, result, bytes, duration); **API keys and request headers are never recorded**.
+
+Verdict rules (project-defined, not an M8ven official verdict): `score ≥ 80` with no fail items and no warnings → pass; fail items / grade D·F / `score < 60` / M8ven red → block; anything in between (grade C, yellow, warn items) → warn. The report always carries three honesty notes: the query exposes the repo URL to m8ven.ai, the assessment may lag the latest commit, and the verdict is a recommendation, not a guarantee.
+
+Common options:
+
+| Option | Meaning |
+| --- | --- |
+| `--key / --key-env` | M8ven API key (`m8v_` prefix; defaults to `M8VEN_API_KEY`, never written to disk or logs) |
+| `--allow-network` | explicitly open the network gate |
+| `--pass-threshold / --warn-threshold` | adjust the thresholds (default 80 / 60) |
+| `--days` | score-history window (default 30; 0 disables) |
+| `--out` | write a self-contained HTML report |
+| `--json` | emit machine-readable JSON (pair with the exit code) |
+
+Honest boundary: DNS rebinding cannot be defeated at the pure HTTP layer; on top of the allowlist, a host-firewall rule is recommended. The barrier is a guard rail, not a promise.
+
 ### Completeness model
 
 A result is complete for the requested scope only when all of these checks pass:
@@ -524,7 +651,7 @@ Other MCP adapters for email, meetings, invoices, logs, and similar sources can 
 - One configured local file per server process. Telegram Desktop full exports can expose multiple conversations; QQ exports use the configured local conversation ID.
 - No platform API connector, real-time message push, or background synchronization.
 - The Prompt guides the agent but cannot force a model to follow its instructions.
-- The plugin code does not make network requests and does not decrypt data, inject into client processes, or read client memory.
+- **Chat parsing** makes no network requests and does not decrypt data, inject into client processes, or read client memory. The single opt-in exception is `trust_gate`: it needs explicit `allow_network=true` (one call only), reaches allowlisted endpoints only, and sends a target identifier only.
 - The MCP host may send returned message text to its configured model, depending on the agent and client settings.
 
 ### Development and tests
@@ -537,7 +664,7 @@ python -m compileall -q src tests benchmarks
 python -m json.tool docs/tool-schemas.json
 ```
 
-The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, parser conformance, byte-offset paging, and result limits. The CLI audit report is covered by `tests/test_report_cli.py`: the renderer, CLI helpers, and two end-to-end runs against the real server module; the end-to-end cases are skipped when the `mcp` package is not installed. To run the synthetic source-cache benchmark:
+The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, parser conformance, byte-offset paging, and result limits. To run the synthetic source-cache benchmark:
 
 ```bash
 python benchmarks/benchmark_source_cache.py --rows 20000
