@@ -226,6 +226,19 @@ class ConfirmationRequest:
         ):
             if not isinstance(raw[key], str) or not raw[key]:
                 raise ApprovalError("PROOF_MALFORMED", f"{key} 必须是非空字符串。")
+        # Proofs cross a trust boundary too. A non-integer finding must become
+        # a structured PROOF_MALFORMED, not a raw ValueError/TypeError that
+        # escapes the verifier and surfaces as an internal MCP error.
+        normalised_findings: dict[str, int] = {}
+        for key, value in findings.items():
+            try:
+                if isinstance(value, bool):
+                    raise ValueError("bool is not a count")
+                normalised_findings[str(key)] = int(value)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ApprovalError(
+                    "PROOF_MALFORMED", f"findings[{key!r}] 不是合法计数。"
+                ) from exc
         return cls(
             decision_id=raw["decision_id"],
             operation=raw["operation"],
@@ -233,7 +246,7 @@ class ConfirmationRequest:
             verdict=raw["verdict"],
             grade=raw["grade"],
             score=score,
-            findings={str(k): int(v) for k, v in findings.items()},
+            findings=normalised_findings,
             risks=tuple(normalised),
             summary=raw["summary"],
             params_hash=raw["params_hash"],

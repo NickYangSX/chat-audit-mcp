@@ -121,6 +121,11 @@ class _Decision:
     # verdict or a different operation.
     verdict_hash: str = ""
     approval_request: Any = None
+    # The consent claim produced at approval time. Resume replays *this*
+    # instead of hard-coding "agent_callable_tool", so an out-of-band signed
+    # approval stays visible on the result the Agent actually consumes.
+    # None means "approved before this field existed" -> conservative default.
+    consent: dict[str, Any] | None = None
 
 
 @dataclass
@@ -242,6 +247,16 @@ class TrustGate:
                     "DECISION_NOT_FOUND",
                     "该决策没有可复用的判定快照；请重新发起查询。",
                 )
+            # Replay the consent claim recorded at approval time. An
+            # out-of-band signed approval must stay visible here — this is the
+            # result the Agent actually consumes. Decisions approved before
+            # this field existed fall back to the conservative agent-callable
+            # claim, never to a verifiable one.
+            consent = decision.consent or {
+                "consent_provenance": CONSENT_AGENT_CALLABLE,
+                "consent_verifiable_by_gate": False,
+                "consent_verification_scope": None,
+            }
             result.update({
                 "status": "ok",
                 "verdict": cached.as_dict(),
@@ -250,9 +265,7 @@ class TrustGate:
                 "human_approved": True,
                 "decision_id": decision.decision_id,
                 "mono": "degraded_two_phase",
-                # Honest: the approval came through an Agent-callable tool.
-                "consent_provenance": CONSENT_AGENT_CALLABLE,
-                "consent_verifiable_by_gate": False,
+                **consent,
                 "verdict_source": "decision_snapshot",
             })
             self._audit(
@@ -264,7 +277,8 @@ class TrustGate:
                 decision_id=decision.decision_id,
                 mono="degraded_two_phase",
                 human_approved=True,
-                consent_provenance=CONSENT_AGENT_CALLABLE,
+                consent_provenance=consent["consent_provenance"],
+                consent_verifiable_by_gate=consent.get("consent_verifiable_by_gate", False),
                 verdict_source="decision_snapshot",
             )
             return result
@@ -272,7 +286,24 @@ class TrustGate:
         # First call: the gate itself asks the source, then decides whether
         # the answer may be handed to the Agent.
         source = self._proxy_source(target, allow_network=allow_network)
-        verdict = self.evaluator(self._as_payload(source))
+        try:
+            verdict = self.evaluator(self._as_payload(source))
+        except (TypeError, ValueError, OverflowError, AttributeError, KeyError) as exc:
+            # A corrupt/untrusted provider payload must fail closed as a
+            # structured block, never leak an internal exception to the Agent.
+            self._audit(
+                "gate_evaluator_failed",
+                operation=operation,
+                target=target,
+                params_hash=p_hash,
+                error_type=type(exc).__name__,
+            )
+            verdict = trust_check.TrustVerdict(
+                trust_check.VERDICT_BLOCK,
+                "外部判定数据无法解析，保守拦截",
+                None, None, None, None, None,
+                {"pass": 0, "info": 0, "warn": 0, "fail": 0}, "",
+            )
         effective = self._effective_verdict(verdict)
 
         if effective != trust_check.VERDICT_BLOCK:
@@ -470,6 +501,9 @@ class TrustGate:
                 }
 
             decision.state = "approved"
+            # Persist the consent claim so the resume path can replay it
+            # faithfully instead of claiming the weaker agent_callable story.
+            decision.consent = consent
             token = self._issue_token(decision)
             decision.token_nonce = self._token_nonce(token)
             verified_by_proof = (
@@ -601,6 +635,18 @@ class TrustGate:
             nonce = stored.nonce
             with self._lock:
                 if nonce in self._used_nonces:
+                    # Every refusal is a security event — the contract requires
+                    # rejected proofs to leave an audit trail, replay included.
+                    self._audit(
+                        "trust_proof_rejected",
+                        decision_id=decision.decision_id,
+                        operation=decision.operation,
+                        params_hash=decision.p_hash,
+                        verdict=decision.verdict,
+                        code="PROOF_REPLAY",
+                        approval_method=self.approver.mode,
+                        proof_fingerprint=self._proof_fingerprint(proof),
+                    )
                     raise GateError(
                         "PROOF_REPLAY", "该 proof 的 nonce 已被使用，不可重放。"
                     )
@@ -658,6 +704,13 @@ class TrustGate:
         """Issue a token for the elicitation path, where it never leaves the gate."""
         with self._lock:
             decision.state = "approved"
+            # Host elicitation keeps the brief out of LLM text generation, but
+            # the handler is host-supplied — still not verifiable by the gate.
+            decision.consent = {
+                "consent_provenance": CONSENT_HOST_ELICITATION,
+                "consent_verifiable_by_gate": False,
+                "consent_verification_scope": None,
+            }
             decision.decided_at = self.clock()
             token = self._issue_token(decision)
             decision.token_nonce = self._token_nonce(token)
@@ -812,6 +865,11 @@ class TrustGate:
         return brief
 
     def _audit(self, event: str, **fields: Any) -> None:
+        # Align with the outbound audit barrier: query strings may carry
+        # credentials or fingerprints and must never land in the log. A plain
+        # owner/repo target has no query and is left untouched.
+        if isinstance(fields.get("target"), str) and "?" in fields["target"]:
+            fields["target"] = audit.redact_url(fields["target"])
         record = {
             "event": event,
             "at": utc_now_iso(),
