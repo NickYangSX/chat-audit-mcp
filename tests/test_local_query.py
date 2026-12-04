@@ -407,6 +407,9 @@ class LocalQueryTests(unittest.TestCase):
         server.SOURCE_PATH = FIXTURES / "telegram_export.synthetic.json"
         server.CHAT_ID = "configured-fallback"
         server.PLATFORM = "unknown"
+        # Telegram's naive Desktop export date values are UTC. This source
+        # timezone is intentionally non-UTC to ensure QQ's setting does not
+        # shift Telegram messages.
         server.SOURCE_TIMEZONE = "Asia/Shanghai"
         server.PARSER_CLASS = None
         server.SOURCE_COVERAGE_RANGE = {
