@@ -8,7 +8,21 @@
 >
 > 当前版本：`0.2.0`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
-[English version](#english-version) · [快速开始](#5-分钟开始) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
+[English version](#english-version) · [快速开始](#5-分钟开始) · [新手第一次配置](#新手第一次配置教程) · [两条路径](#两条路径务必分清) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
+
+### 两条路径，务必分清
+
+插件有两条**完全独立**的路径。**核心卖点仍然是第一条：100% 不联网**——装好即用，无需任何配置。第二条是后来加上的**可选**能力，默认关闭，只有你显式开启才会发生：
+
+| | **① 聊天解析（默认 · 核心卖点）** | **② 信任安检 / 审查官闸门（可选 · 显式开启）** |
+| --- | --- | --- |
+| 是否联网 | **100% 不联网**。本地读文件，一个包都不发 | 仅当调用方显式授权时才可能联网 |
+| 如何开启 | 无需开启，装好即用 | CLI 传 `--allow-network`，或 MCP 调 `trust_gate(..., allow_network=true)` |
+| 默认状态 | 生效 | **关闭**（default-deny） |
+| 发出什么 | **什么都不发** | 只发目标标识符（`owner/repo` 或包名），**从不发消息正文、发言人、时间戳、文件路径** |
+| 能连哪里 | 无处可连 | 硬编码白名单端点，默认拒绝，重定向逐跳校验 |
+
+**一句话**：聊天内容永远不出本机；只有你自己点头的那一次查询，才会向白名单服务发一个标识符。两条路径不共享开关——不开第二条的授权，第一条的「零网络」在代码层就成立。详见[隐私敏感场景](#隐私敏感场景)与[审查官闸门](#审查官闸门mcp-工具面-020)。
 
 ## 核心竞争力
 
@@ -26,7 +40,9 @@
 
 ### 本地处理边界清晰
 
-插件只读取配置文件，代码路径不发起网络请求；审计日志记录元数据而不记录消息正文。导出文件的本地附件路径会从返回内容中剔除。Agent 主机仍可能把返回文本发送给它配置的模型，用户可以按自己的模型和客户端策略选择使用方式。
+**聊天解析路径 100% 不联网**：只读取配置的本地文件，不解密、不读客户端数据库或内存；审计日志记录元数据而不记录消息正文，导出文件的本地附件路径会从返回内容中剔除。Agent 主机仍可能把返回文本发送给它配置的模型，用户可以按自己的模型和客户端策略选择使用方式。
+
+需要外部信息时走的是**另一条显式开启的路径**（见[两条路径](#两条路径务必分清)）：`trust_gate` / `chat-audit-trust` 默认一个包都不发，只有显式授权才连白名单端点，且只发送目标标识符。解析路径与出站路径的开关互不共享。
 
 ## 使用场景
 
@@ -155,6 +171,122 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 
 例如，请求 09:00–10:00 UTC 时，导出文件可声明已知覆盖范围为 00:00–24:00 UTC。文件内观测到的首末消息时间也必须覆盖请求边界。没有可靠的覆盖说明时不要猜测；工具会将完整性标为未能证明。
 
+## 新手第一次配置教程
+
+这是给第一次接触 MCP 的人准备的逐步教程：从零安装到第一次成功查询。**全程不联网**——聊天解析路径 100% 本地，不需要网络也能跑通。已经配过 MCP 客户端的话可以直接跳过。
+
+### 第 0 步：确认你有三样东西
+
+1. **Python 3.11 或更新版本**。终端运行 `python --version` 查看；低于 3.11 先升级。
+2. **一份聊天导出文件**（QQ CSV/JSON/JSONL 或 Telegram Desktop JSON）。仓库不带真实聊天数据；用你信任的外部工具导出。
+3. **一个支持 MCP stdio 的客户端**（如 Claude Desktop、Cursor、Cline 等）。
+
+### 第 1 步：建虚拟环境并安装
+
+在项目根目录打开终端，依次执行：
+
+```bash
+python -m venv .venv
+```
+
+macOS / Linux：
+
+```bash
+.venv/bin/python -m pip install -e .
+```
+
+Windows PowerShell：
+
+```powershell
+./.venv/Scripts/python.exe -m pip install -e .
+```
+
+Windows 上如果使用 `Asia/Shanghai` 等 IANA 时区，项目会自动安装 `tzdata`。
+
+### 第 2 步：把导出文件放进 imports/
+
+```text
+chat-audit-mcp/
+└── imports/
+    └── qq-group.csv
+```
+
+`imports/` 已在 Git 忽略规则中，不会把聊天记录误提交。
+
+### 第 3 步：拿到两个绝对路径
+
+需要填进配置文件的两个路径：
+
+- **服务端命令路径**：虚拟环境里的 `chat-audit-mcp` 可执行文件。
+  - macOS / Linux：`<项目目录>/.venv/bin/chat-audit-mcp`
+  - Windows：`<项目目录>\.venv\Scripts\chat-audit-mcp.exe`
+- **导出文件目录**：`<项目目录>/imports`，即第 2 步放文件的目录。
+
+把 `<项目目录>` 换成你实际的完整路径。**务必用绝对路径**，不要用 `~` 或相对路径。
+
+> 验证命令路径是否存在：macOS/Linux 运行 `ls -l <项目目录>/.venv/bin/chat-audit-mcp`，Windows PowerShell 运行 `Test-Path '<项目目录>\.venv\Scripts\chat-audit-mcp.exe'`。返回 `True` 或列出文件再继续。
+
+### 第 4 步：把配置粘进客户端
+
+打开客户端的 MCP 配置文件（Claude Desktop 通常在 `~/Library/Application Support/Claude/claude_desktop_config.json`，Windows 在 `%APPDATA%\Claude\claude_desktop_config.json`；其他客户端查其 MCP 设置），加入：
+
+```json
+{
+  "mcpServers": {
+    "chat-audit-mcp": {
+      "command": "<第 3 步的服务端命令绝对路径>",
+      "args": [],
+      "env": {
+        "CHAT_IMPORT_ROOT": "<第 3 步的 imports 绝对路径>",
+        "CHAT_FILE_NAME": "qq-group.csv",
+        "CHAT_PARSER": "auto",
+        "CHAT_SOURCE_ID": "qq-export-2026-11",
+        "CHAT_PLATFORM": "qq-export",
+        "CHAT_ID": "local:qq-group-01",
+        "CHAT_NAME": "项目讨论群",
+        "CHAT_SOURCE_TIMEZONE": "Asia/Shanghai"
+      }
+    }
+  }
+}
+```
+
+Windows 路径里的反斜杠在 JSON 中要写成 `\\`，例如 `"C:\\Users\\me\\chat-audit-mcp\\.venv\\Scripts\\chat-audit-mcp.exe"`。
+
+### 第 5 步：重启客户端并验证
+
+完全退出客户端再重新打开（MCP 配置在启动时加载）。然后在对话框里说：
+
+> 请列出当前可用的聊天会话。
+
+正常情况下 Agent 会调用 `list_allowed_chats`，返回 `local:qq-group-01`（即你填的 `CHAT_ID`）。看到它就说明服务已连上。
+
+**如果报错**，先看这一条：上面这段配置**故意没填** `SOURCE_COVERAGE_START/END`。第一次先跑通连接，完整性覆盖声明放到第 7 步再做。其他常见错误：
+
+- `FORMAT_AMBIGUOUS`：把 `CHAT_PARSER` 从 `auto` 改成 `qq_csv` / `qq_json` / `telegram_json` 中实际的一个。
+- `SOURCE_UNCONFIGURED` 或 `discovery.status="unconfigured"`：环境变量没填全（尤其 `CHAT_IMPORT_ROOT` 和 `CHAT_FILE_NAME` 要成对出现），或时区名写错。改完重启客户端。
+
+### 第 6 步：第一次查询
+
+> 请总结 `local:qq-group-01` 在 2026-11-27 09:00 到 10:00 UTC 的讨论。区分事实和推断，每条结论附消息 ID、时间和发言人。
+
+注意看返回里有没有完整性警告——没有覆盖声明时，工具会在摘要顶部提示数据完整性未获证明。这不是错误，是它诚实地告诉你「覆盖范围还没声明」。
+
+### 第 7 步：补上覆盖范围声明
+
+回到配置文件，在 `env` 里加两行，值填你导出文件**实际**覆盖的时间（带时区的 RFC 3339）：
+
+```json
+"SOURCE_COVERAGE_START": "2026-11-27T00:00:00Z",
+"SOURCE_COVERAGE_END": "2026-11-28T00:00:00Z"
+```
+
+不知道实际范围就别猜——工具会如实标注完整性未获证明，猜一个错误的范围反而会让结论看起来可信但实际不可靠。填完再重启客户端，重跑第 6 步，警告应当消失。
+
+### 第 8 步：确认它真的没联网
+
+这一步可选，用来验证核心卖点：在系统防火墙或沙箱里禁止该客户端出站，再跑一遍第 6 步——查询照样成功，因为聊天解析路径 100% 本地。只有你显式传 `allow_network=true` 调用 `trust_gate` 时才会产生出站请求，见[两条路径](#两条路径务必分清)。
+
 ## 命令行报告（拓展）
 
 除了 MCP 工具，还提供一个独立命令行入口，把审计结果渲染成一份**人眼可读、可打印、可转发的 HTML 审计报告**——给 Agent 的 JSON 收据之外，给「人」的凭证。
@@ -213,9 +345,11 @@ chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
 
 诚实边界：DNS 重绑定是纯 HTTP 层防不到根的，白名单之外建议再配系统级防火墙规则；屏障是护栏，不是承诺。
 
-### 审查官闸门（MCP 工具面，0.1.7）
+### 审查官闸门（MCP 工具面，0.2.0）
 
-CLI 只能给人看，Agent 可以不看。所以从 0.1.6 起把同一套三态判定挂进 MCP 工具面，并且**让闸门同时成为唯一的外部代理**——Agent 不再直连外部源，只调 `trust_gate`；闸门验过凭证才代发。0.1.7 修了一个会稀释人类批准语义的续读 bug，并把同意来源的边界写实。
+CLI 只能给人看，Agent 可以不看。所以从 0.1.6 起把同一套三态判定挂进 MCP 工具面，并且**让闸门同时成为唯一的外部代理**——Agent 不再直连外部源，只调 `trust_gate`；闸门验过凭证才代发。0.1.7 修了一个会稀释人类批准语义的续读 bug，并把同意来源的边界写实；0.2.0 加上带外 Ed25519 人工确认，把默认那条「Agent 自证自批」关掉的可能性交给你。
+
+**闸门只在调用 `trust_gate(..., allow_network=true)` 时才可能联网**，这是[两条路径](#两条路径务必分清)里的第二条。只做聊天查询（第一路径）永远不会触发它。
 
 > **prompt 是建议，token 才是闸门；闸门即代理。**
 >
@@ -368,8 +502,24 @@ MIT. See [LICENSE](LICENSE).
 **An auditable chat retrieval MCP for general-purpose agents.** It turns user-exported chat files into normalized, time-bounded messages with source metadata and explicit completeness evidence. It currently supports QQ CSV/JSON/JSONL exports and Telegram Desktop JSON exports, including multiple conversations in one Telegram export.
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
+>
+> Current version: `0.2.0`. See the [CHANGELOG](CHANGELOG.md).
 
-[Quick start](#5-minute-quick-start) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
+[Quick start](#5-minute-quick-start) · [First-time setup](#first-time-setup-tutorial) · [Two paths](#two-paths-keep-them-distinct) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
+
+### Two paths, keep them distinct
+
+There are two **fully independent** paths. **The core promise is still the first one: 100% offline** — it works out of the box, with no configuration. The second is an **optional** capability added later: off by default, and active only when you explicitly enable it.
+
+| | **① Chat parsing (default · core promise)** | **② Trust gate / reviewer gate (opt-in only)** |
+| --- | --- | --- |
+| Network | **100% offline.** Reads local files, sends no packets | May connect only when the caller explicitly authorizes it |
+| How to enable | None — works out of the box | CLI `--allow-network`, or MCP `trust_gate(..., allow_network=true)` |
+| Default state | Active | **Off** (default-deny) |
+| What is sent | **Nothing** | Only a target identifier (`owner/repo` or a package name) — **never message bodies, speakers, timestamps, or file paths** |
+| Where it can reach | Nowhere | Hard-coded allowlisted endpoints; default-deny, re-checked on every redirect |
+
+**In short**: chat content never leaves your machine; only the one query you explicitly approve sends a single identifier to an allowlisted service. The two paths share no switch — without authorizing the second one, "zero network" holds at the code level for the first. See [Privacy-sensitive scenarios](#privacy-sensitive-scenarios) and the [Reviewer gate](#reviewer-gate-mcp-tool-surface-020).
 
 ### Core strengths
 
@@ -387,7 +537,9 @@ Normalized messages retain their message ID, timestamp, sender, and source recor
 
 #### A clear local-processing boundary
 
-The plugin reads only its configured local file and its code path makes no network requests. Audit logs contain metadata, not message bodies. Local attachment paths are removed from returned data. The MCP host or agent may still send returned text to its configured model; that depends on the host and model settings.
+**The chat-parsing path is 100% offline**: it reads only the configured local file, does not decrypt data or read client databases or memory, and keeps audit logs to metadata rather than message bodies. Local attachment paths are removed from returned data. The MCP host or agent may still send returned text to its configured model; that depends on the host and model settings.
+
+When external information is needed, it goes through a **separate, opt-in path** (see [Two paths](#two-paths-keep-them-distinct)): `trust_gate` / `chat-audit-trust` sends nothing by default and connects to allowlisted endpoints only after explicit authorization, transmitting a target identifier only. The parsing path and the outbound path share no switch.
 
 ### Use cases
 
@@ -518,6 +670,120 @@ The agent can call `list_allowed_chats` to confirm the conversation and then cal
 
 For a 09:00–10:00 UTC query, the export may declare a wider known range, such as 00:00–24:00 UTC. The first and last observed message times must also cover the requested boundaries. Do not guess when the export coverage is unknown; the tool will report that completeness could not be proven. EOF alone is not evidence that the requested time window was covered.
 
+### First-time setup tutorial
+
+A step-by-step guide for first-time MCP users: from zero to a successful first query. **No network is required** — chat parsing is 100% local. Skip this if you have already configured an MCP client.
+
+#### Step 0: Make sure you have three things
+
+1. **Python 3.11 or newer.** Check with `python --version`; upgrade first if it is older.
+2. **A chat export** (QQ CSV/JSON/JSONL or Telegram Desktop JSON). The repository ships no real chat data — export with a tool you trust.
+3. **An MCP-stdio client** (e.g. Claude Desktop, Cursor, Cline).
+
+#### Step 1: Create a virtual environment and install
+
+In the project root, run:
+
+```bash
+python -m venv .venv
+```
+
+macOS/Linux:
+
+```bash
+.venv/bin/python -m pip install -e .
+```
+
+Windows PowerShell:
+
+```powershell
+./.venv/Scripts/python.exe -m pip install -e .
+```
+
+On Windows, the project installs `tzdata` for IANA time zones such as `Asia/Shanghai`.
+
+#### Step 2: Put the export in imports/
+
+```text
+chat-audit-mcp/
+└── imports/
+    └── qq-group.csv
+```
+
+`imports/` is Git-ignored so chat records are not committed by mistake.
+
+#### Step 3: Get two absolute paths
+
+- **Server command**: the `chat-audit-mcp` executable in the venv.
+  - macOS / Linux: `<project-dir>/.venv/bin/chat-audit-mcp`
+  - Windows: `<project-dir>\.venv\Scripts\chat-audit-mcp.exe`
+- **Export directory**: `<project-dir>/imports` from Step 2.
+
+Replace `<project-dir>` with your real full path. **Use absolute paths** — no `~` or relative paths.
+
+> Verify the command exists first: macOS/Linux `ls -l <project-dir>/.venv/bin/chat-audit-mcp`, Windows PowerShell `Test-Path '<project-dir>\.venv\Scripts\chat-audit-mcp.exe'`. Continue only when it prints `True` or lists the file.
+
+#### Step 4: Paste the config into your client
+
+Open your client's MCP config file (Claude Desktop: `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows; other clients: see their MCP settings) and add:
+
+```json
+{
+  "mcpServers": {
+    "chat-audit-mcp": {
+      "command": "<absolute server command path from Step 3>",
+      "args": [],
+      "env": {
+        "CHAT_IMPORT_ROOT": "<absolute imports path from Step 3>",
+        "CHAT_FILE_NAME": "qq-group.csv",
+        "CHAT_PARSER": "auto",
+        "CHAT_SOURCE_ID": "qq-export-2026-11",
+        "CHAT_PLATFORM": "qq-export",
+        "CHAT_ID": "local:qq-group-01",
+        "CHAT_NAME": "Project Discussion",
+        "CHAT_SOURCE_TIMEZONE": "Asia/Shanghai"
+      }
+    }
+  }
+}
+```
+
+On Windows, escape backslashes in JSON: `"C:\\Users\\me\\chat-audit-mcp\\.venv\\Scripts\\chat-audit-mcp.exe"`.
+
+#### Step 5: Restart the client and verify
+
+Fully quit and reopen the client (MCP config loads at startup). Then ask:
+
+> Please list the available chat conversations.
+
+The agent should call `list_allowed_chats` and return `local:qq-group-01` — the `CHAT_ID` you configured. That means the server is connected.
+
+**If it fails**, note first: this config **deliberately omits** `SOURCE_COVERAGE_START/END`. Get the connection working first, then declare coverage in Step 7. Other common errors:
+
+- `FORMAT_AMBIGUOUS`: change `CHAT_PARSER` from `auto` to the actual format (`qq_csv` / `qq_json` / `telegram_json`).
+- `SOURCE_UNCONFIGURED` or `discovery.status="unconfigured"`: environment variables are incomplete (`CHAT_IMPORT_ROOT` and `CHAT_FILE_NAME` must be set together), or the time zone is invalid. Fix and restart.
+
+#### Step 6: Your first query
+
+> Summarize the discussion in `local:qq-group-01` from 09:00 to 10:00 UTC on 2026-11-27. Separate facts from inferences, cite each conclusion with message ID, timestamp, and speaker.
+
+Look for a completeness warning — without a coverage declaration, the tool puts an "unproven completeness" warning at the top of the summary. This is not an error; it is the tool honestly saying the coverage has not been declared.
+
+#### Step 7: Add the coverage declaration
+
+Back in the config, add two lines under `env`, with the export's **actual** coverage (timezone-aware RFC 3339):
+
+```json
+"SOURCE_COVERAGE_START": "2026-11-27T00:00:00Z",
+"SOURCE_COVERAGE_END": "2026-11-28T00:00:00Z"
+```
+
+If you do not know the real range, do not guess — the tool will keep reporting unproven completeness, which is safer than a confident but false claim. Restart the client and rerun Step 6; the warning should disappear.
+
+#### Step 8: Verify it is really offline
+
+Optional. Block outbound traffic for the client in your OS firewall or sandbox and rerun Step 6 — the query still succeeds, because chat parsing is 100% local. An outbound request happens only when you explicitly call `trust_gate` with `allow_network=true`; see [Two paths](#two-paths-keep-them-distinct).
+
 ### Command-line report (extension)
 
 Besides the MCP tools, a standalone CLI renders the audit result into a **human-readable, printable, shareable HTML audit report** — a credential for people, alongside the JSON receipts for agents.
@@ -575,6 +841,50 @@ Common options:
 | `--json` | emit machine-readable JSON (pair with the exit code) |
 
 Honest boundary: DNS rebinding cannot be defeated at the pure HTTP layer; on top of the allowlist, a host-firewall rule is recommended. The barrier is a guard rail, not a promise.
+
+### Reviewer gate (MCP tool surface, 0.2.0)
+
+The CLI is for humans; an agent may ignore it. From 0.1.6 the same three-state verdict is exposed on the MCP tool surface, and **the gate also becomes the only outbound proxy** — the agent no longer connects to external sources itself; it calls `trust_gate`, and the gate forwards only after verifying authorization. 0.1.7 fixed a resume bug that diluted human approval and made the consent boundary explicit; 0.2.0 added out-of-band Ed25519 confirmation, giving you a way to turn off the default "agent approves itself" state.
+
+**The gate can go online only when `trust_gate(..., allow_network=true)` is called** — this is path ② in [Two paths](#two-paths-keep-them-distinct). Plain chat queries (path ①) never trigger it.
+
+> **The prompt is a suggestion; the token is the gate; the gate is the proxy.**
+>
+> **A proxy can constrain the flow, but cannot prove a human did it. Say this out loud, or the gate is a placebo.**
+
+| Tool | Purpose |
+| --- | --- |
+| `trust_gate(operation, target, allow_network, decision_token?)` | Verdict + forwarding. On `block` it returns `status="awaiting_human"`, `decision_token=null` and a `confirmation_request` (the payload a human must approve); it does not hand back the data that triggered the block |
+| `resolve_decision(decision_id, action, proof?)` | Approve/deny; the **only** path that issues a `decision_token`. Once an approval public key is configured, `approve` must carry a human-signed `proof` |
+
+- `decision_token` is HMAC-signed over `(decision_id, operation, params_hash)`, single-use, TTL-limited and **fail-closed**: missing, expired, bad signature, param mismatch, replay, or unknown decision are all refused — never degraded to allow.
+- `allow_network=true` is a **call-scoped** explicit consent (the grant is revoked when the call ends or errors; it does not leak into later calls). Without it the network gate stays default-deny and no packet is sent. This is **not** equivalent to the CLI's `--allow-network`, which is startup consent covering the whole process.
+- Two execution modes: when the client supports elicitation, the form is rendered by the client and `human_brief` never passes through the LLM (`verbatim_present=true`, a hard guarantee); when it does not, the brief falls back to agent relay and is marked `verbatim_present=false` plus `relay_disclaimer` (a soft constraint — it does not pretend to be locked down).
+- **Resume replays the approved snapshot**: on `block` the gate has fetched data but withholds it; an approved resume only unlocks delivery and **does not re-query the source** (`verdict_source="decision_snapshot"`). Otherwise a source that improves from F to A could quietly replace the strict verdict the human approved with a looser one.
+- **Consent provenance must be labelled**: without an approval public key, `resolve_decision` is still just an agent-callable tool, so the `decision_token` proves "the approval sequence was not skipped and left an audit trail", **not that a human pressed a button**. The result carries `consent_provenance: agent_callable_tool` and `consent_verifiable_by_gate: false`. **On the degraded path the hard gate collapses to "agent self-approval" — this is the default state of the design, not a solved problem.**
+- Silent degradation is no longer silent: with `mode=auto` but no injected host handler, the audit records `elicitation_degraded` (`ELICITATION_UNSUPPORTED` / `handler_not_injected`).
+- Non-pass results carry `trust_label.require_warning_prefix=true`, and the `summarize_chat_range` prompt is required to use it as a warning prefix — the declaration lives in the data layer, not in prompt goodwill.
+- `CHAT_AUDIT_TRUST_WARN=block` upgrades warn to a stop; the default lets warn through (a gate that stops on every warning gets turned off, which abandons it entirely).
+
+#### Out-of-band human confirmation (turn off the default state above)
+
+With `CHAT_AUDIT_APPROVAL_PUBKEY` configured, approval must be **signed by a human on another terminal with a private key**; the agent can only relay the signature, not produce it:
+
+```bash
+chat-audit-keygen --out-dir ~/.chat-audit          # generate Ed25519 keypair, passphrase-encrypted (mode 600)
+export CHAT_AUDIT_APPROVAL_PUBKEY=~/.chat-audit/approval_ed25519.pub
+# after a block, on a separate terminal:
+chat-audit-confirm --request req.json > proof.json  # render semantics -> human confirms -> sign; stdout is proof only
+# the agent relays the proof verbatim to resolve_decision(decision_id, "approve", proof)
+```
+
+- **No blind signing**: the CLI renders the payload as operation / target / current verdict / every risk item / semantic summary — the human signs what they read, and the signature covers exactly that normalized payload.
+- **Three checks, all required**: signature, `params_hash`/`verdict_hash` binding to the stored decision, and verbatim equality between the readable summary and the semantics the gate will execute. Any mismatch returns `PROOF_MISMATCH` and the decision stays `pending`.
+- **Nonces enter `_used_nonces`**: Ed25519 is deterministic, so replay defence cannot rely on "the signature looks different".
+- **Fail-closed with a key configured**: missing proof returns `PROOF_REQUIRED` — never a silent fallback to agent self-approval; an unreadable key is also refused.
+- Only a verified signature sets `consent_verifiable_by_gate: true`, and it must carry `consent_verification_scope: "key_holder_signature"` — this proves **the key holder signed that semantics**, not that a specific person's free will was verified. A stolen key, coercion, or a private key readable by the agent all break it; passphrase encryption and file permissions are prerequisites, not optional deployment advice.
+
+Full fields, state machine, invariants (I1–I11) and known costs are in [docs/trust-gate-contract.md](docs/trust-gate-contract.md).
 
 ### Completeness model
 
@@ -653,8 +963,10 @@ Other MCP adapters for email, meetings, invoices, logs, and similar sources can 
 - One configured local file per server process. Telegram Desktop full exports can expose multiple conversations; QQ exports use the configured local conversation ID.
 - No platform API connector, real-time message push, or background synchronization.
 - The Prompt guides the agent but cannot force a model to follow its instructions.
-- **Chat parsing** makes no network requests and does not decrypt data, inject into client processes, or read client memory. The single opt-in exception is `trust_gate`: it needs explicit `allow_network=true` (one call only), reaches allowlisted endpoints only, and sends a target identifier only.
+- **Chat parsing is 100% offline** — it makes no network requests and does not decrypt data, inject into client processes, or read client memory. The single opt-in exception is `trust_gate`: it needs explicit `allow_network=true` (one call only), reaches allowlisted endpoints only, and sends a target identifier only. The two paths share no switch (see [Two paths](#two-paths-keep-them-distinct)).
+- Cache indexes or parsed snapshots live only in memory for up to 120 seconds; the plugin never writes parse results to disk. JSONL/NDJSON caches hold no message bodies; CSV, JSON arrays and Telegram JSON still cache normalized messages in full.
 - The MCP host may send returned message text to its configured model, depending on the agent and client settings.
+- To independently verify the no-egress property of the parsing path, run the client in an OS firewall or sandbox with outbound traffic blocked.
 
 ### Development and tests
 
