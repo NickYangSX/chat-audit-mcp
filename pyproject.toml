@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "chat-audit-mcp"
 dynamic = ["version"]
 description = "Read-only local chat export parser exposed as MCP tools"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1", "cryptography>=42"]
 
