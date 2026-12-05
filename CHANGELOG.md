@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 — 2026-12-05
+
+### PyPI README metadata
+
+The 0.2.0 package on PyPI was published without a `readme` declared in
+`pyproject.toml`, so its project page rendered only a few hundred bytes of
+plain-text description instead of the full documentation.
+
+- `pyproject.toml` now declares `readme = "README.md"`. The built package
+  metadata grows from a few hundred bytes to ~54 KB, and the PyPI project
+  page shows the complete README (English + 中文).
+- **Metadata-only release.** No code, contract, tool behavior, or test
+  changed. The version is bumped only so PyPI accepts a fresh upload — the
+  0.2.0 artifacts cannot be overwritten.
+
 ## 0.2.0 — 2026-12-04
 
 ### Out-of-band approval (Ed25519)
@@ -60,7 +75,7 @@ execute, instead of only proving that the approval sequence was followed.
 ### Directory readiness
 
 Directory-readiness pass. Everything here makes the published snapshot describe
-the real code; no new verdict behaviour.
+  the real code; no new verdict behaviour.
 
 - **Corrected claim: "zero network requests" was no longer true.** The MCP
   instructions and module constant said the package makes no outbound calls,
