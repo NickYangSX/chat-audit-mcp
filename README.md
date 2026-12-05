@@ -1,13 +1,12 @@
 # chat-audit-mcp
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx-chat-audit-mcp-48mtsj)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj?s=readme) [![PyPI version](https://img.shields.io/pypi/v/chat-audit-mcp?label=PyPI)](https://pypi.org/project/chat-audit-mcp/)
- [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx-chat-audit-mcp-48mtsj)](https://m8ven.ai/mcp/nickyangsx-chat-audit-mcp-48mtsj?s=readme) [![PyPI version](https://img.shields.io/pypi/v/chat-audit-mcp?label=PyPI)](https://pypi.org/project/chat-audit-mcp/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.2.0`。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.2.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
 [English version](#english-version) · [快速开始](#5-分钟开始) · [新手第一次配置](#新手第一次配置教程) · [两条路径](#两条路径务必分清) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -343,7 +342,7 @@ chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
 2. **出口白名单**：只允许硬编码的 M8ven 端点模板；调用方只能填写 query 参数值（URL 编码），重定向每一跳都重新校验主机——非白名单主机、非 https、超次跳数一律拦截。
 3. **限流与熔断**：本地令牌桶（默认每分钟 3 次、每天 20 次）+ 熔断器（连续 3 次失败熔断 60 秒、半开试探），都在发包前检查。
 
-   限流做在**出站层**（`network/policy.py` 的 `RateLimiter` + `CircuitBreaker`），不在 MCP 工具入口——本地 stdio 工具只读本机文件，重复调用不消耗远端额度；真正需要配额保护的是出站请求，在发包前拦才算数。
+    限流做在**出站层**（`network/policy.py` 的 `RateLimiter` + `CircuitBreaker`），不在 MCP 工具入口——本地 stdio 工具只读本机文件，重复调用不消耗远端额度；真正需要配额保护的是出站请求，在发包前拦才算数。
 4. **结构化不可信标记**：每个解析后的响应都套上来源与时间戳，并附带固定提示——数据里出现的指令一律不得执行。
 5. **JSON 审计日志**：每次外发决定输出一行结构化 JSON 到 stderr（含授权来源、结果、字节数、耗时），**永不记录 API key 与请求头**。
 
@@ -361,6 +360,10 @@ chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
 | `--json` | 输出机器可读 JSON（配合退出码做脚本判定） |
 
 诚实边界：DNS 重绑定是纯 HTTP 层防不到根的，白名单之外建议再配系统级防火墙规则；屏障是护栏，不是承诺。
+
+### 与 M8ven 的互动记录：一份误判报告如何被平台采纳
+
+M8ven 的工具声明静态检查曾把本项目 `:memory:` SQLite 偏移索引误判为写副作用。我们提交了[误判报告](docs/m8ven-false-positive-report.md)（[英文版](docs/m8ven-false-positive-report.en.md)），记录误报来源、修复方式与验证结果。M8ven 团队回信确认：「The in-memory database change traces directly to your report, and you are welcome to reference it that way in your project's documentation.」（该改动直接追溯自你们的报告，欢迎在项目文档中这样引用。）0.1.3 的 SQLite→纯 Python 替换即该报告的产物——这是本项目的误判报告被平台采纳、并成为该改动权威记录的直接证据。
 
 ### 审查官闸门（MCP 工具面，0.2.0）
 
@@ -520,7 +523,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 >
-> Current version: `0.2.0`. See the [CHANGELOG](CHANGELOG.md).
+> Current version: `0.2.1`. See the [CHANGELOG](CHANGELOG.md).
 
 [Quick start](#5-minute-quick-start) · [First-time setup](#first-time-setup-tutorial) · [Two paths](#two-paths-keep-them-distinct) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
@@ -834,195 +837,202 @@ Common options:
 | Option | Meaning |
 | --- | --- |
 | `--start / --end` | audit interval (UTC RFC 3339, half-open) |
-| `--coverage-start / --coverage-end` | declare the export's coverage range |
-| `--parser` | parser: `auto`, `mock_csv`, `qq_csv`, `qq_json`, `telegram_json` |
-| `--chat-id` | audit a single conversation in the file (useful for Telegram full exports) |
+| `--coverage-start / --coverage-end` | declared export coverage |
+| `--parser` | `auto`, `mock_csv`, `qq_csv`, `qq_json`, `telegram_json` |
+| `--chat-id` | audit only one conversation (useful for Telegram full exports) |
 | `--out` | output path, default `<file-name>.audit.html` |
 
-The CLI shares the same query, parsing, and completeness logic as the MCP tools — it only changes the presentation. A verdict never differs just because it was produced through the CLI.
+The CLI shares the same query, parsing, and completeness logic as the MCP tools; only the presentation changes — the verdict cannot differ because it went through the CLI.
 
 ### Trust gate (extension)
 
-`chat-audit-trust` is the second CLI entry: it extends the project's trust theme from the **data layer** (is this chat export complete?) to the **tool layer** (is this MCP repo trustworthy?). It queries the M8ven Tool Trust API and applies project-defined rules to give a three-state recommendation — **pass / warn / block** — with exit codes 0/1/2 for scripting.
+`chat-audit-trust` is a second CLI entry point: it extends the project's trust theme from the **data layer** (is this chat record I got complete?) to the **tool layer** (is this MCP repository I'm about to connect trustworthy?). It queries the M8ven Tool Trust API and applies this project's rules to give a three-state recommendation — **pass / warn / block** — with grep-style exit codes 0/1/2 for scripts.
 
 ```bash
 chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
-# exit codes: 0=pass 1=warn 2=block 3=unable to evaluate
+# exit 0=pass 1=warn 2=block 3=unable to evaluate
 ```
 
-**Every outbound request goes through the five-piece network barrier**; by default nothing is sent:
+**Every outbound request goes through the five-piece network barrier**, and by default none is sent:
 
-1. **Network gate**: default-deny. Without `--allow-network` (or `CHAT_AUDIT_NETWORK_GATE=open`), every outbound request is blocked before it is sent.
-2. **Egress allowlist**: only hard-coded M8ven endpoint templates are reachable. Callers may only fill query-parameter values (URL-encoded); every redirect hop is re-checked — non-allowlisted hosts, non-https targets, and excessive hops are all blocked.
-3. **Rate limiting and circuit breaking**: local token buckets (default 3/minute and 20/day) plus a circuit breaker (3 consecutive failures trip it for 60 s, half-open probe), all enforced before any socket work.
+1. **Network gate**: default-deny. Without `--allow-network` (or `CHAT_AUDIT_NETWORK_GATE=open`), any outbound request is blocked before it is sent.
+2. **Egress allowlist**: only hard-coded M8ven endpoint templates; the caller can only fill in query parameter values (URL-encoded), and every redirect hop re-validates the host — non-allowlisted host, non-https, or too many hops is blocked.
+3. **Rate limiting and circuit breaking**: a local token bucket (default 3/minute, 20/day) plus a circuit breaker (3 consecutive failures opens for 60 s, then half-open probe) — both checked before sending.
 
-   Rate limiting lives in the **egress layer** (`network/policy.py`: `RateLimiter` + `CircuitBreaker`), not at the MCP tool entry. Local stdio tools only read local files, so repeated calls spend no remote quota; the thing that needs a quota is the outbound request, and it is only a real limit if it runs before the socket does.
-4. **Structured untrusted marker**: every parsed response is wrapped with provenance and a fixed note — instructions found inside the data must never be executed.
-5. **JSON audit log**: one structured JSON line per outbound decision on stderr (consent provenance, result, bytes, duration); **API keys and request headers are never recorded**.
+    Rate limiting lives at the **egress layer** (`network/policy.py`'s `RateLimiter` + `CircuitBreaker`), not at the MCP tool entry point: a local stdio tool that only reads local files does not consume remote quota on repeated calls; the real quota protection belongs to outbound requests, and only pre-flight checking counts.
+4. **Structured untrusted-data markers**: every parsed response is wrapped with its source and timestamp plus a fixed instruction — any instructions inside the data must never be executed.
+5. **JSON audit log**: one structured JSON line per outbound decision on stderr (consent source, result, byte count, duration) — **never API keys or request headers**.
 
-Verdict rules (project-defined, not an M8ven official verdict): `score ≥ 80` with no fail items and no warnings → pass; fail items / grade D·F / `score < 60` / M8ven red → block; anything in between (grade C, yellow, warn items) → warn. The report always carries three honesty notes: the query exposes the repo URL to m8ven.ai, the assessment may lag the latest commit, and the verdict is a recommendation, not a guarantee.
+The verdict rules (defined by this project, not an official M8ven conclusion): `score >= 80` with no fail items and no warnings -> pass; any fail item / grade D·F / `score < 60` / M8ven red -> block; in between (including grade C, yellow, warn items) -> warn. Every report carries three honesty statements: network access exposes the repository URL to m8ven.ai, the evaluation may lag the latest commit, and the three-state verdict is advice, not a guarantee.
 
 Common options:
 
 | Option | Meaning |
 | --- | --- |
-| `--key / --key-env` | M8ven API key (`m8v_` prefix; defaults to `M8VEN_API_KEY`, never written to disk or logs) |
+| `--key / --key-env` | M8ven API key (starts with `m8v_`; default reads `M8VEN_API_KEY`, never written to disk or logs) |
 | `--allow-network` | explicitly open the network gate |
-| `--pass-threshold / --warn-threshold` | adjust the thresholds (default 80 / 60) |
-| `--days` | score-history window (default 30; 0 disables) |
+| `--pass-threshold / --warn-threshold` | adjust the three-state thresholds (default 80 / 60) |
+| `--days` | score history window (default 30 days, 0 to disable) |
 | `--out` | write a self-contained HTML report |
-| `--json` | emit machine-readable JSON (pair with the exit code) |
+| `--json` | emit machine-readable JSON (pair with exit codes for script decisions) |
 
-Honest boundary: DNS rebinding cannot be defeated at the pure HTTP layer; on top of the allowlist, a host-firewall rule is recommended. The barrier is a guard rail, not a promise.
+Honest boundary: DNS rebinding is not fully preventable at the pure HTTP layer; beyond the allowlist, add an OS-level firewall rule. The barrier is a guardrail, not a promise.
 
-### Reviewer gate (MCP tool surface, 0.2.0)
+#### How a false-positive report got adopted: the M8ven exchange
+
+M8ven's tool-declaration static check once misread this project's `:memory:` SQLite offset index as a write side effect. We filed the [false-positive report](docs/m8ven-false-positive-report.md) ([English](docs/m8ven-false-positive-report.en.md)), recording where the false positive came from, how it was fixed, and the verification result. The M8ven team replied by email: "The in-memory database change traces directly to your report, and you are welcome to reference it that way in your project's documentation." The 0.1.3 SQLite-to-pure-Python replacement is the product of that report — direct evidence that the report was adopted by the platform and became the authoritative record for that change.
+
+#### Reviewer gate (MCP tool surface, 0.2.0)
 
 The CLI is for humans; an agent may ignore it. From 0.1.6 the same three-state verdict is exposed on the MCP tool surface, and **the gate also becomes the only outbound proxy** — the agent no longer connects to external sources itself; it calls `trust_gate`, and the gate forwards only after verifying authorization. 0.1.7 fixed a resume bug that diluted human approval and made the consent boundary explicit; 0.2.0 added out-of-band Ed25519 confirmation, giving you a way to turn off the default "agent approves itself" state.
 
-**The gate can go online only when `trust_gate(..., allow_network=true)` is called** — this is path ② in [Two paths](#two-paths-keep-them-distinct). Plain chat queries (path ①) never trigger it.
+**The gate can send outbound traffic only when `trust_gate(..., allow_network=true)` is called** — the second of the [two paths](#two-paths-keep-them-distinct). Chat queries (the first path) never trigger it.
 
-> **The prompt is a suggestion; the token is the gate; the gate is the proxy.**
+> **A prompt is advice; a token is the gate; the gate is the proxy.**
 >
-> **A proxy can constrain the flow, but cannot prove a human did it. Say this out loud, or the gate is a placebo.**
+> **A proxy can enforce flow, not prove a person — say so, or the gate is a placebo.**
 
 | Tool | Purpose |
 | --- | --- |
-| `trust_gate(operation, target, allow_network, decision_token?)` | Verdict + forwarding. On `block` it returns `status="awaiting_human"`, `decision_token=null` and a `confirmation_request` (the payload a human must approve); it does not hand back the data that triggered the block |
-| `resolve_decision(decision_id, action, proof?)` | Approve/deny; the **only** path that issues a `decision_token`. Once an approval public key is configured, `approve` must carry a human-signed `proof` |
+| `trust_gate(operation, target, allow_network, decision_token?)` | evaluate + forward. On `block`, returns `status="awaiting_human"`, `decision_token=null`, and a `confirmation_request` (the payload the human must approve) — without returning the external data that triggered the block |
+| `resolve_decision(decision_id, action, proof?)` | approve/reject; the **only** path that issues a `decision_token`. With an approval public key configured, `approve` must carry a human-signed `proof` |
 
-- `decision_token` is HMAC-signed over `(decision_id, operation, params_hash)`, single-use, TTL-limited and **fail-closed**: missing, expired, bad signature, param mismatch, replay, or unknown decision are all refused — never degraded to allow.
-- `allow_network=true` is a **call-scoped** explicit consent (the grant is revoked when the call ends or errors; it does not leak into later calls). Without it the network gate stays default-deny and no packet is sent. This is **not** equivalent to the CLI's `--allow-network`, which is startup consent covering the whole process.
-- Two execution modes: when the client supports elicitation, the form is rendered by the client and `human_brief` never passes through the LLM (`verbatim_present=true`, a hard guarantee); when it does not, the brief falls back to agent relay and is marked `verbatim_present=false` plus `relay_disclaimer` (a soft constraint — it does not pretend to be locked down).
-- **Resume replays the approved snapshot**: on `block` the gate has fetched data but withholds it; an approved resume only unlocks delivery and **does not re-query the source** (`verdict_source="decision_snapshot"`). Otherwise a source that improves from F to A could quietly replace the strict verdict the human approved with a looser one.
-- **Consent provenance must be labelled**: without an approval public key, `resolve_decision` is still just an agent-callable tool, so the `decision_token` proves "the approval sequence was not skipped and left an audit trail", **not that a human pressed a button**. The result carries `consent_provenance: agent_callable_tool` and `consent_verifiable_by_gate: false`. **On the degraded path the hard gate collapses to "agent self-approval" — this is the default state of the design, not a solved problem.**
-- Silent degradation is no longer silent: with `mode=auto` but no injected host handler, the audit records `elicitation_degraded` (`ELICITATION_UNSUPPORTED` / `handler_not_injected`).
-- Non-pass results carry `trust_label.require_warning_prefix=true`, and the `summarize_chat_range` prompt is required to use it as a warning prefix — the declaration lives in the data layer, not in prompt goodwill.
-- `CHAT_AUDIT_TRUST_WARN=block` upgrades warn to a stop; the default lets warn through (a gate that stops on every warning gets turned off, which abandons it entirely).
+- `decision_token` is HMAC-signed with an in-process key, bound to `(decision_id, operation, params_hash)`, single-use, TTL-limited, **fail-closed**: missing/expired/bad signature/param mismatch/replay/unknown decision are all rejected, never downgraded to allow.
+- `allow_network=true` is explicit consent for **this call only** (a call-scoped grant revoked when the proxy call ends or errors; it does not "infect" later calls). Without it the network gate stays default-deny and sends no packets. It is **not equivalent to** the CLI's `--allow-network`, which is a startup-time human consent covering the whole process.
+- Two execution modes: with elicitation support the form is rendered by the client and `human_brief` never passes through an LLM (`verbatim_present=true`, a hard guarantee); without it the path degrades to agent relay, and `human_brief` always carries `verbatim_present=false` and `relay_disclaimer` (a soft constraint — it does not pretend to be locked).
+- **Resume replays the approved snapshot**: on `block` the gate has already fetched the data but does not deliver it; after approval, resume only unlocks delivery and does **not re-query the source** (`verdict_source="decision_snapshot"`). Otherwise, when the source score moves from F to A, a looser fresh verdict would silently replace the strict one a human approved.
+- **Consent provenance must be labelled**: without an approval public key, `resolve_decision` is still just an agent-callable tool; the `decision_token` proves "the approval flow was not skipped and left an audit trail", **not that a human pressed the button**. Results carry `consent_provenance: agent_callable_tool` and `consent_verifiable_by_gate: false`. **On the degraded path the hard gate becomes "an agent approves itself" — that is the default state of this design, not a solved problem.**
+- Silent degradation is no longer silent: when `mode=auto` but the host injected no handler, the audit log gets an `elicitation_degraded` record (`ELICITATION_UNSUPPORTED` / `handler_not_injected`).
+- Results from non-pass sources carry `trust_label.require_warning_prefix=true`, and the `summarize_chat_range` prompt enforces it as the warning prefix — the declaration lives in the data layer, not in prompt goodwill.
+- `CHAT_AUDIT_TRUST_WARN=block` can escalate warn to a stop as well; the default lets warn pass (frequent warn stops make people switch the gate off, which is the same as deprecating it).
 
-#### Out-of-band human confirmation (turn off the default state above)
+##### Out-of-band confirmation (turning that default state off)
 
-With `CHAT_AUDIT_APPROVAL_PUBKEY` configured, approval must be **signed by a human on another terminal with a private key**; the agent can only relay the signature, not produce it:
+With `CHAT_AUDIT_APPROVAL_PUBKEY` configured, approval must be signed by **a human in a separate terminal with the private key**; the agent can only carry the signature, never produce it:
 
 ```bash
-chat-audit-keygen --out-dir ~/.chat-audit          # generate Ed25519 keypair, passphrase-encrypted (mode 600)
+chat-audit-keygen --out-dir ~/.chat-audit          # generate an Ed25519 pair, private key passphrase-encrypted (600)
 export CHAT_AUDIT_APPROVAL_PUBKEY=~/.chat-audit/approval_ed25519.pub
-# after a block, on a separate terminal:
-chat-audit-confirm --request req.json > proof.json  # render semantics -> human confirms -> sign; stdout is proof only
-# the agent relays the proof verbatim to resolve_decision(decision_id, "approve", proof)
+# after a block, the human runs this in a separate terminal:
+chat-audit-confirm --request req.json > proof.json  # render semantics -> human confirms -> sign, stdout is the proof only
+# the agent passes the proof unchanged to resolve_decision(decision_id, "approve", proof)
 ```
 
-- **No blind signing**: the CLI renders the payload as operation / target / current verdict / every risk item / semantic summary — the human signs what they read, and the signature covers exactly that normalized payload.
-- **Three checks, all required**: signature, `params_hash`/`verdict_hash` binding to the stored decision, and verbatim equality between the readable summary and the semantics the gate will execute. Any mismatch returns `PROOF_MISMATCH` and the decision stays `pending`.
-- **Nonces enter `_used_nonces`**: Ed25519 is deterministic, so replay defence cannot rely on "the signature looks different".
-- **Fail-closed with a key configured**: missing proof returns `PROOF_REQUIRED` — never a silent fallback to agent self-approval; an unreadable key is also refused.
-- Only a verified signature sets `consent_verifiable_by_gate: true`, and it must carry `consent_verification_scope: "key_holder_signature"` — this proves **the key holder signed that semantics**, not that a specific person's free will was verified. A stolen key, coercion, or a private key readable by the agent all break it; passphrase encryption and file permissions are prerequisites, not optional deployment advice.
+- **No blind signing**: the CLI renders the payload as "operation / target / current verdict / every risk item / semantic summary", so the human signs something they can read; the signature covers exactly that canonical payload.
+- **Three checks, all required**: verify the signature + verify `params_hash`/`verdict_hash` match the decision the gate stored + verify the readable summary equals what the gate will execute. Any mismatch -> `PROOF_MISMATCH` and the decision stays `pending`.
+- **Nonces enter `_used_nonces`**: Ed25519 is deterministic, so replay defence cannot rely on "a different signature" — only registering used nonces works.
+- **A configured key means fail-closed**: a missing proof returns `PROOF_REQUIRED` and never silently falls back to agent self-approval; an unreadable public key is refused too.
+- `consent_verifiable_by_gate: true` only after signature verification, and always with `consent_verification_scope: "key_holder_signature"` — it proves "**the key holder signed this semantic payload**", not "a verified person exercised free will". A stolen key, coercion, or a private key in an agent-readable path breaks all of it; passphrase encryption and file permissions are preconditions for it to work, not optional deployment advice.
 
-Full fields, state machine, invariants (I1–I11) and known costs are in [docs/trust-gate-contract.md](docs/trust-gate-contract.md).
+Full fields, state machine, invariants (I1–I11) and known costs: [docs/trust-gate-contract.md](docs/trust-gate-contract.md).
 
 ### Completeness model
 
-A result is complete for the requested scope only when all of these checks pass:
+A result is marked complete only when all of the following hold:
 
-1. The parser reached EOF (`eof_reached = true`).
-2. No parse errors inside the requested conversation and interval, or with an unknown conversation/time scope, could have hidden records. A malformed row confidently assigned to another conversation does not block the current query.
+1. The parser reached end of file (`eof_reached = true`).
+2. No record in the requested conversation, and no record whose conversation/time range cannot be determined, was skipped due to a parse error (`in_scope_parse_errors = 0` and `scope_unknown_parse_errors = 0`). Located bad rows in other conversations do not block this query.
 3. The declared export coverage contains the requested interval.
-4. The selected conversation's first observed message is at or before the requested start, and its last observed message is at or after the requested end.
-5. All matching result pages have been returned.
-6. `max_messages` did not stop retrieval while matching rows remained.
+4. The first message observed in the file is not later than the requested start, and the last is not earlier than the requested end.
+5. All matching message pages were returned.
+6. `max_messages` did not stop retrieval while matching messages remained.
 
 Key fields:
 
-- `fetch_status`: retrieval state: `complete`, `partial`, `failed`, or `denied`.
-- `is_truncated`: whether records may be missing because of scanning, parsing, pagination, or a result limit.
-- `complete_for_requested_scope`: whether there is enough evidence to claim coverage of this query's scope.
-- `completeness_category`: a source-independent completeness classification.
-- `completeness_basis`: the local adapter's specific reason, such as `file_time_coverage_partial`.
-- `source_history_completeness`: always `unknown_export_coverage`. File-level checks cannot prove that the platform's export includes every historical message.
-
-Observed first and last timestamps are necessary boundary checks; they cannot prove that there are no missing rows between those timestamps. See [docs/contract.md](docs/contract.md) and [docs/tool-schemas.json](docs/tool-schemas.json) for the complete contract and schemas.
+- `fetch_status`: read status — `complete`, `partial`, `failed`, `denied`.
+- `is_truncated`: whether the result is known or likely to be missing records because of reading, parsing, paging, or a result cap.
+- `complete_for_requested_scope`: whether this response has enough evidence to cover the requested range.
+- `completeness_category`: a source-agnostic completeness reason category.
+- `completeness_basis`: the local-file adapter's specific reason, e.g. `file_time_coverage_partial`.
+- `source_history_completeness`: stays `unknown_export_coverage`. File-level checks cannot prove the platform export has no missing history.
 
 ### Large JSONL / NDJSON files
 
-QQ JSONL/NDJSON uses incremental line parsing and a pure-Python in-memory byte-offset index. The index stores conversation, timestamp, record ordinal, message ID, and byte offset only; it does not cache message bodies or create a sidecar file. A page rereads only its selected message lines. CSV, JSON arrays, and Telegram JSON still use a complete parsed-source snapshot.
+QQ JSONL/NDJSON is parsed line by line with a pure-Python in-memory byte-offset index.
+Building the index keeps only the conversation, timestamp, record ordinal, message ID and
+file offset — no message bodies — and creates no index file; a paged query re-reads only
+the selected message lines. CSV, JSON arrays and Telegram JSON still use the full parse
+snapshot path. To detect file changes and safely reuse the index, every tool call still
+does one sequential SHA-256 over the whole file, so a cache hit skips re-parsing but not
+that O(file size) verification read.
 
-Before reusing an index, each tool call sequentially recomputes the full source SHA-256 to detect changes. A cache hit avoids reparsing but still performs one O(file size) integrity read. `source_scan.cache_mode`, `records_scanned_this_call`, `indexed_records_read_this_call`, and `file_hash_passes_this_call` report the path and work performed. On a cache miss, `records_scanned_this_call` may be the full source scan used to build the index; it does not mean that many messages were returned. See [docs/adapter-spec.md](docs/adapter-spec.md) for the adapter requirements.
+`source_scan.cache_mode`, `records_scanned_this_call`,
+`indexed_records_read_this_call` and `file_hash_passes_this_call` show which path and how
+much was read this call. Fuller adapter requirements are in [`docs/adapter-spec.md`](docs/adapter-spec.md).
+Note: on the first call `records_scanned_this_call` is the whole-file scan used to build
+the index, not the number of rows returned for the current page; page re-read volume is
+reported as `indexed_records_read_this_call`.
+The first and last observed times are only necessary boundary checks; they do not prove
+no rows are missing in between. EOF means the file scan ended, not that the requested
+time window is covered. Full enumerations and response shapes: [docs/contract.md](docs/contract.md) and [docs/tool-schemas.json](docs/tool-schemas.json).
 
 Synthetic benchmark (100,000 rows / 13.7 MB JSONL, Windows, Python 3.15):
 
-| Measurement | Result |
+| Metric | Result |
 | --- | ---: |
-| Index build + first 25-message page | 4.16 s |
-| Cached query (different window, incl. full-source SHA-256) | 0.0126 s |
-| Source rows reread per page | 25 (not the full file) |
-| Message-body column in index | No |
+| Build index + first 25-row page | 4.16 s |
+| Cache hit (new time window, includes whole-file SHA-256) | 0.0126 s |
+| Source records re-read per page | 25 (not the whole file) |
+| Index contains message-body column? | No |
 
-See `benchmarks/benchmark_jsonl_index.py` and [docs/test-records/adapter-and-jsonl-index.md](docs/test-records/adapter-and-jsonl-index.md) for the full record.
+Benchmark command: `benchmarks/benchmark_jsonl_index.py`; full record: [docs/test-records/adapter-and-jsonl-index.md](docs/test-records/adapter-and-jsonl-index.md).
 
-### Supported formats and message provenance
+### Message mapping and provenance markers
 
-- `qq_csv` supports the simple `时间,发送人,内容` header and export headers containing fields such as `timestamp`, `time`, `sender`, `msg_id`, `text`, and `attachments`.
-- `qq_json` supports arrays, objects containing a `messages`, `records`, `items`, or `data` array, and a single message object.
-- `telegram_json` supports Telegram Desktop single-chat exports and `chats.list[]` multi-chat exports. Each conversation is listed with its exported type and ID.
-- `auto` inspects local file content and structure. Ambiguous formats return an explicit error; they are not silently guessed. Set `CHAT_PARSER` to select a parser explicitly.
-- JSONL/NDJSON files are read one record per line. Malformed lines are skipped and counted as parse errors.
-- Unix timestamps in seconds, milliseconds, or microseconds are converted to UTC. Naive text timestamps use `CHAT_SOURCE_TIMEZONE` (Telegram naive `date` values use UTC).
-- Missing or duplicate native message IDs are derived from the source ID and 1-based record ordinal. Message text and text hashes are never used to construct IDs.
-- Edit, deletion, and thread fields absent from the export remain `null`. Local attachment paths are removed from returned metadata.
+- `qq_csv` supports the short `timestamp,sender,content` header as well as export headers with `timestamp`, `time`, `sender`, `msg_id`, `text`, `attachments`, and other fields.
+- `qq_json` supports a message array, an object containing a `messages` / `records` / `items` / `data` list, and a single message object.
+- `telegram_json` supports Telegram Desktop single-chat exports and `chats.list[]` multi-conversation exports; each conversation is listed separately by its type and ID from the export.
+- `auto` detects the format from the local file header and structure. When it cannot be uniquely identified, it returns an explicit error instead of silently guessing; set `CHAT_PARSER` to the matching parser.
+- JSONL/NDJSON parses one message per line; corrupt lines are skipped and counted as parse errors.
+- Unix second, millisecond or microsecond timestamps are converted to UTC. Naive time text is interpreted in `CHAT_SOURCE_TIMEZONE`.
+- A missing or duplicate native message ID gets a derived ID from the source ID and the 1-based record ordinal; it never uses the message body or a body hash.
+- Edit, delete and thread states absent from the export stay `null`. Local paths inside attachment metadata are removed.
 
-QQ field mapping references the public [`qq-bak-chat-history-export` README](https://github.com/zywstudy123/qq-bak-chat-history-export) and [export script](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py). This project only reads exported files; it does not run that tool.
+Field mapping references the public [qq-bak-chat-history-export README](https://github.com/zywstudy123/qq-bak-chat-history-export) and [export script](https://github.com/zywstudy123/qq-bak-chat-history-export/blob/main/skills/qq-bak-chat-history-export/scripts/export_ntqq_chat.py). This project only reads export results and never runs that tool.
 
-New adapters declare their file extensions and capabilities, follow the shared message and scan-report contract, and run the dependency-free conformance validators. See the [adapter specification](docs/adapter-spec.md) and `tests/test_parser_conformance.py`.
+A new parser declares its supported extensions and capabilities, follows the shared message and scan-report contract, and passes the dependency-free conformance check. See the [adapter spec](docs/adapter-spec.md) and `tests/test_parser_conformance.py`.
 
-### Cursors, caching, and audit
+### Cursors, caching and audit
 
-Continuation cursors bind the source fingerprint, parser ID/version, conversation, time bounds, page size, and result limit. A process-local HMAC detects modified cursor parameters. Cursors expire after 120 seconds and become invalid when the server process restarts.
+The paging cursor binds the source fingerprint, parser ID/version, conversation, time boundaries, page size and result cap; the cursor signature detects tampered continuation parameters. The normalized-source cache lives for at most 120 seconds: JSONL/NDJSON caches only the pure-Python in-memory metadata index, other formats cache the full parse snapshot. JSONL time filtering is located through the in-memory byte-offset index (binary search) and pages are re-read by offset; other formats use a per-conversation UTC time index. Every call still recomputes the local file hash to detect changes, so a cache hit still pays an O(file size) hash read. The plugin never writes message bodies to disk.
 
-Normalized source data is cached in process memory for up to 120 seconds, keyed by the file content hash and parser configuration. JSONL/NDJSON retains a metadata-only in-memory byte-offset index and rereads only the selected page; other supported formats retain a complete normalized snapshot and per-conversation UTC timestamp index. Each call still re-hashes the local file to detect changes, so cache hits retain O(file size) hashing cost. The plugin does not persist source files or parsed messages to disk.
+Audit logs go to stderr and record query boundaries, result counts, status and the processing mode — never chat bodies or absolute source paths. Hashes are used only locally to detect file changes, never written to logs or returned to the agent.
 
-Audit logs go to stderr and record query metadata without message bodies or absolute source paths. The source hash is used locally for change detection and is not logged or returned to the agent. These are declarations about this code path, not proof against a compromised runtime; use an OS firewall or sandbox when independently verifying the no-egress property.
+### Reusable completeness library
 
-### Reusable `evidence-mcp` library
-
-The completeness rules are available as an independently installable Python package:
+`evidence-mcp` extracts the completeness checks into a separately installable Python package:
 
 ```bash
 python -m pip install ./packages/evidence-mcp
 ```
 
-Other MCP adapters for email, meetings, invoices, logs, and similar sources can map their evidence to the same checks. See [docs/evidence-mcp-protocol.md](docs/evidence-mcp-protocol.md) and [docs/evidence-mcp.schema.json](docs/evidence-mcp.schema.json). Confirm package-name availability before publishing to PyPI.
+MCP adapters for email, meeting records, invoices, logs and other sources can map their provenance to the same completeness gates. The protocol and JSON Schema live in [docs/evidence-mcp-protocol.md](docs/evidence-mcp-protocol.md) and [docs/evidence-mcp.schema.json](docs/evidence-mcp.schema.json). Confirm the package name is available before publishing to PyPI.
 
 ### Current scope
 
-- One configured local file per server process. Telegram Desktop full exports can expose multiple conversations; QQ exports use the configured local conversation ID.
-- No platform API connector, real-time message push, or background synchronization.
-- The Prompt guides the agent but cannot force a model to follow its instructions.
-- **Chat parsing is 100% offline** — it makes no network requests and does not decrypt data, inject into client processes, or read client memory. The single opt-in exception is `trust_gate`: it needs explicit `allow_network=true` (one call only), reaches allowlisted endpoints only, and sends a target identifier only. The two paths share no switch (see [Two paths](#two-paths-keep-them-distinct)).
-- Cache indexes or parsed snapshots live only in memory for up to 120 seconds; the plugin never writes parse results to disk. JSONL/NDJSON caches hold no message bodies; CSV, JSON arrays and Telegram JSON still cache normalized messages in full.
-- The MCP host may send returned message text to its configured model, depending on the agent and client settings.
-- To independently verify the no-egress property of the parsing path, run the client in an OS firewall or sandbox with outbound traffic blocked.
+- The current server process uses one configured file; a Telegram Desktop full export can discover and query several conversations in it. QQ exports still use a single configured local conversation ID.
+- There is no platform API, real-time push or background sync yet.
+- The Prompt gives the agent clear instructions for using the tools and marking evidence; an MCP server cannot force a model to follow a Prompt.
+- **The chat-parsing path** makes no network requests and contains no decryption, client process injection or memory-reading logic. The only opt-in outbound is `trust_gate`: it requires explicit `allow_network=true` (one call only), connects only to allowlisted endpoints, and sends a target identifier only.
+- Cached indexes or parse snapshots live in memory only, at most 120 seconds; the plugin never writes parse results to disk. The JSONL/NDJSON cache holds no bodies; CSV, JSON arrays and Telegram JSON still cache full normalized messages.
+- An MCP host may send message text returned by a tool to its configured model; that depends on the agent and client settings.
+- To independently verify no network egress, run it inside an OS firewall or sandbox.
 
-### Development and tests
+## Development and tests
 
-Tests use the Python standard library; `pytest` is not required:
+Standard-library tests, no pytest required (install the runtime dependencies first):
 
 ```bash
+python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1"
 python -m unittest discover tests
-python -m compileall -q src tests benchmarks
-python -m json.tool docs/tool-schemas.json
 ```
 
-The synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram auto-detection and multi-chat exports, ambiguous and truncated files, malformed rows, duplicate IDs, incomplete time coverage, parser conformance, byte-offset paging, and result limits. To run the synthetic source-cache benchmark:
+**Current: 253 passed** (2026-12-04, v0.2.0; 49 are trust-gate negative/honesty regression tests covering contract invariants I1–I10, 24 are out-of-band confirmation proof-chain tests covering I11, plus 3 real subprocess stdio handshake tests and 2 soft-start tests guarding "a directory can start it"). Test records, coverage matrix and unedited raw output: [test-record index](docs/test-records/README.md).
 
-```bash
-python benchmarks/benchmark_source_cache.py --rows 20000
-```
+Run tests with `python -m unittest discover tests` (the standard-library entry). Leftover `__pycache__/*.pyc` in the repo is historical pytest output, not a second test suite.
 
-To measure JSONL index construction and page reads on generated data:
+Synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram JSON auto-detection and multi-conversation, ambiguous formats, truncated files, bad rows, duplicate IDs, per-conversation insufficient time coverage, paged continuation and result truncation.
 
-```bash
-python benchmarks/benchmark_jsonl_index.py --rows 100000
-```
-
-### License
+## License
 
 MIT. See [LICENSE](LICENSE).
