@@ -75,7 +75,7 @@ execute, instead of only proving that the approval sequence was followed.
 ### Directory readiness
 
 Directory-readiness pass. Everything here makes the published snapshot describe
-  the real code; no new verdict behaviour.
+the real code; no new verdict behaviour.
 
 - **Corrected claim: "zero network requests" was no longer true.** The MCP
   instructions and module constant said the package makes no outbound calls,
@@ -202,6 +202,9 @@ over-claim. The over-claim is the important one.
   effect and flagged the read-only hint; the fix removes the write call instead
   of weakening the annotation, so the read-only claim becomes actually true.
   Cost: the SQL composite index is gone, but queries stay O(log n) via bisect.
+  M8ven has confirmed that this change traces directly to our false-positive
+  report (`docs/m8ven-false-positive-report.md`), and that the report is the
+  authoritative record of why the change exists; it was adopted by the platform.
 
 ## 0.1.2 — 2026-12-02
 
