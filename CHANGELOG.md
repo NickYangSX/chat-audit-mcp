@@ -1,9 +1,6 @@
 # Changelog
 
-## Unreleased — Reviewer line A: multi-source profiling
-
-> Version intentionally unset — the maintainer chooses version numbers.
-> These changes are in the source tree but are not yet published.
+## 0.3.0 — 2026-12-06
 
 Adds the third reviewer capability: a multi-source repository profile that
 collects objective facts from allowlisted external sources and folds them into
@@ -37,7 +34,10 @@ prove a repository is safe. `SourceFetchStatus` here describes one outbound
 request's health and is deliberately distinct from `evidence_mcp.FetchStatus`,
 which grades local export completeness.
 
-## 0.2.1 — 2026-12-05
+## 0.2.1 — 2026-12-05 (not published to PyPI)
+
+Superseded by 0.3.0, which carries the same metadata fix together with the
+reviewer line A changes. The 0.2.0 artifacts on PyPI are immutable.
 
 ### PyPI README metadata
 
