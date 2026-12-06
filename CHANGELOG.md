@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.2 — 2026-12-06
+
+Test-only release. No runtime code, tool schema, verdict, or signature logic
+changed. It exists so that the bilingual safety property is enforced by a
+regression test **in the published package**, not just in an unstaged local
+file (the test landed after the `v0.3.1` tag).
+
+- Adds `CliTests::test_bilingual_lines_cannot_silently_disappear` to
+  `tests/test_out_of_band_approval.py`. It asserts English lines on every
+  user-facing CLI surface: keygen hints, the confirmation screen (including
+  `reading aid only — not signed`), the deny path, and error output.
+  A Chinese-only screen would make a non-Chinese signer blind-sign — the exact
+  failure the out-of-band design exists to prevent.
+- The test was verified in reverse: temporarily removing one English line made
+  it fail with the exact missing string, and the file was restored with no
+  residual diff. Passing proves the current state; failing on deletion proves
+  the guard is real.
+- 295 tests pass (294 + 1). Documentation version markers follow the bump.
+
 ## 0.3.1 — 2026-12-06
 
 Display-layer only: the human-side `chat-audit-keygen` and `chat-audit-confirm`

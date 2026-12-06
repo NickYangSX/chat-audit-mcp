@@ -422,6 +422,65 @@ class CliTests(ApprovalTestCase):
         self.assertIn("拒绝不需要签名", err)
         self.assertEqual(out.strip(), "")
 
+    def test_bilingual_lines_cannot_silently_disappear(self) -> None:
+        """English lines are a safety property, not decoration.
+
+        A Chinese-only confirmation screen makes a non-Chinese signer blind-sign
+        — the exact failure the out-of-band design exists to prevent. If a later
+        change strips the English lines, CI must catch it. Every user-facing
+        surface therefore asserts at least one English line.
+        """
+        from chat_audit_mcp import approval_cli
+
+        # keygen: hints after key creation are bilingual. (getpass prompts are
+        # mocked out here, so assert on lines actually written to stderr.)
+        out_dir = Path(self.tmp.name) / "bilingual-keys"
+        with mock.patch.object(
+            approval_cli.getpass, "getpass", side_effect=[PASSPHRASE, PASSPHRASE]
+        ):
+            code, _, err = self._run(
+                approval_cli.keygen_main, ["--out-dir", str(out_dir)]
+            )
+        self.assertEqual(code, 0, err)
+        self.assertIn("The passphrase encrypts the private key", err)
+        self.assertIn("Add this line to the gate's startup environment", err)
+        self.assertIn("Reminder: keep the private key", err)
+
+        # Confirmation screen: the "not signed" label is the critical one.
+        # Without it a reader could mistake the English translation for the
+        # bytes actually covered by the signature.
+        private_pem, public_pem = approval.generate_keypair(PASSPHRASE)
+        key_path = Path(self.tmp.name) / "bilingual_ed25519"
+        key_path.write_bytes(private_pem)
+        gate = self.make_gate(
+            approver=approval.SignatureVerifier(approval.load_public_key(public_pem)),
+            clock=__import__("time").time,
+        )
+        result = self.blocked(gate)
+        request_path = Path(self.tmp.name) / "bilingual_request.json"
+        request_path.write_text(
+            json.dumps(result["confirmation_request"]), encoding="utf-8"
+        )
+        with mock.patch.object(
+            approval_cli.getpass, "getpass", return_value=PASSPHRASE
+        ):
+            code, _, err = self._run(
+                approval_cli.confirm_main,
+                ["--request", str(request_path), "--key", str(key_path), "--yes"],
+            )
+        self.assertEqual(code, 0, err)
+        self.assertIn("this entire screen is what you are signing", err)
+        self.assertIn("target=", err)
+        self.assertIn("reading aid only — not signed", err)
+        self.assertIn("If ANY line above is not what you expected, refuse it.", err)
+
+        # The deny path is bilingual too: refusal must be as legible as approval.
+        code, _, err = self._run(
+            approval_cli.confirm_main, ["--request", "-", "--decision", "deny"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("Denial needs no signature", err)
+
 
 class ContractSurfaceTests(ApprovalTestCase):
     def test_gate_version_matches_package(self) -> None:
