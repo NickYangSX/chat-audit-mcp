@@ -43,6 +43,8 @@ from .parsers.registry import (
     detect_parser,
 )
 from .parsers.telegram_json import TelegramJSONParser
+from .network import gate as net_gate
+from .profile.evidence import Fact, FactType, SourceFetchStatus
 from .trust_gate import GateError, TrustGate
 
 
@@ -1670,6 +1672,99 @@ def resolve_decision(
         return _get_trust_gate().resolve_decision(decision_id, action, proof)
     except GateError as exc:
         return _gate_error_payload(exc)
+
+
+# Profiling fetches from allowlisted external sources. Like the trust tools it
+# is open-world, but it is a read-only query: it never changes decision state
+# or issues a token, so read_only_hint is true while open_world_hint is true.
+_PROFILE_TOOL_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=False,
+    open_world_hint=True,
+)
+
+# Sources that fetchers consult, in order. Each independently reports its own
+# fetch_status; one failing source never blocks the others.
+_PROFILE_SOURCES = ("github", "osv")
+
+
+@mcp.tool(annotations=_PROFILE_TOOL_ANNOTATIONS)
+def profile_repository(
+    repo: str,
+    *,
+    package: str | None = None,
+    allow_network: bool = False,
+) -> dict[str, Any]:
+    """Build a multi-source profile of a repository (reviewer line A).
+
+    Collects objective facts from GitHub (repository metadata + recent commit
+    count) and, when `package` is given, OSV.dev (known vulnerabilities), then
+    folds them into readable, fact-cited inferences. This is the ONLY outbound
+    path in this tool; `allow_network=true` is the explicit, call-scoped
+    consent that opens the default-deny gate for this one call. No chat content
+    is ever part of a request: the fetchers send only a whitelisted action and
+    a format-constrained `owner/repo` or `ecosystem:name[:version]` target.
+
+    A source that is down, rate-limited, or denied is reported as a fact with
+    that `fetch_status`; the overall posture drops to `warn` with an
+    `insufficient_evidence` note — it never becomes a bare conclusion and never
+    hard-blocks because a source was unavailable. Every inference cites the
+    fact keys supporting it. Nothing here proves a repo is safe or trustworthy.
+    """
+    from .profile import github_fetcher, osv_fetcher
+    from .profile.fusion import fuse
+
+    if not allow_network and not net_gate.gate_state().open:
+        return {
+            "status": "awaiting_consent",
+            "posture": "warn",
+            "reason": "network gate closed; pass allow_network=true to profile sources",
+            "facts": [],
+            "inferences": [],
+            "honesty_notes": [
+                "未发起任何外部请求；需要显式 allow_network=true 才代发。",
+            ],
+        }
+
+    def run() -> dict[str, Any]:
+        facts: list[Fact] = []
+        gh = github_fetcher.GitHubFetcher()
+        facts.append(gh.metadata(repo))
+        facts.append(gh.commit_count(repo))
+        if package:
+            facts.append(osv_fetcher.OSVFetcher().vulnerabilities(package))
+        else:
+            facts.append(Fact(
+                fact_type=FactType.CVE_LIST,
+                source="api.osv.dev",
+                fetch_status=SourceFetchStatus.SKIPPED,
+                value=None,
+                retrieved_at_utc=utc_now(),
+                error="no package target supplied",
+            ))
+        result = fuse(facts)
+        result["status"] = "ok"
+        result["target"] = {"repo": repo, "package": package}
+        result["sources"] = list(_PROFILE_SOURCES)
+        return result
+
+    try:
+        if net_gate.gate_state().open:
+            return run()
+        with net_gate.call_scoped_grant(
+            consent_by="mcp:profile_repository:explicit-allow-network"
+        ):
+            return run()
+    except Exception as exc:  # last-resort: never crash the tool on bad input
+        return {
+            "status": "error",
+            "posture": "warn",
+            "reason": f"{type(exc).__name__}: {exc}",
+            "facts": [],
+            "inferences": [],
+            "honesty_notes": ["画像过程发生异常，未给出任何结论。"],
+        }
 
 
 @mcp.prompt()

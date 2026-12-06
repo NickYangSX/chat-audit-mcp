@@ -104,6 +104,15 @@ ALLOWED_ENDPOINTS: dict[str, EndpointTemplate] = {
         allowed_params=("owner", "repo"),
         method="GET",
     ),
+    # Recent commit activity for the profiling fetcher (reviewer line A).
+    # Only the count is read; no commit message ever enters an outbound
+    # request or a returned fact value.
+    "github.commits": EndpointTemplate(
+        key="github.commits",
+        url_template="https://api.github.com/repos/{owner}/{repo}/commits?per_page=100",
+        allowed_params=("owner", "repo"),
+        method="GET",
+    ),
     "osv.query": EndpointTemplate(
         key="osv.query",
         url_template="https://api.osv.dev/v1/query",
@@ -127,6 +136,25 @@ class HttpResult:
     headers: dict[str, str]
     body: bytes
     redirects: int
+
+
+def _read_capped(read, url: str) -> bytes:
+    """Read a response body, failing loudly instead of truncating silently.
+
+    Reading exactly ``_MAX_BODY_BYTES`` cannot distinguish "the body was
+    exactly at the limit" from "the body was cut off", and a silently
+    truncated body surfaces in callers as a misleading "non-JSON response".
+    Reading one extra byte makes the difference observable.
+    """
+    body = read(_MAX_BODY_BYTES + 1)
+    if len(body) > _MAX_BODY_BYTES:
+        parsed = urllib.parse.urlsplit(url)
+        where = f"{parsed.netloc}{parsed.path or '/'}"
+        raise OutboundError(
+            f"response body from {where} exceeds the {_MAX_BODY_BYTES} byte "
+            f"limit; refusing to truncate silently"
+        )
+    return body
 
 
 def build_url(endpoint_key: str, **params: str) -> str:
@@ -255,7 +283,7 @@ def fetch_url(
                 url=response.geturl(),
                 status=int(response.status),
                 headers={str(k).lower(): str(v) for k, v in response.headers.items()},
-                body=response.read(_MAX_BODY_BYTES),
+                body=_read_capped(response.read, response.geturl()),
                 redirects=redirect_handler.redirect_count,
             )
     except urllib.error.HTTPError as exc:
@@ -263,7 +291,7 @@ def fetch_url(
             url=exc.geturl(),
             status=int(exc.code),
             headers={str(k).lower(): str(v) for k, v in exc.headers.items()},
-            body=exc.read(_MAX_BODY_BYTES),
+            body=_read_capped(exc.read, exc.geturl()),
             redirects=redirect_handler.redirect_count,
         )
     except EgressBlockedError:
@@ -290,6 +318,7 @@ def fetch_url(
 # is not in both.
 _ACTION_TO_ENDPOINT: dict[str, tuple[str, str]] = {
     "github_repo_metadata": ("github.repo", "repo"),
+    "github_commits": ("github.commits", "repo"),
     "osv_vulnerabilities": ("osv.query", "package"),
 }
 ALLOWED_ACTIONS: frozenset[str] = frozenset(_ACTION_TO_ENDPOINT)
@@ -452,7 +481,7 @@ def execute_outbound(
                 url=response.geturl(),
                 status=int(response.status),
                 headers={str(k).lower(): str(v) for k, v in response.headers.items()},
-                body=response.read(_MAX_BODY_BYTES),
+                body=_read_capped(response.read, response.geturl()),
                 redirects=redirect_handler.redirect_count,
             )
     except urllib.error.HTTPError as exc:
@@ -460,7 +489,7 @@ def execute_outbound(
             url=exc.geturl(),
             status=int(exc.code),
             headers={str(k).lower(): str(v) for k, v in exc.headers.items()},
-            body=exc.read(_MAX_BODY_BYTES),
+            body=_read_capped(exc.read, exc.geturl()),
             redirects=redirect_handler.redirect_count,
         )
     except EgressBlockedError:

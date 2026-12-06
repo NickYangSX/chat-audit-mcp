@@ -29,6 +29,7 @@ EXPECTED_TOOLS = {
     "get_messages_by_range",
     "trust_gate",
     "resolve_decision",
+    "profile_repository",  # reviewer line A: multi-source profiling
 }
 PROTOCOL_VERSION = "2024-11-05"
 

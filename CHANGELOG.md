@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — Reviewer line A: multi-source profiling
+
+> Version intentionally unset — the maintainer chooses version numbers.
+> These changes are in the source tree but are not yet published.
+
+Adds the third reviewer capability: a multi-source repository profile that
+collects objective facts from allowlisted external sources and folds them into
+readable, fact-cited inferences. The gate stays default-deny.
+
+- **New MCP tool `profile_repository`** (`repo`, optional `package`,
+  `allow_network=false`). It is a fifth tool; `trust_gate`'s contract and error
+  codes are untouched. `allow_network=true` is a call-scoped grant, revoked on
+  exit — the same consent semantics as `trust_gate`.
+- **New `chat_audit_mcp.profile` package.** `evidence.py` defines the fact /
+  inference model with an enforced boundary: every non-`insufficient_evidence`
+  inference must cite at least one fact key whose `fetch_status` is `ok`.
+  Bare conclusions are not representable (`validate_inferences` rejects them).
+- **Two fetchers**, both through the `OutboundRequest` intent abstraction:
+  GitHub (`repo_metadata` + `commit_count`) and OSV (`cve_list`). Both wrap
+  responses as untrusted data, keep only bounded scalars/IDs (never advisory
+  prose or commit messages), and convert every source failure to a
+  `fetch_status` (`ok`/`rate_limited`/`denied`/`failed`/`no_data`/`skipped`)
+  instead of throwing through the tool.
+- **Two new allowlisted endpoints**: `github.commits` (GET,
+  `api.github.com`) and the existing `osv.query` reused. `github_commits`
+  becomes a new allowed action. No new netloc, no API key.
+- **Readable fusion table** (`fusion.py`): public thresholds, every inference
+  cites its facts, and a failing source yields posture `warn` plus an
+  `insufficient_evidence` note — never a hard block and never a bare verdict.
+- **Tool-schema and handshake updated** to advertise five tools. 17 new tests
+  in `tests/test_multi_source_profile.py`.
+
+Honest boundary: this profiler reports cited, bounded evidence — it does not
+prove a repository is safe. `SourceFetchStatus` here describes one outbound
+request's health and is deliberately distinct from `evidence_mcp.FetchStatus`,
+which grades local export completeness.
+
 ## 0.2.1 — 2026-12-05
 
 ### PyPI README metadata

@@ -361,6 +361,17 @@ chat-audit-trust https://github.com/NickYangSX/chat-audit-mcp --allow-network
 
 诚实边界：DNS 重绑定是纯 HTTP 层防不到根的，白名单之外建议再配系统级防火墙规则；屏障是护栏，不是承诺。
 
+### 多源画像（审查官 A 线，独立工具）
+
+`profile_repository(repo, package?, allow_network=false)` 是并列的第五个工具，**不改闸门契约**。它从白名单源取客观事实（GitHub 仓库元数据 + 近期提交数、可选 OSV 漏洞），再折成一份可读画像：
+
+- **事实与推断强制分离**：每条推断必须引用支持它的 fact key；没有事实支撑的结论不可表示（返回前由 `validate_inferences` 拒绝）。
+- **原文进不了请求**：fetcher 只走 `OutboundRequest(action, target)`，结构上没有聊天正文字段；响应标记为不可信数据，只提取有界标量/ID（commit message、漏洞描述等自由文本一律丢弃）。
+- **单源失败不拖垮全局**：每个源独立标 `fetch_status`（`ok`/`rate_limited`/`denied`/`failed`/`no_data`/`skipped`），失败只产出 `insufficient_evidence` 并把整体降为 `warn`，**不拦截、不编造结论**。源不可用不是仓库有问题的证据。
+- **默认不联网**：`allow_network=true` 才是本次调用的一次性同意，和 `trust_gate` 同一套 call-scoped 语义。
+
+**诚实边界**：画像只是把可读依据摆出来，不证明仓库安全或可信；这里的 `fetch_status` 说的是「一次外部请求成没成」，与发展层完整性用的 `FetchStatus` 是两个正交概念。详见 [契约 §13](docs/trust-gate-contract.md)。
+
 ### 与 M8ven 的互动记录：一份误判报告如何被平台采纳
 
 M8ven 的工具声明静态检查曾把本项目 `:memory:` SQLite 偏移索引误判为写副作用。我们提交了[误判报告](docs/m8ven-false-positive-report.md)（[英文版](docs/m8ven-false-positive-report.en.md)），记录误报来源、修复方式与验证结果。M8ven 团队回信确认：「The in-memory database change traces directly to your report, and you are welcome to reference it that way in your project's documentation.」（该改动直接追溯自你们的报告，欢迎在项目文档中这样引用。）0.1.3 的 SQLite→纯 Python 替换即该报告的产物——这是本项目的误判报告被平台采纳、并成为该改动权威记录的直接证据。
@@ -878,11 +889,22 @@ Common options:
 
 Honest boundary: DNS rebinding is not fully preventable at the pure HTTP layer; beyond the allowlist, add an OS-level firewall rule. The barrier is a guardrail, not a promise.
 
-#### How a false-positive report got adopted: the M8ven exchange
+### Multi-source profiling (reviewer line A, separate tool)
 
-M8ven's tool-declaration static check once misread this project's `:memory:` SQLite offset index as a write side effect. We filed the [false-positive report](docs/m8ven-false-positive-report.md) ([English](docs/m8ven-false-positive-report.en.md)), recording where the false positive came from, how it was fixed, and the verification result. The M8ven team replied by email: "The in-memory database change traces directly to your report, and you are welcome to reference it that way in your project's documentation." The 0.1.3 SQLite-to-pure-Python replacement is the product of that report — direct evidence that the report was adopted by the platform and became the authoritative record for that change.
+`profile_repository(repo, package?, allow_network=false)` is a parallel fifth tool — it does **not** change the gate contract. It collects objective facts from allowlisted sources (GitHub repository metadata + recent commit count, optional OSV vulnerabilities), then folds them into a readable profile:
 
-#### Reviewer gate (MCP tool surface, 0.2.0)
+- **Facts and inferences are forcibly separated.** Every inference must cite the fact keys supporting it; a conclusion with no supporting fact is not representable (rejected by `validate_inferences` before the result is returned).
+- **Chat text cannot enter a request.** Fetchers use only `OutboundRequest(action, target)` — structurally no chat-content field — and responses are wrapped as untrusted data. Only bounded scalars/IDs are kept (commit messages, advisory prose and repo descriptions are discarded).
+- **One failed source never sinks the rest.** Each source carries its own `fetch_status` (`ok`/`rate_limited`/`denied`/`failed`/`no_data`/`skipped`); a failure yields `insufficient_evidence` and drops the overall posture to `warn` — never a block and never a fabricated conclusion. An unavailable source is not evidence that a repository is bad.
+- **Offline by default.** `allow_network=true` is the one-call consent, using the same call-scoped semantics as `trust_gate`.
+
+**Honest boundary**: a profile lays out readable evidence — it does not prove a repository is safe or trustworthy. Here `fetch_status` means "did one outbound request succeed", a concept orthogonal to the `FetchStatus` used for local export completeness. See [contract §13](docs/trust-gate-contract.md).
+
+### How a false-positive report got adopted: the M8ven exchange
+
+M8ven's tool-declaration static scan once misread this project's `:memory:` SQLite offset index as a write side effect. We filed a [false-positive report](docs/m8ven-false-positive-report.md) ([English edition](docs/m8ven-false-positive-report.en.md)) covering the source of the misread, the fix and the verification. The M8ven team replied: *"The in-memory database change traces directly to your report, and you are welcome to reference it that way in your project's documentation."* The 0.1.3 SQLite→pure-Python replacement is the product of that report — direct evidence that our report was adopted by the platform and that this report is the authoritative record of why the change exists.
+
+### Reviewer gate (MCP tool surface, 0.2.0)
 
 The CLI is for humans; an agent may ignore it. From 0.1.6 the same three-state verdict is exposed on the MCP tool surface, and **the gate also becomes the only outbound proxy** — the agent no longer connects to external sources itself; it calls `trust_gate`, and the gate forwards only after verifying authorization. 0.1.7 fixed a resume bug that diluted human approval and made the consent boundary explicit; 0.2.0 added out-of-band Ed25519 confirmation, giving you a way to turn off the default "agent approves itself" state.
 

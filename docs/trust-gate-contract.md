@@ -435,3 +435,52 @@ block 时 gate 返回 `confirmation_request`；人类在**独立终端**执行
 **诚实提示**：`approval_requires_proof: true` 只表示「gate 要求签名」，不表示
 「人类真的读了屏幕」。`--yes` 参数会跳过交互确认，它存在的唯一理由是脚本化测试；
 在生产流程里用它，等于把 [[UNTRUSTED]] 里那句「你签的是你看懂的东西」自动作废。
+
+---
+
+## 13. 审查官 A 线：多源画像（与闸门解耦）
+
+> 本节描述 `profile_repository` 工具与 `chat_audit_mcp.profile` 包。
+> **它不修改本契约 §1–§12 的任何闸门语义**：`trust_gate` 的三态、`decision_token`、
+> `consent_provenance`、带外确认三验链全部原样保留。A 线是并列能力，不是闸门的扩展。
+
+### 13.1 为什么并列而不是合并
+
+`trust_gate` 是「单源评分 + 闸门」，语义已经很紧（I1–I11）。多源画像是取证式
+聚合，把两类职责塞进一个工具会让闸门契约的边界模糊、也让 `warn` 的含义分裂。
+因此 A 线走独立工具 `profile_repository`，共享同一套网络闸门与意图抽象层，
+但**不签发 token、不进决策状态机**。
+
+### 13.2 事实与推断的强制分离
+
+- `Fact`（客观观测）只能来自具名源，带 `fetch_status` 与取得时间。
+- `Inference`（结论）必须列出支持的 fact key；`validate_inferences` 在结果
+  返回前执行，任何空引用、指向缺失 fact、或指向非 `ok` fact 的推断都会被拒。
+- 因此「没有事实支撑的结论」在本线不是被劝阻，而是**不可表示**。
+
+### 13.3 不可信输入的收口
+
+两个 fetcher（GitHub / OSV）都满足：
+
+1. 请求只由白名单 action + 格式受约束的 target 构成（`OutboundRequest` 里
+   结构上没有聊天正文字段），意图抽象不是脱敏；
+2. 响应经 `wrap_untrusted()` 封装后才成为 fact 值；
+3. 只提取有界标量 / ID / 计数，**自由文本（commit message、advisory 摘要、
+   repo description）一律不进 fact**——它们是攻击者可控的提示注入载体。
+
+### 13.4 失败即证据状态，不是崩溃也不是拦截
+
+`SourceFetchStatus`（`ok`/`rate_limited`/`denied`/`failed`/`no_data`/`skipped`）
+描述的是**一次出站请求的健康度**，与 `evidence_mcp.FetchStatus`（本地导出的
+完整性）是两个正交概念，不得混用。
+
+任一源失败时：该源产出 `fetch_status != ok` 的 fact，融合层据此产出
+`insufficient_evidence` 推断并把整体 `posture` 降为 `warn`。**源不可用不是
+仓库有问题的证据**，所以画像线不产生 `block`——拦截是 `trust_gate` 的职责。
+
+### 13.5 同意与额度
+
+`profile_repository` 默认不联网；`allow_network=true` 是 call-scoped 同意，
+在调用退出时撤销（与 §5.4 一致）。新端点 `github.commits` 与既有
+`osv.query` 都在白名单内，无新增 netloc、无 API key；匿名 GitHub 额度有限，
+限额表现统一为 `rate_limited` 而非内部错误。

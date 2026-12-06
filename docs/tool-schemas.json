@@ -18,6 +18,10 @@
     "resolve_decision": {
       "input": { "$ref": "#/$defs/resolveDecisionInput" },
       "output": { "$ref": "#/$defs/resolveDecisionOutput" }
+    },
+    "profile_repository": {
+      "input": { "$ref": "#/$defs/profileRepositoryInput" },
+      "output": { "$ref": "#/$defs/profileRepositoryOutput" }
     }
   },
   "x-mcp-prompts": {
@@ -483,6 +487,79 @@
           "additionalProperties": false
         },
         "audit": { "$ref": "#/$defs/audit" }
+      },
+      "additionalProperties": false
+    },
+    "profileRepositoryInput": {
+      "type": "object",
+      "required": ["repo"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
+          "description": "owner/repo target; no chat content is accepted."
+        },
+        "package": {
+          "type": ["string", "null"],
+          "description": "Optional OSV target, ecosystem:name[:version]."
+        },
+        "allow_network": {
+          "type": "boolean",
+          "default": false,
+          "description": "Call-scoped consent to open the default-deny gate for this call only."
+        }
+      }
+    },
+    "profileRepositoryOutput": {
+      "type": "object",
+      "required": ["status", "posture", "facts", "inferences", "honesty_notes"],
+      "properties": {
+        "status": { "enum": ["ok", "awaiting_consent", "error"] },
+        "posture": { "enum": ["pass", "warn"] },
+        "reason": { "type": "string" },
+        "target": { "type": "object" },
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["fact_type", "source", "fetch_status", "retrieved_at_utc"],
+            "properties": {
+              "fact_type": { "enum": ["repo_metadata", "commit_count", "cve_list"] },
+              "source": { "type": "string" },
+              "fetch_status": {
+                "enum": ["ok", "rate_limited", "denied", "failed", "no_data", "skipped"]
+              },
+              "value": {},
+              "error": { "type": "string" },
+              "retrieved_at_utc": { "$ref": "#/$defs/timestamp" },
+              "key": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "inferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["inference_type", "statement", "supported_by"],
+            "properties": {
+              "inference_type": {
+                "enum": [
+                  "maintenance_active", "maintenance_stale",
+                  "security_clean", "security_concern", "insufficient_evidence"
+                ]
+              },
+              "statement": { "type": "string" },
+              "supported_by": { "type": "array", "items": { "type": "string" } },
+              "caveat": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rule_table": { "type": "object" },
+        "honesty_notes": { "type": "array", "items": { "type": "string" } }
       },
       "additionalProperties": false
     }

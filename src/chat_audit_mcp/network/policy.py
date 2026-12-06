@@ -179,6 +179,10 @@ class PolicyGuard:
         self.breaker = breaker
 
     def allow(self, now: float) -> PolicyDecision:
+        # Order matters for the "a rejected request consumes nothing" rule:
+        # gate -> breaker -> limiter. The breaker check must come BEFORE the
+        # limiter commits slots, otherwise every request rejected by an open
+        # circuit silently burns rate-limit quota without reaching the network.
         gate = gate_state()
         if not gate.open:
             return PolicyDecision(
@@ -186,18 +190,18 @@ class PolicyGuard:
                 "network gate is closed; open it with --allow-network or "
                 "CHAT_AUDIT_NETWORK_GATE=open",
             )
-        allowed, wait = self.limiter.try_acquire(now)
-        if not allowed:
-            return PolicyDecision(
-                False, "rate_limited", wait,
-                f"local rate limit reached; retry in {wait:.0f}s",
-            )
         allowed, phase = self.breaker.allow_request(now)
         if not allowed:
             wait = self.breaker.retry_after_seconds(now)
             return PolicyDecision(
                 False, "circuit_open", wait,
                 f"circuit breaker open; retry in {wait:.0f}s",
+            )
+        allowed, wait = self.limiter.try_acquire(now)
+        if not allowed:
+            return PolicyDecision(
+                False, "rate_limited", wait,
+                f"local rate limit reached; retry in {wait:.0f}s",
             )
         return PolicyDecision(True, "ok", 0.0, f"phase={phase}")
 
