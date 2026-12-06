@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:chat-audit-mcp:tool-schemas:0.3.0",
+  "$id": "urn:chat-audit-mcp:tool-schemas:0.3.1",
   "title": "chat-audit-mcp tool contracts",
   "x-mcp-tools": {
     "list_allowed_chats": {

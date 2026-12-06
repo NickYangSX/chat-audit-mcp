@@ -7,7 +7,7 @@
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.3.0`。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.3.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
 [English version](#english-version) · [快速开始](#5-分钟开始) · [新手第一次配置](#新手第一次配置教程) · [两条路径](#两条路径务必分清) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -519,7 +519,7 @@ python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1"
 python -m unittest discover tests
 ```
 
-**当前状态：294 passed**（2026-12-06，v0.3.0；其中 49 个是信任闸门的负向/诚实回归测试，覆盖契约不变量 I1–I10；24 个是带外确认的证明链测试，覆盖 I11；17 个是多源画像测试、12 个是本轮代码体检的回归测试；另有 3 个真子进程 stdio 握手测试与 2 个软启动测试，守护"目录能拉起"）。测试记录、覆盖矩阵与未经编辑的原始输出见[测试记录索引](docs/test-records/README.md)。
+**当前状态：294 passed**（2026-12-06，v0.3.1；其中 49 个是信任闸门的负向/诚实回归测试，覆盖契约不变量 I1–I10；24 个是带外确认的证明链测试，覆盖 I11；17 个是多源画像测试、12 个是本轮代码体检的回归测试；另有 3 个真子进程 stdio 握手测试与 2 个软启动测试，守护"目录能拉起"）。测试记录、覆盖矩阵与未经编辑的原始输出见[测试记录索引](docs/test-records/README.md)。
 
 跑测试用 `python -m unittest discover tests`（标准库入口）。仓库里若残留 `__pycache__/*.pyc` 不必理会，它们是历史 pytest 运行产物，不是另一套测试口径。
 
@@ -535,7 +535,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 >
-> Current version: `0.3.0`. See the [CHANGELOG](CHANGELOG.md).
+> Current version: `0.3.1`. See the [CHANGELOG](CHANGELOG.md).
 
 [Quick start](#5-minute-quick-start) · [First-time setup](#first-time-setup-tutorial) · [Two paths](#two-paths-keep-them-distinct) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
@@ -1050,7 +1050,7 @@ python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1"
 python -m unittest discover tests
 ```
 
-**Current: 294 passed** (2026-12-06, v0.3.0; 49 are trust-gate negative/honesty regression tests covering contract invariants I1–I10, 24 are out-of-band confirmation proof-chain tests covering I11, 17 cover multi-source profiling and 12 cover the code-review fixes, plus 3 real subprocess stdio handshake tests and 2 soft-start tests guarding "a directory can start it"). Test records, coverage matrix and unedited raw output: [test-record index](docs/test-records/README.md).
+**Current: 294 passed** (2026-12-06, v0.3.1; 49 are trust-gate negative/honesty regression tests covering contract invariants I1–I10, 24 are out-of-band confirmation proof-chain tests covering I11, 17 cover multi-source profiling and 12 cover the code-review fixes, plus 3 real subprocess stdio handshake tests and 2 soft-start tests guarding "a directory can start it"). Test records, coverage matrix and unedited raw output: [test-record index](docs/test-records/README.md).
 
 Run tests with `python -m unittest discover tests` (the standard-library entry). Leftover `__pycache__/*.pyc` in the repo is historical pytest output, not a second test suite.
 

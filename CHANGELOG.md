@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.1 — 2026-12-06
+
+Display-layer only: the human-side `chat-audit-keygen` and `chat-audit-confirm`
+CLIs now print every prompt and every line of the confirmation screen in both
+Chinese and English. The Chinese lines are kept verbatim; English lines are
+added alongside. No tool, verdict, signature, or test behavior changed.
+
+This is a safety fix, not a cosmetic one. Out-of-band confirmation is built on
+"never blind-sign a hash": the human must be able to read the screen they are
+approving. A non-Chinese speaker who could not read the Chinese-only screen
+would have been reduced to typing `approve` without understanding it — the
+exact blind-signing the design exists to prevent.
+
+- Confirmation screen labels are bilingual (`操作 / Operation`,
+  `目标 / Target`, `当前判定 / Verdict`, ...). All values still come from the
+  same stored fields.
+- The Chinese summary remains the signed text. The English summary is added
+  as a **reading aid only — not signed**, explicitly labelled as such, so a
+  translation is never mistaken for the bytes covered by the signature.
+- Prompts, errors, progress and hints (keygen, passphrase, expiry, tamper
+  warnings, proof handoff) are bilingual. Error codes stay ASCII.
+- `stdout` still carries the proof JSON only, so `> proof.json` keeps working.
+  Verification logic (three checks, nonce, fail-closed) is untouched.
+- 294 tests still pass; the three Chinese strings asserted by the CLI tests
+  are preserved verbatim.
+
 ## 0.3.0 — 2026-12-06
 
 Adds the third reviewer capability: a multi-source repository profile that
