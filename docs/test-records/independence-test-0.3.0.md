@@ -1,4 +1,4 @@
-# Test record — 0.2.7 independence & fault-injection check
+# Test record — 0.3.0 independence & fault-injection check
 
 - Date: 2026-12-06
 - Environment: Python 3.15 (global), unittest, Windows
