@@ -8,6 +8,7 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 
 | Date | Version | Theme | Result | Record |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.4.0 | Version bump + release: CI green on ERC commit first, then bump 0.3.2→0.4.0 (new public API face, not a patch), tag v0.4.0, push; main + tag + publish workflows all green, wheel/sdist on PyPI | **3 CI runs success** · PyPI 0.4.0 uploaded | [version-bump-0.4.0-release.md](version-bump-0.4.0-release.md) |
 | 2026-12-07 | 0.3.2 + uncommitted ERC | Full suite after ERC P0 vertical slice: user-local run confirms 386 + 4 end-to-end tests, no regression across released 295 + all 95 ERC tests | **390 passed in 18.606s** | [erc-p0-full-suite-390-0.3.2.md](erc-p0-full-suite-390-0.3.2.md) |
 | 2026-12-07 | 0.3.2 + uncommitted ERC | ERC P0 vertical slice (§7.7): runnable end-to-end demo + 4 acceptance tests locking §5 asymmetry, verify/replay on both branches, unknown-input preservation, tampered-snapshot fail-closed; §4.2 aligned with implementation | **95 ERC tests OK** + demo exit 0 (full suite confirmed later: 390) | [erc-p0-vertical-slice-0.3.2.md](erc-p0-vertical-slice-0.3.2.md) |
 | 2026-12-06 | 0.3.2 + uncommitted ERC | Full suite after second review fixes: user-local run closes the pending-owner item (295 released + 58 + 24 + 9) | **386 passed in 19.478s** | [erc-p0-full-suite-386-0.3.2.md](erc-p0-full-suite-386-0.3.2.md) |
