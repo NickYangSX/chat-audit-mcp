@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07
+
+Adds the Evidence Requirement Contract (ERC) P0 — a new, deterministic,
+dependency-free judgment engine and public API surface under
+`evidence_mcp.erc`. This is a feature addition (new modules and types), not a
+bug fix, so it takes the minor version rather than a patch.
+
+**New public API** (`evidence_mcp.erc`, six modules): `models` (strict frozen
+dataclasses + Enums: `EvidenceRequirement`, `EvidenceDeclaration`,
+`EvidenceObject`, `Obligation`, `JudgmentReceipt`, `Match`, `Claim`, `Gap`,
+`ReasonCode`, ...), `propositions` (`EXISTS` / `ABSENT` obligation compiler),
+`evidence` (witness screening), `judge` (obligation evaluation + overall
+derivation), `adapter` (conservative five-gate completeness adapter), and
+`receipt` (three-digest receipts + controlled replay). Exported via
+`evidence_mcp.erc.__all__`; the parent `evidence_mcp` package re-exports `erc`.
+
+**Behavioral guarantees locked by tests:**
+
+- `EXISTS` and `ABSENT` are not symmetric: the same declaration plus the same
+  evidence satisfies an `EXISTS` proposition but leaves `ABSENT`
+  `indeterminate` when coverage is unproven.
+- Unknown stays unknown: `pagination_exhausted=None` and `parse_errors=None`
+  are preserved as `None`; only `pagination_exhausted is True` with
+  `parse_errors` an actual `int == 0` can reach `verified`. No unknown is
+  silently upgraded to verified.
+- Match checks field **and** value on both the evidence match and claim
+  (`_matches`); a value match on the wrong field is rejected.
+- Evidence with `span.end > len(quote)` is downgraded to invalid (not counted
+  as witness or candidate, no exception). Non-VERIFIED evidence carrying
+  `verified_range` is rejected as illegal input.
+- Receipts carry three separate digests (`input_digest`,
+  `execution_fingerprint`, `receipt_digest`). `verify_receipt()` additionally
+  re-derives `overall` from obligations and fails `OVERALL_MISMATCH` on
+  contradiction. `verify_receipt()` and `replay_judgment()` are distinct APIs
+  with distinct check/reason codes — verifying a receipt is not replaying the
+  judgment. Tampered snapshots fail closed as `not_replayable`.
+- A runnable vertical slice (`packages/evidence-mcp/examples/erc_vertical_slice.py`,
+  exit 0) and 4 end-to-end acceptance tests lock §5 semantics across both
+  branches, including verify/replay agreement and unknown-input preservation.
+
+**Scope boundary:** ERC P0 does **not** modify the MCP server surface. No new
+tool, no new prompt, and no change to `trust_gate` / `resolve_decision`
+verdicts or the parameterized gate. Receipts prove protocol-internal
+consistency and replayability; they do not prove source authenticity, data
+integrity, or that a human approved anything.
+
+**Tests:** 390 passed (295 released baseline + 58 ERC first half + 24 ERC
+second half + 9 second-review fixes + 4 vertical slice). CI run #74 on commit
+`3d903d5` was green on Python 3.11 / 3.12 / 3.13 before this bump.
+
 ## 0.3.2 — 2026-12-06
 
 Test-only release. No runtime code, tool schema, verdict, or signature logic
