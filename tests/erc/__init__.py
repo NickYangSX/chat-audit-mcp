@@ -1,0 +1,1 @@
+"""ERC protocol tests."""

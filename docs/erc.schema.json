@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chat-audit-mcp:erc:0.1.0",
+  "title": "Evidence Requirement Contract protocol objects",
+  "oneOf": [
+    { "$ref": "#/$defs/EvidenceRequirement" },
+    { "$ref": "#/$defs/EvidenceDeclaration" },
+    { "$ref": "#/$defs/EvidenceObject" },
+    { "$ref": "#/$defs/JudgmentReceipt" }
+  ],
+  "$defs": {
+    "NonEmptyString": { "type": "string", "minLength": 1 },
+    "PropositionType": { "type": "string", "enum": ["EXISTS", "ABSENT"] },
+    "MatchKind": { "type": "string", "enum": ["exact_field"] },
+    "ObligationStatus": {
+      "type": "string",
+      "enum": ["pass", "fail", "unknown", "not_applicable"]
+    },
+    "Fatality": { "type": "string", "enum": ["fatal", "non_fatal"] },
+    "ReasonCode": {
+      "type": "string",
+      "enum": [
+        "witness_found",
+        "candidate_unverified",
+        "scope_unproven",
+        "coverage_verified",
+        "query_complete",
+        "query_incomplete_or_unknown",
+        "counterexample_found",
+        "no_counterexample"
+      ]
+    },
+    "VerificationStatus": {
+      "type": "string",
+      "enum": ["verified", "declared_only", "conflicting"]
+    },
+    "QueryVerificationStatus": {
+      "type": "string",
+      "enum": ["complete", "truncated", "filtered", "unknown"]
+    },
+    "Repairability": {
+      "type": "string",
+      "enum": ["repairable", "unrepairable", "unknown"]
+    },
+    "OverallStatus": {
+      "type": "string",
+      "enum": ["satisfied", "partially_satisfied", "unsatisfied", "indeterminate"]
+    },
+    "TimeRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Span": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "field", "value"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/MatchKind" },
+        "field": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "type": "string" }
+      }
+    },
+    "Claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "value"],
+      "properties": {
+        "field": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "type": "string" }
+      }
+    },
+    "ClaimSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_id", "field_path"],
+      "properties": {
+        "snapshot_id": { "$ref": "#/$defs/NonEmptyString" },
+        "field_path": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "Gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "repairability"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/NonEmptyString" },
+        "repairability": { "$ref": "#/$defs/Repairability" }
+      }
+    },
+    "CoverageBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_snapshot_id",
+        "query_range",
+        "query_filters",
+        "pagination_exhausted",
+        "parse_errors",
+        "adapter_version",
+        "verifier_version",
+        "basis_refs"
+      ],
+      "properties": {
+        "source_snapshot_id": { "$ref": "#/$defs/NonEmptyString" },
+        "query_range": { "$ref": "#/$defs/TimeRange" },
+        "query_filters": { "type": "array", "items": true },
+        "pagination_exhausted": { "type": ["boolean", "null"] },
+        "parse_errors": { "type": ["integer", "null"], "minimum": 0 },
+        "adapter_version": { "$ref": "#/$defs/NonEmptyString" },
+        "verifier_version": { "$ref": "#/$defs/NonEmptyString" },
+        "basis_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        }
+      }
+    },
+    "CoverageVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "verified_range", "basis"],
+      "properties": {
+        "status": { "$ref": "#/$defs/VerificationStatus" },
+        "verified_range": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/TimeRange" }]
+        },
+        "basis": { "$ref": "#/$defs/CoverageBasis" }
+      }
+    },
+    "QueryVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "$ref": "#/$defs/QueryVerificationStatus" },
+        "reason": { "type": "string" }
+      }
+    },
+    "Proposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "match", "range"],
+      "properties": {
+        "type": { "$ref": "#/$defs/PropositionType" },
+        "match": { "$ref": "#/$defs/Match" },
+        "range": { "$ref": "#/$defs/TimeRange" }
+      }
+    },
+    "EvidenceRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposition"],
+      "properties": {
+        "proposition": { "$ref": "#/$defs/Proposition" }
+      }
+    },
+    "EvidenceObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "snapshot_id",
+        "quote",
+        "span",
+        "claim",
+        "claim_source",
+        "match",
+        "extractor_version",
+        "quote_verified",
+        "claim_verified"
+      ],
+      "properties": {
+        "source_id": { "$ref": "#/$defs/NonEmptyString" },
+        "snapshot_id": { "$ref": "#/$defs/NonEmptyString" },
+        "quote": { "type": "string" },
+        "span": { "$ref": "#/$defs/Span" },
+        "claim": { "$ref": "#/$defs/Claim" },
+        "claim_source": { "$ref": "#/$defs/ClaimSource" },
+        "match": { "$ref": "#/$defs/Match" },
+        "extractor_version": { "$ref": "#/$defs/NonEmptyString" },
+        "quote_verified": { "type": "boolean" },
+        "claim_verified": { "type": "boolean" }
+      }
+    },
+    "EvidenceDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverage_verification", "query_verification", "gaps"],
+      "properties": {
+        "coverage_verification": { "$ref": "#/$defs/CoverageVerification" },
+        "query_verification": { "$ref": "#/$defs/QueryVerification" },
+        "gaps": { "type": "array", "items": { "$ref": "#/$defs/Gap" } }
+      }
+    },
+    "Obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "fatality", "reason_code", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "status": { "$ref": "#/$defs/ObligationStatus" },
+        "fatality": { "$ref": "#/$defs/Fatality" },
+        "reason_code": { "$ref": "#/$defs/ReasonCode" },
+        "reason": { "type": "string" }
+      }
+    },
+    "JudgmentReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall",
+        "obligations",
+        "protocol_version",
+        "normalization_version",
+        "rules_version",
+        "judge_version",
+        "adapter_version",
+        "input_digest",
+        "execution_fingerprint",
+        "receipt_digest",
+        "snapshot_id",
+        "input_snapshot_ref",
+        "trace"
+      ],
+      "properties": {
+        "overall": { "$ref": "#/$defs/OverallStatus" },
+        "obligations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Obligation" }
+        },
+        "protocol_version": { "$ref": "#/$defs/NonEmptyString" },
+        "normalization_version": { "$ref": "#/$defs/NonEmptyString" },
+        "rules_version": { "$ref": "#/$defs/NonEmptyString" },
+        "judge_version": { "$ref": "#/$defs/NonEmptyString" },
+        "adapter_version": { "$ref": "#/$defs/NonEmptyString" },
+        "input_digest": { "$ref": "#/$defs/NonEmptyString" },
+        "execution_fingerprint": { "$ref": "#/$defs/NonEmptyString" },
+        "receipt_digest": { "$ref": "#/$defs/NonEmptyString" },
+        "snapshot_id": { "$ref": "#/$defs/NonEmptyString" },
+        "input_snapshot_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "trace": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}
