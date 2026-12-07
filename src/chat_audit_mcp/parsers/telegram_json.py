@@ -21,6 +21,7 @@ class TelegramJSONParser(BaseChatParser):
     platform = "telegram"
     supports_multiple_chats = True
     supported_extensions = (".json",)
+    whole_document_extensions = (".json",)
 
     def __init__(
         self,

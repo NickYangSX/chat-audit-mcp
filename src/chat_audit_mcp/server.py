@@ -29,6 +29,7 @@ from .parsers.base import (
     BaseChatParser,
     ParserError,
     ScanReport,
+    SourceFileTooLargeError,
     SourceRecordIndex,
 )
 from .parsers.mock_csv import MockCSVParser
@@ -63,6 +64,8 @@ TRUST_GATE_OUTBOUND_POLICY = (
 PARSE_CACHE_TTL_SECONDS = 120
 MAX_PAGE_SIZE = 100
 MAX_MESSAGES_LIMIT = 5000
+DEFAULT_MAX_SOURCE_FILE_BYTES = 128 * 1024 * 1024
+MAX_SOURCE_FILE_BYTES_ENV = "CHAT_MAX_SOURCE_FILE_BYTES"
 
 logging.basicConfig(
     stream=sys.stderr,  # stdout carries MCP stdio frames.
@@ -128,6 +131,24 @@ def _load_coverage_range() -> dict[str, str] | None:
     return {"start_time": utc_iso(start), "end_time": utc_iso(end)}
 
 
+def _load_max_source_file_bytes() -> int:
+    raw_value = os.getenv(MAX_SOURCE_FILE_BYTES_ENV)
+    if raw_value is None:
+        return DEFAULT_MAX_SOURCE_FILE_BYTES
+
+    try:
+        limit_bytes = int(raw_value.strip())
+    except ValueError as exc:
+        raise RuntimeError(
+            f"{MAX_SOURCE_FILE_BYTES_ENV} must be a positive integer number of bytes"
+        ) from exc
+    if limit_bytes <= 0:
+        raise RuntimeError(
+            f"{MAX_SOURCE_FILE_BYTES_ENV} must be a positive integer number of bytes"
+        )
+    return limit_bytes
+
+
 def _read_config() -> tuple[dict[str, Any], str | None]:
     """Read the local-import configuration once, without ever raising.
 
@@ -144,6 +165,11 @@ def _read_config() -> tuple[dict[str, Any], str | None]:
         coverage_range = _load_coverage_range()
     except RuntimeError as exc:
         return {}, f"invalid SOURCE_COVERAGE_* configuration: {exc}"
+
+    try:
+        max_source_file_bytes = _load_max_source_file_bytes()
+    except RuntimeError as exc:
+        return {}, str(exc)
 
     import_root = Path(os.getenv("CHAT_IMPORT_ROOT", "./imports")).expanduser().resolve()
     source_path = (import_root / os.getenv("CHAT_FILE_NAME", "messages.csv")).resolve()
@@ -173,6 +199,7 @@ def _read_config() -> tuple[dict[str, Any], str | None]:
         "parser_class": parser_class,
         "parser_name": parser_name,
         "timezone": timezone_name,
+        "max_source_file_bytes": max_source_file_bytes,
     }, None
 
 
@@ -191,6 +218,9 @@ CHAT_ID = os.getenv("CHAT_ID", "local:chat-01")
 CHAT_NAME = os.getenv("CHAT_NAME", "本地导入会话")
 SOURCE_TIMEZONE = _CONFIG.get("timezone") or os.getenv(
     "CHAT_SOURCE_TIMEZONE", "Asia/Shanghai"
+)
+MAX_SOURCE_FILE_BYTES = _CONFIG.get(
+    "max_source_file_bytes", DEFAULT_MAX_SOURCE_FILE_BYTES
 )
 
 PARSER_NAME = _CONFIG.get("parser_name") or os.getenv(
@@ -313,6 +343,17 @@ def _file_sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _enforce_source_file_size_limit(
+    path: Path,
+    parser_class: type[BaseChatParser],
+    size_bytes: int,
+) -> None:
+    if path.suffix.lower() not in parser_class.whole_document_extensions:
+        return
+    if size_bytes > MAX_SOURCE_FILE_BYTES:
+        raise SourceFileTooLargeError(size_bytes, MAX_SOURCE_FILE_BYTES)
 
 
 def _canonical_binding(
@@ -733,6 +774,7 @@ def _load_parsed_source(
 ) -> tuple[ParsedSourceCacheEntry, bool, tuple[int, int], str]:
     """Hash-check, then reuse or build one immutable-in-practice source index."""
     stat_before = path.stat()
+    _enforce_source_file_size_limit(path, parser_class, stat_before.st_size)
     source_hash = _file_sha256(path)
     stat_after_hash = path.stat()
     signature = (stat_after_hash.st_size, stat_after_hash.st_mtime_ns)
@@ -792,6 +834,7 @@ def _failure(
         "FORMAT_UNSUPPORTED": "format_detection",
         "CHAT_NOT_ALLOWED": "authorization",
         "SOURCE_FILE_NOT_FOUND": "source_open",
+        "SOURCE_FILE_TOO_LARGE": "source_open",
         "SOURCE_UNCONFIGURED": "configuration",
         "FILE_CHANGED_DURING_QUERY": "source_validation",
         "INVALID_CONTINUATION_TOKEN": "cursor_validation",
@@ -1072,6 +1115,10 @@ def list_allowed_chats() -> dict[str, Any]:
             warnings.append(str(exc))
         except UnsupportedFormatError as exc:
             warnings.append(str(exc))
+        except SourceFileTooLargeError as exc:
+            warnings.append(str(exc))
+            parser_id = PARSER_CLASS.parser_id if PARSER_CLASS else None
+            parser_version = PARSER_CLASS.parser_version if PARSER_CLASS else None
         except ParserError as exc:
             warnings.append(str(exc))
             parser_id = PARSER_CLASS.parser_id if PARSER_CLASS else None
@@ -1395,6 +1442,17 @@ def get_messages_by_range(
             end_time=normalized_end,
             query_id=query_id,
             completeness_basis="file_changed_during_query",
+        )
+    except SourceFileTooLargeError as exc:
+        return _failure(
+            code="SOURCE_FILE_TOO_LARGE",
+            message=str(exc),
+            status="failed",
+            chat_id=chat_id,
+            start_time=normalized_start,
+            end_time=normalized_end,
+            query_id=query_id,
+            completeness_basis="source_file_too_large",
         )
     except ParserError as exc:
         return _failure(

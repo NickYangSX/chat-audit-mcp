@@ -13,6 +13,19 @@ class ParserError(Exception):
     """Raised when the file format cannot be parsed safely."""
 
 
+class SourceFileTooLargeError(ParserError):
+    """Raised when a fully materialized source exceeds its configured limit."""
+
+    def __init__(self, size_bytes: int, limit_bytes: int) -> None:
+        self.size_bytes = size_bytes
+        self.limit_bytes = limit_bytes
+        super().__init__(
+            f"source file is {size_bytes} bytes, exceeding the configured limit "
+            f"of {limit_bytes} bytes; split the export or increase "
+            "CHAT_MAX_SOURCE_FILE_BYTES"
+        )
+
+
 @dataclass(frozen=True)
 class ParserCapabilities:
     """File and access features declared by a parser for one file suffix."""
@@ -121,6 +134,7 @@ class BaseChatParser(ABC):
     supported_extensions: ClassVar[tuple[str, ...]] = ()
     streaming_extensions: ClassVar[tuple[str, ...]] = ()
     byte_offset_index_extensions: ClassVar[tuple[str, ...]] = ()
+    whole_document_extensions: ClassVar[tuple[str, ...]] = ()
 
     def __init__(
         self,
