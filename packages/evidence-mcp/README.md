@@ -10,12 +10,16 @@ Install this as its own distribution from the monorepo root:
 python -m pip install ./packages/evidence-mcp
 ```
 
-After confirming the PyPI name is available and publishing the distribution,
-the same package can be installed by name:
+The package is **not published to PyPI yet** (as of 2026-12-07 the name returns
+404), so install from this checkout. Installing by name becomes possible only
+after the owner publishes the distribution:
 
 ```bash
-python -m pip install evidence-mcp
+python -m pip install evidence-mcp   # only after publication; not live yet
 ```
+
+Building and installing the wheel from a clean environment is verified — see
+[`docs/test-records/evidence-mcp-wheel-install-erc.md`](../../docs/test-records/evidence-mcp-wheel-install-erc.md).
 
 The library has no runtime dependencies and performs no I/O. The caller
 provides evidence for five gates: source exhaustion, record errors, requested
@@ -46,3 +50,89 @@ print(assessment.to_dict())
 The library decides only the portable integrity classification. It does not
 provide authorization, source provenance, auditing, persistence, or guarantees
 about upstream source history.
+
+## ERC: Evidence Requirement Contract
+
+Alongside the five gates, the package ships `evidence_mcp.erc` — a
+deterministic, dependency-free sufficiency protocol. It turns "is the evidence
+enough?" from an implicit model judgment into a machine-checkable verdict with
+inputs, rules, reasons and receipts. It answers `satisfied / partially_satisfied
+/ unsatisfied / indeterminate`; when coverage is unproven it returns
+`indeterminate` instead of inventing an answer.
+
+The public API is exported from `evidence_mcp.erc`: the strict models
+(`EvidenceRequirement`, `EvidenceDeclaration`, `EvidenceObject`,
+`JudgmentReceipt`, ...), the compiler (`compile_requirement`), the screening
+and judgment stages (`validate_evidence`, `run_judgment`), the conservative
+five-gate adapter (`adapt_completeness`) and the receipt layer
+(`build_receipt`, `verify_receipt`, `replay_judgment`). See the full contract in
+[`erc-p0-plan.md`](../../docs/erc-p0-plan.md) and the static
+[`erc.schema.json`](../../docs/erc.schema.json).
+
+### Minimal judgment
+
+The shortest runnable example lives in
+[`examples/erc_minimal.py`](examples/erc_minimal.py). One requirement, one
+declaration, one matching witness:
+
+```python
+from evidence_mcp.erc import (
+    EvidenceDeclaration,
+    EvidenceObject,
+    EvidenceRequirement,
+    run_judgment,
+)
+
+requirement = EvidenceRequirement.from_dict({
+    "proposition": {
+        "type": "EXISTS",
+        "match": {"kind": "exact_field", "field": "text", "value": "hello"},
+        "range": {"start": "2026-01-01T00:00:00Z", "end": "2026-02-01T00:00:00Z"},
+    }
+})
+declaration = EvidenceDeclaration.from_dict({ ... })  # verified basis; see example file
+witness = EvidenceObject.from_dict({ ... })           # matching, verified witness
+
+overall, obligations = run_judgment(requirement, declaration, (witness,), "snap-1")
+assert overall.value == "satisfied"
+```
+
+Run it from a source checkout or an installed wheel:
+
+```bash
+python packages/evidence-mcp/examples/erc_minimal.py     # source checkout
+# output: overall: satisfied / EXISTENCE_WITNESS pass witness_found
+```
+
+For the full five-gate → adapter → judgment → receipt → verify → replay chain
+on one shared incomplete data set, run
+[`examples/erc_vertical_slice.py`](examples/erc_vertical_slice.py). On that data
+`EXISTS` is `satisfied` while `ABSENT` stays `indeterminate` — a partial source
+never proves "absent".
+
+### Verify a wheel install
+
+Build and install the distribution in a clean environment, then check the
+public import surface:
+
+```bash
+python -m build packages/evidence-mcp                    # produces dist/*.whl
+python -m venv /tmp/erc-venv && /tmp/erc-venv/bin/pip install dist/evidence_mcp-*.whl
+/tmp/erc-venv/bin/python -c "from evidence_mcp.erc import EvidenceRequirement, run_judgment; print('import ok')"
+/tmp/erc-venv/bin/python packages/evidence-mcp/examples/erc_minimal.py   # overall: satisfied
+```
+
+### Honest boundaries
+
+`evidence_mcp.erc` is a protocol-level judgment, not a trust authority:
+
+- `quote_verified` and `claim_verified` mean the quote locates and the claim
+  traces to a fixed snapshot — **not** that the proposition is true.
+- `input_digest` identifies "did the input change"; it is **not** a signature
+  or proof of source authenticity.
+- A valid receipt proves internal consistency and controlled replayability;
+  it does **not** prove the source is genuine, the data untampered, or that a
+  human approved any step.
+- P0 supports only `EXISTS` / `ABSENT` with `exact_field` matching. `TREND`,
+  compound propositions, regex, LLM-based final verdicts and cross-language
+  canonical JSON are P1 and not implemented.
