@@ -1,0 +1,81 @@
+name: M8ven weekly watch
+
+# NOTE: GitHub only runs `schedule` on the repository's DEFAULT branch.
+# The default branch is `main`. Until this workflow is merged into `main`,
+# the cron below will NOT fire; use workflow_dispatch to test it on a branch.
+# This watch is read-only: it writes a Job Summary and a best-effort state
+# cache. It never creates an Issue unless a human opts in outside this file.
+#
+# Action majors verified 2026-12-07 against the GitHub tags API
+# (api.github.com/repos/<owner>/<repo>/tags):
+#   actions/checkout      v7 exists (v7.0.1); v6 / v5 also exist
+#   actions/setup-python  v7 exists (v7.1.0); v6 / v5 also exist
+#   actions/cache         v4 exists; restore/save@v4 resolve to it
+# tests/test_mcp_watch.py locks every `uses:` major to this verified set, so
+# an unpublished version fails locally instead of at Actions resolution time.
+
+on:
+  schedule:
+    # 03:17 UTC Monday — weekly, off the top of the hour.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Emit Job Summary but skip state cache update"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m8ven-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # No `pip install -e "."`: the watch script puts `src` on sys.path and
+      # its import chain (m8ven + network/*) is standard library only.
+      # Installing the project here would pull in mcp/tzdata/cryptography
+      # that this read-only watch never uses.
+
+      # Best-effort state only. The cache is NOT a database: a miss, an
+      # expired entry or a schema change means "no comparison baseline",
+      # never "scores are stable".
+      - name: Restore last watch state
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .mcp-watch-state.json
+          key: mcp-watch-state-v1-${{ github.run_id }}
+          restore-keys: |
+            mcp-watch-state-v1-
+
+      - name: Run read-only watch
+        env:
+          M8VEN_API_KEY: ${{ secrets.M8VEN_API_KEY }}
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then EXTRA="--dry-run"; fi
+          python scripts/mcp_watch.py \
+            --watchlist docs/mcp-watchlist.txt \
+            --state-file .mcp-watch-state.json \
+            --min-interval 21 \
+            --allow-network \
+            $EXTRA
+
+      - name: Save watch state
+        if: ${{ success() && inputs.dry_run != true }}
+        uses: actions/cache/save@v4
+        with:
+          path: .mcp-watch-state.json
+          key: mcp-watch-state-v1-${{ github.run_id }}
