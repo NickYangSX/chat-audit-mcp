@@ -35,8 +35,10 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install project
-        run: python -m pip install -e "."
+      # No `pip install -e "."`: the watch script puts `src` on sys.path and
+      # its import chain (m8ven + network/*) is standard library only.
+      # Installing the project here would pull in mcp/tzdata/cryptography
+      # that this read-only watch never uses.
 
       # Best-effort state only. The cache is NOT a database: a miss, an
       # expired entry or a schema change means "no comparison baseline",

@@ -35,12 +35,12 @@ assert _SPEC.loader is not None
 _SPEC.loader.exec_module(watch)
 
 
-class _Payload:
-    def __init__(self, payload):
-        self.payload = UntrustedData(
-            source="test", source_url="https://example.invalid",
-            retrieved_at_utc="2026-12-07T00:00:00Z", payload=payload,
-        )
+def _wrapped(payload):
+    """Mirror M8venClient: return UntrustedData, whose .payload is the dict."""
+    return UntrustedData(
+        source="test", source_url="https://example.invalid",
+        retrieved_at_utc="2026-12-07T00:00:00Z", payload=payload,
+    )
 
 
 class _Client:
@@ -62,19 +62,19 @@ class _Client:
         self.calls.append(("score", (url,)))
         if "score" in self.fail:
             raise RuntimeError("score boom")
-        return _Payload(self.score_payload)
+        return _wrapped(self.score_payload)
 
     def history(self, url, days=7):
         self.calls.append(("history", (url, days)))
         if "history" in self.fail:
             raise RuntimeError("history boom")
-        return _Payload(self.history_payload)
+        return _wrapped(self.history_payload)
 
     def verify(self, url, signature):
         self.calls.append(("verify", (url, signature)))
         if "verify" in self.fail:
             raise RuntimeError("verify boom")
-        return _Payload(self.verify_payload)
+        return _wrapped(self.verify_payload)
 
 
 def _runtime(client, sleeps=None, now=None, interval=0.0):
@@ -156,6 +156,19 @@ class ParserTests(unittest.TestCase):
     def test_non_dict_score_is_unavailable(self):
         self.assertEqual(watch.parse_score(["x"]).status, "unavailable")
 
+    def test_score_without_number_is_unavailable(self):
+        view = watch.parse_score({"grade": "A", "signature": "sig-1"})
+        self.assertEqual(view.status, "unavailable")
+        self.assertIsNone(view.score)
+        self.assertEqual(view.signature, "sig-1")  # still cached for verify
+
+    def test_nan_and_infinity_scores_are_rejected(self):
+        for bad in (float("nan"), float("inf"), float("-inf"), "high", None, True):
+            with self.subTest(bad=bad):
+                view = watch.parse_score({"score": bad})
+                self.assertEqual(view.status, "unavailable")
+                self.assertIsNone(view.score)
+
     def test_history_locks_points_and_trend(self):
         view = watch.parse_history({
             "summary": {"trend": "declining", "point_count": 2, "read_point_count": 2},
@@ -179,10 +192,27 @@ class ParserTests(unittest.TestCase):
             watch.parse_history({"summary": {"trend": 7}, "points": []}).trend,
             "unknown",
         )
+        # A points array with non-dict rows is NOT a valid array.
         self.assertEqual(
             watch.parse_history({"summary": {"trend": "stable"}, "points": [1, 2]}).status,
-            "available",
+            "missing_fields",
         )
+
+    def test_history_missing_counts_cannot_show_stable(self):
+        view = watch.parse_history({
+            "summary": {"trend": "stable"},
+            "points": [{"grade": "A", "code_read": True}],
+        })
+        self.assertEqual(view.status, "missing_fields")
+        self.assertEqual(view.trend, "unknown")
+
+    def test_history_missing_read_point_count_cannot_show_stable(self):
+        view = watch.parse_history({
+            "summary": {"trend": "stable", "point_count": 3},
+            "points": [{"grade": "A", "code_read": True} for _ in range(3)],
+        })
+        self.assertEqual(view.status, "missing_fields")
+        self.assertEqual(view.trend, "unknown")
 
     def test_history_fewer_than_two_code_reading_points_is_unknown(self):
         view = watch.parse_history({
@@ -192,7 +222,11 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(view.trend, "unknown")
 
     def test_history_empty_points_is_unknown(self):
-        view = watch.parse_history({"summary": {"trend": "stable"}, "points": []})
+        view = watch.parse_history({
+            "summary": {"trend": "stable", "point_count": 0, "read_point_count": 0},
+            "points": [],
+        })
+        self.assertEqual(view.status, "available")
         self.assertEqual(view.trend, "unknown")
         self.assertIn("no readings", view.note)
 
@@ -200,8 +234,24 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(watch.parse_history(None).status, "unavailable")
 
     def test_verify_strict_state(self):
-        self.assertEqual(watch.parse_verify({"valid": True, "state": "code_changed"}).state, "code_changed")
-        self.assertEqual(watch.parse_verify({"valid": True, "state": "hacked"}).state, "unknown")
+        self.assertEqual(watch.parse_verify({"valid": True, "state": "code_changed"}).status, "code_changed")
+        self.assertEqual(watch.parse_verify({"valid": True, "state": "hacked"}).status, "unknown")
+
+    def test_verify_valid_false_with_verified_state_is_unknown(self):
+        view = watch.parse_verify({"valid": False, "state": "verified"})
+        self.assertEqual(view.status, "unknown")
+        self.assertIn("字段矛盾", view.note)
+
+    def test_verify_missing_valid_is_unknown(self):
+        view = watch.parse_verify({"state": "verified"})
+        self.assertEqual(view.status, "unknown")
+        self.assertIn("valid", view.note)
+
+    def test_verify_missing_state_is_unknown_even_with_valid(self):
+        view = watch.parse_verify({"valid": True})
+        self.assertEqual(view.status, "unknown")
+        self.assertIn("state", view.note)
+
 
 
 class StateTests(unittest.TestCase):
@@ -310,6 +360,46 @@ class SerialCallTests(unittest.TestCase):
         self.assertEqual(guard.limiter.per_minute.limit, 3)
         self.assertEqual(guard.limiter.per_day.limit, 20)
 
+    def test_invalid_score_makes_fetch_partial_not_ok(self):
+        target = "https://github.com/a/b"
+        client = _Client(score={"grade": "A", "detail": "no number here"})
+        report = watch.run_watch([target], _runtime(client), None)[0]
+        self.assertEqual(report.score, None)
+        self.assertEqual(report.fetch_status, "partial")
+        self.assertIn("score 响应缺少有限数值评分", " ".join(report.notes))
+
+    def test_nan_score_never_reports_flat(self):
+        target = "https://github.com/a/b"
+        client = _Client(score={"score": float("nan")})
+        state = _state(target, score=80.0, signature=None)
+        report = watch.run_watch([target], _runtime(client), state)[0]
+        self.assertEqual(report.change, "no_baseline")
+        self.assertNotEqual(report.change, "flat")
+
+    def test_verify_contradiction_is_unknown_in_report(self):
+        target = "https://github.com/a/b"
+        client = _Client(verify={"valid": False, "state": "verified"})
+        report = watch.run_watch([target], _runtime(client), _state(target))[0]
+        self.assertEqual(report.verify_status, "unknown")
+        self.assertIn("字段矛盾", " ".join(report.notes))
+
+    def test_safe_call_keeps_exception_detail_but_redacts_key(self):
+        def boom():
+            raise RuntimeError("token m8v_supersecretkey123 was rejected")
+
+        outcome = watch.safe_call(_runtime(_Client()), {"n": 0}, "score", boom)
+        self.assertTrue(outcome.abnormal)
+        self.assertIn("RuntimeError", outcome.error or "")
+        self.assertIn("was rejected", outcome.error or "")
+        self.assertNotIn("m8v_supersecretkey123", outcome.error or "")
+        self.assertIn("[REDACTED]", outcome.error or "")
+
+    def test_abnormal_failure_is_carried_to_report(self):
+        client = _Client(fail=("score",))
+        report = watch.run_watch(["https://github.com/a/b"], _runtime(client), None)[0]
+        self.assertIsNotNone(report.abnormal_error)
+        self.assertIn("RuntimeError", report.abnormal_error or "")
+
 
 class ReportTests(unittest.TestCase):
     @staticmethod
@@ -404,6 +494,52 @@ class MainTests(unittest.TestCase):
                     "--min-interval", "0.001",
                 ])
         self.assertFalse(net_gate.gate_state().open)
+
+    def test_all_targets_unavailable_returns_three_but_keeps_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            watchlist = tmp / "list.txt"
+            watchlist.write_text("a/b\n", encoding="utf-8")
+            summary = tmp / "sum.md"
+            with mock.patch.object(
+                watch.m8ven, "M8venClient", lambda **kw: _Client(fail=("score", "history"))
+            ), mock.patch.object(watch.time, "sleep", lambda _: None):
+                code = watch.main([
+                    "--watchlist", str(watchlist), "--state-file", str(tmp / "s.json"),
+                    "--summary-out", str(summary), "--dry-run", "--allow-network",
+                    "--min-interval", "0.001",
+                ])
+            self.assertEqual(code, 3)
+            self.assertTrue(summary.exists())
+            self.assertIn("M8ven 受控网络监视", summary.read_text(encoding="utf-8"))
+
+    def test_abnormal_failure_returns_three(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            watchlist = tmp / "list.txt"
+            watchlist.write_text("a/b\n", encoding="utf-8")
+            with mock.patch.object(
+                watch.m8ven, "M8venClient", lambda **kw: _Client(fail=("score",))
+            ), mock.patch.object(watch.time, "sleep", lambda _: None):
+                code = watch.main([
+                    "--watchlist", str(watchlist), "--state-file", str(tmp / "s.json"),
+                    "--summary-out", str(tmp / "sum.md"), "--dry-run", "--allow-network",
+                    "--min-interval", "0.001",
+                ])
+            self.assertEqual(code, 3)
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_no_project_install_step(self):
+        text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
+        self.assertNotIn('run: python -m pip install', text)
+        self.assertNotIn('run: python -m pip install -e "."', text)
+        self.assertIn("standard library only", text)
+
+    def test_schedule_note_about_default_branch(self):
+        text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
+        self.assertIn("DEFAULT branch", text)
+        self.assertIn("cron: \"17 3 * * 1\"", text)
 
 
 if __name__ == "__main__":

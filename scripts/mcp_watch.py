@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -134,9 +135,11 @@ def _obj(value: Any) -> dict[str, Any] | None:
 
 
 def _number(value: Any) -> float | None:
+    """Accept only finite numbers — NaN/Infinity must never pass a comparison."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value)
+    number = float(value)
+    return number if math.isfinite(number) else None
 
 
 def _text(value: Any) -> str | None:
@@ -168,16 +171,24 @@ class VerifyView:
     status: str
     valid: bool | None = None
     state: str = "unknown"
+    note: str = ""
 
 
 def parse_score(payload: Any) -> ScoreView:
-    """Read only typed scalars; never copy provider prose into our report."""
+    """Read only typed scalars; never copy provider prose into our report.
+
+    A score payload without a finite numeric score is structurally invalid,
+    even if other fields are present: it must not be reported as a successful
+    read. signature/grade are still extracted so a failed score never destroys
+    an existing baseline's verification input.
+    """
     obj = _obj(payload)
     if obj is None:
         return ScoreView(status="unavailable")
+    score = _number(obj.get("score"))
     return ScoreView(
-        status="available",
-        score=_number(obj.get("score")),
+        status="available" if score is not None else "unavailable",
+        score=score,
         grade=_text(obj.get("trust_grade") or obj.get("grade")),
         verdict=_text(obj.get("verdict")),
         signature=_text(obj.get("signature")),
@@ -204,43 +215,68 @@ def parse_history(payload: Any) -> HistoryView:
         )
 
     trend = summary.get("trend")
-    trend = trend if isinstance(trend, str) and trend in TRENDS else "unknown"
     point_count = summary.get("point_count")
     read_point_count = summary.get("read_point_count")
-    point_count = point_count if isinstance(point_count, int) and not isinstance(point_count, bool) and point_count >= 0 else None
-    read_point_count = read_point_count if isinstance(read_point_count, int) and not isinstance(read_point_count, bool) and read_point_count >= 0 else None
 
-    # Every point must be an object; malformed rows are counted but cannot
-    # supply fields. We deliberately keep no provider prose from them.
-    for point in points:
-        _obj(point)
+    def _count(value: Any) -> int | None:
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            return None
+        return value
+
+    pc = _count(point_count)
+    rpc = _count(read_point_count)
+    trend_ok = isinstance(trend, str) and trend in TRENDS
+    # Every point must be a dict. A list with non-dict rows is not a valid
+    # points array; it must not be silently accepted as "some readings".
+    points_ok = all(isinstance(point, dict) for point in points)
+    if not (trend_ok and pc is not None and rpc is not None and points_ok):
+        return HistoryView(
+            status="missing_fields", trend="unknown",
+            note="history requires valid trend, point_count, read_point_count and object points",
+        )
 
     if not points:
         return HistoryView(
-            status="available", trend="unknown", point_count=point_count,
-            read_point_count=read_point_count, note="no readings in period",
+            status="available", trend="unknown", point_count=pc,
+            read_point_count=rpc, note="no readings in period",
         )
-    if read_point_count is not None and read_point_count < 2:
+    if rpc < 2:
         return HistoryView(
-            status="available", trend="unknown", point_count=point_count,
-            read_point_count=read_point_count,
+            status="available", trend="unknown", point_count=pc,
+            read_point_count=rpc,
             note="fewer than two code-reading points; trend is unknown",
         )
     return HistoryView(
-        status="available", trend=trend, point_count=point_count,
-        read_point_count=read_point_count,
+        status="available", trend=trend, point_count=pc, read_point_count=rpc,
     )
 
 
 def parse_verify(payload: Any) -> VerifyView:
+    """A verify response is usable only when ``valid is True``.
+
+    ``state`` alone is not enough: ``{"valid": false, "state": "verified"}``
+    is a contradiction and must be reported as unknown, never as verified.
+    """
     obj = _obj(payload)
     if obj is None:
-        return VerifyView(status="unknown")
-    state = obj.get("state")
-    state = state if isinstance(state, str) and state in VERIFY_STATES else "unknown"
+        return VerifyView(status="unknown", note="verify 响应不是对象")
+    raw_state = obj.get("state")
+    state = raw_state if isinstance(raw_state, str) and raw_state in VERIFY_STATES else "unknown"
     valid = obj.get("valid")
-    valid = valid if isinstance(valid, bool) else None
-    return VerifyView(status=state, valid=valid, state=state)
+    if valid is not True:
+        if valid is False and state != "unknown":
+            note = f"字段矛盾：valid=false 但 state={state}，不视为已验证"
+        elif valid is False:
+            note = "valid=false，不视为已验证"
+        else:
+            note = "valid 缺失或类型错误，不视为已验证"
+        return VerifyView(
+            status="unknown", valid=valid if isinstance(valid, bool) else None,
+            state=state, note=note,
+        )
+    if state == "unknown":
+        return VerifyView(status="unknown", valid=True, state=state, note="state=unknown，不视为已验证")
+    return VerifyView(status=state, valid=True, state=state)
 
 
 # ---------------------------------------------------------------------------
@@ -349,6 +385,7 @@ class TargetReport:
     history_note: str
     fetch_status: str
     notes: tuple[str, ...]
+    abnormal_error: str | None = None  # unexpected exception, drives exit code
 
 
 # ---------------------------------------------------------------------------
@@ -367,6 +404,15 @@ class Runtime:
 class CallOutcome:
     payload: Any | None
     error: str | None
+    abnormal: bool = False  # unexpected exception, as opposed to a known code
+
+
+_KEY_PATTERN = re.compile(r"m8v_[A-Za-z0-9_-]+")
+
+
+def _redact(text: str) -> str:
+    """Never let an exception message leak an API key into the Summary."""
+    return _KEY_PATTERN.sub("m8v_[REDACTED]", text)
 
 
 def safe_call(
@@ -380,14 +426,16 @@ def safe_call(
         return CallOutcome(payload=fn(), error=None)
     except m8ven.M8venError as exc:
         return CallOutcome(None, exc.code)
-    except policy.RateLimitExceeded:
-        return CallOutcome(None, "RATE_LIMITED")
-    except policy.CircuitOpenError:
-        return CallOutcome(None, "CIRCUIT_OPEN")
-    except net_gate.GateClosedError:
-        return CallOutcome(None, "NETWORK_GATE_CLOSED")
+    except policy.RateLimitExceeded as exc:
+        return CallOutcome(None, f"RATE_LIMITED: {_redact(str(exc))}")
+    except policy.CircuitOpenError as exc:
+        return CallOutcome(None, f"CIRCUIT_OPEN: {_redact(str(exc))}")
+    except net_gate.GateClosedError as exc:
+        return CallOutcome(None, f"NETWORK_GATE_CLOSED: {_redact(str(exc))}")
     except Exception as exc:  # provider payload errors must not stop the run
-        return CallOutcome(None, type(exc).__name__)
+        # Keep the full message: a bare class name hides *what* failed. It is
+        # rendered through md_safe and redacted before reaching the Summary.
+        return CallOutcome(None, _redact(f"{type(exc).__name__}: {exc}"), abnormal=True)
 
 
 def run_watch(
@@ -404,6 +452,7 @@ def run_watch(
 
     for target in targets:
         notes: list[str] = []
+        abnormal_errors: list[str] = []
         baseline = fresh_baseline(state, target, now)
         if baseline is None:
             baseline_note = "没有比较基线（缓存缺失、过期或 schema 不符）"
@@ -421,10 +470,14 @@ def run_watch(
             if outcome.error:
                 verify_status = "unknown"
                 notes.append(f"verify 请求失败：{outcome.error}")
+                if outcome.abnormal:
+                    abnormal_errors.append(f"verify: {outcome.error}")
             else:
                 view = parse_verify(outcome.payload)
-                verify_status = view.state
+                verify_status = view.status
                 verify_valid = view.valid
+                if view.note:
+                    notes.append(f"verify：{view.note}")
         else:
             notes.append("无签名基线，未调用 verify（不是验证失败）")
 
@@ -435,6 +488,10 @@ def run_watch(
         score_view = parse_score(score_outcome.payload) if not score_outcome.error else ScoreView("unavailable")
         if score_outcome.error:
             notes.append(f"score 请求失败：{score_outcome.error}")
+            if score_outcome.abnormal:
+                abnormal_errors.append(f"score: {score_outcome.error}")
+        elif score_view.status != "available":
+            notes.append("score 响应缺少有限数值评分，按取数失败处理（不是 0 分）")
 
         history_outcome = safe_call(
             runtime, counter, "history",
@@ -443,6 +500,8 @@ def run_watch(
         if history_outcome.error:
             history_view = HistoryView("unavailable", note=history_outcome.error)
             notes.append(f"history 请求失败：{history_outcome.error}")
+            if history_outcome.abnormal:
+                abnormal_errors.append(f"history: {history_outcome.error}")
         else:
             history_view = parse_history(history_outcome.payload)
             if history_view.note:
@@ -460,12 +519,16 @@ def run_watch(
             else:
                 change = "flat"
 
-        if not score_outcome.error and history_view.status == "available":
+        # A request that returned a structurally invalid payload is NOT a
+        # successful fetch. Both score and history must parse as available.
+        score_ok = not score_outcome.error and score_view.status == "available"
+        history_ok = not history_outcome.error and history_view.status == "available"
+        if score_ok and history_ok:
             fetch_status = "ok"
-        elif score_outcome.error and history_outcome.error:
-            fetch_status = "unavailable"
-        else:
+        elif score_ok or history_ok:
             fetch_status = "partial"
+        else:
+            fetch_status = "unavailable"
 
         reports.append(TargetReport(
             target=target,
@@ -483,6 +546,7 @@ def run_watch(
             history_note=history_view.note,
             fetch_status=fetch_status,
             notes=tuple(notes),
+            abnormal_error="; ".join(abnormal_errors) or None,
         ))
     return reports
 
@@ -747,7 +811,18 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.issue_out).write_text(
                 render_issue_body(summary), encoding="utf-8"
             )
-    return 0
+
+    # The Summary is intentionally written BEFORE this check: a red run must
+    # still leave a complete, readable report for the operator.
+    abnormal = [r.abnormal_error for r in reports if r.abnormal_error]
+    if abnormal:
+        print("mcp-watch: unexpected failure(s): " + "; ".join(abnormal), file=sys.stderr)
+    all_unavailable = bool(reports) and all(
+        r.fetch_status == "unavailable" for r in reports
+    )
+    if all_unavailable:
+        print("mcp-watch: every target was unavailable (no data collected)", file=sys.stderr)
+    return 3 if abnormal or all_unavailable else 0
 
 
 if __name__ == "__main__":

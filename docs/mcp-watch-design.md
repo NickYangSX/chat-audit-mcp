@@ -7,11 +7,14 @@
 **做**：显式 watchlist → 串行受控查询 M8ven → 写 GitHub Job Summary → 尽力而为的状态快照。
 **不做**：不扩 MCP 工具面、不加新出网端点、不改包内代码、不建 Issue（只产出草稿正文供人工决定）、不替操作者放行。
 
+**v1 唯一的跨次比较项**：当前数值 `score` 与最近有效基线的差值。`grade` 和 `verdict` 仅作为当前结果的上下文展示/缓存，不比较其跨次变化，也不单独触发提示；若要纳入，需另行调整范围与测试。
+
 ## 2. 网络与预算（对应修正 1）
 
 实测代码事实：`gate.py` 默认 deny；`policy.default_guard()` = 3 次/分钟 + 20 次/天；
 `M8venClient` 默认用这个 guard，且默认 gate 关闭。所以：
 
+- **不需要 `pip install -e "."`**：脚本把 `src` 加入 `sys.path`，依赖链（`m8ven` + `network/*`）全为标准库；装项目只会额外拉进 `mcp` / `tzdata` / `cryptography` 这三个本流程不用的包。workflow 已移除该步骤。
 - 脚本用 `--allow-network` 显式 `open_gate(consent_by="cli:--allow-network")`，`finally` 里 `close_gate()`。
 - `--min-interval` 默认 **21 秒**（> 60/3），串行，无并发、无隐式重试。
 - 5 目标 × 最多 3 调用 = 15 次/周，留 5 次余量；超过 `20-2=18` 次预估直接拒绝启动。
@@ -33,11 +36,19 @@
 3. **`code_hash` 永远不当签名**：测试 `test_code_hash_is_not_a_signature` 锁定。
 4. `verify` 结果只读 `valid` / `state`，且 `state` 必须属于 `verified|code_changed|unknown`；`code_changed` 是信息提示。
 
+### 3.1 严格解析规则（复核后收紧）
+
+复核发现三处会把无效数据当成有效结果的判定问题，已收紧：
+
+- **history**：`summary.trend`、`point_count`、`read_point_count`、`points[]`（每行必须是对象）全部是必要字段。任一缺失或类型错误 → `missing_fields`，趋势一律 `unknown`，绝不显示为 `stable`。`points: [1, 2]` 不再被当作有效数组。`read_point_count < 2` 仍按文档记 `unknown`。
+- **verify**：只有 `valid is True` 才采用 `state`。`{"valid": false, "state": "verified"}` 这类矛盾降为 `unknown` 并在报告记「字段矛盾」。`valid` 缺失 / 类型错误、state 不在白名单，同样降为 `unknown`。
+- **score**：`score` 必须是**有限数值**（拒绝 NaN / ±Infinity / 字符串 / bool）。没有有效数值的响应 `status=unavailable`，`fetch_status` 记 `partial`（或 `unavailable`），不会误报「持平」；grade/verdict/signature 仍会被提取，避免一次坏响应抹掉已有验证基线。
+
 ## 4. 状态缓存（对应修正 3）
 
 Actions Cache 只当尽力而为的存储，不当数据库：
 
-- 状态文件 `schema_version: 1`，每个目标存 `target`（规范化 URL）、`updated_at_utc`、`score`、`grade`、`verdict`、`signature`。
+- 状态文件 `schema_version: 1`，每个目标存 `target`（规范化 URL）、`updated_at_utc`、`score`、`grade`、`verdict`、`signature`；其中只有 `score` 参与跨次比较，`grade` / `verdict` 仅作上下文快照。
 - **不存 API key，不存 findings，不存任何 provider 自由文本**（`test_saved_state_has_no_key_or_findings` 锁定）。
 - cache key 带 `run_id`（`mcp-watch-state-v1-<run_id>`）+ `restore-keys: mcp-watch-state-v1-`：每轮保存新项、下轮恢复最近一项。旧项由 GitHub 自然淘汰；接受这一代价。
 - 缺失 / JSON 损坏 / schema 不符 / 目标不存在 / 超过 `BASELINE_MAX_AGE_DAYS=14` / 时间戳在未来 → 一律 **没有比较基线**，不推断评分稳定。
@@ -53,6 +64,10 @@ Actions Cache 只当尽力而为的存储，不当数据库：
 - 缺字段 / 错类型 → `missing_fields`，trend `unknown`；请求失败 → `unavailable`，trend `unknown`。
 - **任何失败路径都不显示"无变化 / stable"**，报告统一写 `unknown/unavailable（请求失败，不可当作无变化）`。
 
+### 4.1 v1 监控范围（用户拍板）
+
+**v1 只比较数值 `score`。** 状态快照里虽然存了 `grade` / `verdict`，但报告不呈现它们从上次到本次的变化，**「等级/判定降级」不是 v1 的监控项**。这是明确的范围边界，不是遗漏：要做就需要单独设计字段缺失/无效时的呈现规则，成本与本轮不符。若将来要补，另立议题并单独评审。
+
 ## 6. 报告与告警语义（对应修正 5）
 
 - `--dry-run` 仍写 Job Summary，但不写状态、不写 Issue 草稿。
@@ -60,6 +75,7 @@ Actions Cache 只当尽力而为的存储，不当数据库：
 - `code_changed` → `仅信息提示，不代表安全结论`；`declining` → `建议人工复核，非安全结论`。
 - 报告不出现"不安全 / unsafe"字样（连否定句也避开，测试锁定）。
 - Issue 只产出 `render_issue_body()` 草稿，首行注明"本流程不自动创建 Issue"。
+- **退出码**：Job Summary 总是先写完；出现意外异常（完整异常文本经脱敏后记入报告）或**所有目标都取数失败**时返回 3，避免 Actions 在毫无数据时显示绿勾。部分目标失败仍返回 0 并在报告里如实标注。
 - 固定诚实披露：暴露了仓库 URL、数据不可信、缓存不是稳定性证明、无人批准、决定权在操作者。
 
 ## 7. GitHub 调度（对应补充说明）
