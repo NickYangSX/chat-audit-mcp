@@ -1,6 +1,27 @@
 # ERC / Evidence-MCP 方案定稿
 
-> 状态：P0 设计定稿 v3（补入覆盖验证、claim 绑定、查询完整、证据筛选、边界规则），一行代码未写。本文档是开工前的契约，改动需先改这里。
+> **状态：ERC P0 已实现完成（2026-12-07，随 chat-audit-mcp v0.4.0 发布并入库）。**
+> 本文仍是 P0 的设计契约——后续若改语义，先改这里再改代码；但「一行代码未写」
+> 的开工前状态早已过期，以下 §2–§7 的约定均已落地并经测试锁定。
+>
+> **已落地**：`models.py`、`propositions.py`、`evidence.py`、`judge.py`、
+> `adapter.py`、`receipt.py` 六模块（位于 `packages/evidence-mcp/src/evidence_mcp/erc/`，
+> 已随 tag `v0.4.0` 入库）+ 静态 `docs/erc.schema.json` + 可运行垂直切片
+> `examples/erc_vertical_slice.py` + 分层测试。全量 **390 passed / 18.606s OK**
+> （295 已发布基线 + 95 ERC 增量；证据见 `docs/test-records/erc-p0-full-suite-390-0.3.2.md`）。
+> CI 在 Python 3.11 / 3.12 / 3.13 全绿。
+>
+> **遗留事项（明确未做，勿当成已完成）**：
+> 1. **未接入 MCP server**：ERC P0 没有新增工具、没有改 prompt，`trust_gate` / 
+>    `resolve_decision` 的三态判定未动；契约 §4.1 的边界保持不变。
+> 2. **P1 项仍留空**：`TREND` 命题、行业 profile、通用置信度分数、自动补查执行、
+>    来源独立性图、LLM 参与最终判定、复合命题（AND/OR/NOT）、regex
+>    （P0 只支持 `exact_field`）。
+> 3. **跨语言规范 JSON 兼容未承诺**：见 §7.3，留 P1 另定规范。
+> 4. **独立包尚未按 ERC 发布**：`evidence-mcp` 的 PyPI 分发与安装验证见
+>    `packages/evidence-mcp/README.md`；ERC 目前在 monorepo 源码与 0.4.0 包内可用。
+> 5. **收据不是证明**：`input_digest` 非签名；收据只证明协议内部一致与可重放，
+>    不证明来源真实性、数据未被篡改或真人批准过任何步骤（见 §6、§7.7 边界）。
 
 ## 0. 背景与定位
 
