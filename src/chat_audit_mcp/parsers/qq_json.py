@@ -16,6 +16,7 @@ class QQJSONParser(QQExportParserBase):
     supported_extensions = (".json", ".jsonl", ".ndjson")
     streaming_extensions = (".jsonl", ".ndjson")
     byte_offset_index_extensions = (".jsonl", ".ndjson")
+    whole_document_extensions = (".json",)
 
     def parse(self, file_path: Path) -> list[dict[str, Any]]:
         if file_path.suffix.lower() in {".jsonl", ".ndjson"}:

@@ -7,7 +7,7 @@
 
 > **当前状态：实验性脚手架。**当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.4.0`。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.4.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
 [English version](#english-version) · [快速开始](#5-分钟开始) · [新手第一次配置](#新手第一次配置教程) · [两条路径](#两条路径务必分清) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -171,6 +171,9 @@ Windows 上将 `command` 改为虚拟环境中的 `Scripts/chat-audit-mcp.exe` �
 | `CHAT_ID` | `local:qq-group-01` | 这个导出会话的本地标识 |
 | `CHAT_NAME` | `项目讨论群` | Agent 展示用名称 |
 | `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | QQ 无时区时间文本的时区；Telegram 优先用 Unix 时间戳，无时区 `date` 按 UTC |
+| `CHAT_MAX_SOURCE_FILE_BYTES` | `134217728` | 整份 JSON 导出的最大字节数，默认 128 MiB；QQ JSONL/NDJSON 不受此限制 |
+
+此限制是输入大小护栏，不保证阈值以内的文件在所有机器上都能解析；提高上限前请确认可用内存。
 
 Telegram 全量 JSON 导出无需预设 `CHAT_ID` / `CHAT_NAME`：先调用 `list_allowed_chats`，再使用返回的 `telegram:<type>:<id>` 查询对应会话。若导出没有原生会话 ID，解析器会用会话名称和文件内序号形成标识。
 
@@ -535,7 +538,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: experimental scaffold.** This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 >
-> Current version: `0.4.0`. See the [CHANGELOG](CHANGELOG.md).
+> Current version: `0.4.1`. See the [CHANGELOG](CHANGELOG.md).
 
 [Quick start](#5-minute-quick-start) · [First-time setup](#first-time-setup-tutorial) · [Two paths](#two-paths-keep-them-distinct) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
@@ -699,8 +702,11 @@ On Windows, set `command` to the full path of `Scripts/chat-audit-mcp.exe` in th
 | `CHAT_ID` | `local:qq-group-01` | Local ID for the configured conversation |
 | `CHAT_NAME` | `Project Discussion` | Display name for the agent |
 | `CHAT_SOURCE_TIMEZONE` | `Asia/Shanghai` | Time zone for QQ timestamps without an offset; Telegram Unix timestamps take precedence and naive `date` values use UTC |
+| `CHAT_MAX_SOURCE_FILE_BYTES` | `134217728` | Maximum size in bytes for whole-document JSON exports (128 MiB by default); QQ JSONL/NDJSON is not limited |
 | `SOURCE_COVERAGE_START` | `2026-11-27T00:00:00Z` | Declared start of the export's known coverage |
 | `SOURCE_COVERAGE_END` | `2026-11-28T00:00:00Z` | Declared end of the export's known coverage |
+
+This is an input-size guard, not a guarantee that every file below the limit fits in memory on every machine. Check available memory before raising it.
 
 For Telegram full exports, `CHAT_ID` and `CHAT_NAME` can be omitted. Call `list_allowed_chats`, then query a returned ID such as `telegram:private_group:101`. If the export has no native conversation ID, the parser derives one from the conversation name and its position in the file.
 

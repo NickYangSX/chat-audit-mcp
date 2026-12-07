@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07
+
+Adds a configurable pre-parse size limit for whole-document JSON exports to
+reject over-limit inputs before parsing. The default is 128 MiB
+and can be overridden with `CHAT_MAX_SOURCE_FILE_BYTES`. The limit applies to
+Telegram Desktop JSON and QQ whole-document JSON, but not QQ JSONL/NDJSON,
+which remains on its streaming/indexed path. Oversized files return
+`SOURCE_FILE_TOO_LARGE` from message queries and a clear discovery warning.
+The limit bounds input size; it does not guarantee every under-limit file fits
+in memory on every machine.
+
 ## 0.4.0 — 2026-12-07
 
 Adds the Evidence Requirement Contract (ERC) P0 — a new, deterministic,
