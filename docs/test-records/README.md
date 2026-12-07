@@ -8,6 +8,7 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 
 | Date | Version | Theme | Result | Record |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.4.0 baseline | Telegram large-export parsing benchmark: 1k–200k synthetic messages, peak memory 6.8–7.0x file size, linear; memory split 37% json.load tree / 63% full output list | **6 benchmark runs OK** · no parser code changed | [telegram-large-export-baseline.md](telegram-large-export-baseline.md) |
 | 2026-12-07 | 0.4.0 baseline | Real-data end-to-end slice: parser → fixed snapshot → Declaration/Evidence → judgment → receipt; traceability of coverage/query bases and source-claim-not-promoted-to-verified | **6 new tests OK** + slice exit 0; ERC layer 95 OK (full suite pending owner, expected 396) | [erc-real-data-slice-0.4.0.md](erc-real-data-slice-0.4.0.md) |
 | 2026-12-07 | evidence-mcp 0.1.0 | Build wheel + sdist, clean-venv install, verify `evidence_mcp.erc` public imports (56 symbols) and both runnable examples; PyPI name still unpublished (404) | **wheel build + install OK** · imports OK · minimal & vertical slice examples exit 0 | [evidence-mcp-wheel-install-erc.md](evidence-mcp-wheel-install-erc.md) |
 | 2026-12-07 | 0.4.0 | Version bump + release: CI green on ERC commit first, then bump 0.3.2→0.4.0 (new public API face, not a patch), tag v0.4.0, push; main + tag + publish workflows all green, wheel/sdist on PyPI | **3 CI runs success** · PyPI 0.4.0 uploaded | [version-bump-0.4.0-release.md](version-bump-0.4.0-release.md) |
