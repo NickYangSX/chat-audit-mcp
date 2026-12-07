@@ -1,0 +1,79 @@
+# M8ven 周检（方向二）设计定案 — v1
+
+> 状态：已实现，待人工复核；分支 `feature/m8ven-watch`，未 push，未改 MCP 工具面，未 bump 版本（仍 0.4.1）。
+
+## 1. 范围（做什么 / 不做什么）
+
+**做**：显式 watchlist → 串行受控查询 M8ven → 写 GitHub Job Summary → 尽力而为的状态快照。
+**不做**：不扩 MCP 工具面、不加新出网端点、不改包内代码、不建 Issue（只产出草稿正文供人工决定）、不替操作者放行。
+
+## 2. 网络与预算（对应修正 1）
+
+实测代码事实：`gate.py` 默认 deny；`policy.default_guard()` = 3 次/分钟 + 20 次/天；
+`M8venClient` 默认用这个 guard，且默认 gate 关闭。所以：
+
+- 脚本用 `--allow-network` 显式 `open_gate(consent_by="cli:--allow-network")`，`finally` 里 `close_gate()`。
+- `--min-interval` 默认 **21 秒**（> 60/3），串行，无并发、无隐式重试。
+- 5 目标 × 最多 3 调用 = 15 次/周，留 5 次余量；超过 `20-2=18` 次预估直接拒绝启动。
+- 每次失败按错误码记入报告，不中断整轮；`RateLimitExceeded` / `CircuitOpenError` / `GateClosedError` 都当 `unavailable`。
+- 工作流 `timeout-minutes: 10`：15 次 × 21s ≈ 5.25 分钟，留足余量。
+
+## 3. 签名来源（对应修正 2）
+
+查证 M8ven 官方文档 `https://m8ven.ai/docs/mcp-api`：
+
+- `GET /api/mcp/verify?url=...&signature=...` 的 `signature` 是 *Optional HMAC signature to verify against the stored record*。
+- **带 key 的 `/score` 响应才有 `signature` 字段**（与 `code_hash`、`verified_at` 并列）；匿名响应没有。
+- `/score/history` 的结构是 `summary.{point_count, read_point_count, trend}` + `points[]`，points 需要 key。
+
+因此 v1 的规则：
+
+1. 冷启动（无缓存签名）→ **不调用 verify**，只 score，报告写 `no_baseline：无签名基线，未调用 verify（不是验证失败）`。
+2. 只有上一次 keyed score 真正返回的 `signature` 才进状态文件，下一次才传给 verify。
+3. **`code_hash` 永远不当签名**：测试 `test_code_hash_is_not_a_signature` 锁定。
+4. `verify` 结果只读 `valid` / `state`，且 `state` 必须属于 `verified|code_changed|unknown`；`code_changed` 是信息提示。
+
+## 4. 状态缓存（对应修正 3）
+
+Actions Cache 只当尽力而为的存储，不当数据库：
+
+- 状态文件 `schema_version: 1`，每个目标存 `target`（规范化 URL）、`updated_at_utc`、`score`、`grade`、`verdict`、`signature`。
+- **不存 API key，不存 findings，不存任何 provider 自由文本**（`test_saved_state_has_no_key_or_findings` 锁定）。
+- cache key 带 `run_id`（`mcp-watch-state-v1-<run_id>`）+ `restore-keys: mcp-watch-state-v1-`：每轮保存新项、下轮恢复最近一项。旧项由 GitHub 自然淘汰；接受这一代价。
+- 缺失 / JSON 损坏 / schema 不符 / 目标不存在 / 超过 `BASELINE_MAX_AGE_DAYS=14` / 时间戳在未来 → 一律 **没有比较基线**，不推断评分稳定。
+- 本轮 score 失败时保留上次基线，不用失败值覆盖（`test_failed_score_keeps_prior_baseline`）。
+
+## 5. history 解析（对应修正 4）
+
+在脚本内独立实现 `parse_history()`，不改包内 `_extract_history_rows()`：
+
+- 只接受 `summary` 为对象、`points` 为数组；`trend` 必须属于 `improving|declining|stable|unknown`，否则 `unknown`。
+- `read_point_count < 2` → `unknown`（与 M8ven 文档一致：少于两次读码读数不判定趋势）。
+- 空 `points` → `unknown` + `no readings in period`。
+- 缺字段 / 错类型 → `missing_fields`，trend `unknown`；请求失败 → `unavailable`，trend `unknown`。
+- **任何失败路径都不显示"无变化 / stable"**，报告统一写 `unknown/unavailable（请求失败，不可当作无变化）`。
+
+## 6. 报告与告警语义（对应修正 5）
+
+- `--dry-run` 仍写 Job Summary，但不写状态、不写 Issue 草稿。
+- 外部文本经 `md_safe()`：去控制字符、截断、转义 Markdown 与尖括号（测试注入 `javascript:` 链接被转义）。
+- `code_changed` → `仅信息提示，不代表安全结论`；`declining` → `建议人工复核，非安全结论`。
+- 报告不出现"不安全 / unsafe"字样（连否定句也避开，测试锁定）。
+- Issue 只产出 `render_issue_body()` 草稿，首行注明"本流程不自动创建 Issue"。
+- 固定诚实披露：暴露了仓库 URL、数据不可信、缓存不是稳定性证明、无人批准、决定权在操作者。
+
+## 7. GitHub 调度（对应补充说明）
+
+- `schedule` **只在默认分支触发**，当前默认分支是 `main`；workflow 合入 `main` 前不会定时跑。文件头已写明，验证用 `workflow_dispatch`。
+- watchlist 用普通规范化 GitHub URL / `owner/repo`，一行一条；`<copilot-ref ...>` 之类展示标记会被 `normalize_target()` 拒绝。
+
+## 8. 测试与验证
+
+`python -m unittest tests.test_mcp_watch` → **34 passed**（本地 Python 3.13）。记录见 `docs/test-records/mcp-watch-2026-12-07.md`。
+
+## 9. 已知代价 / 边界
+
+- M8ven 数据是否真实、趋势是否"对"，本项目不证明；只证明流程未跳步、来源被标注、失败被如实记录。
+- 无 API key 时走 anonymous depth：无签名、无 history points，报告会明确说"没有比较基线 / unknown"。
+- Actions Cache 可能被逐出；它是状态提示，不是审计账本。
+- token / proof / 带外人类批准属于信任闸门那条主线，本 watch 流程不涉及，也不宣称。

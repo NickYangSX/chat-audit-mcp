@@ -1,0 +1,71 @@
+name: M8ven weekly watch
+
+# NOTE: GitHub only runs `schedule` on the repository's DEFAULT branch.
+# The default branch is `main`. Until this workflow is merged into `main`,
+# the cron below will NOT fire; use workflow_dispatch to test it on a branch.
+# This watch is read-only: it writes a Job Summary and a best-effort state
+# cache. It never creates an Issue unless a human opts in outside this file.
+
+on:
+  schedule:
+    # 03:17 UTC Monday — weekly, off the top of the hour.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Emit Job Summary but skip state cache update"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m8ven-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install project
+        run: python -m pip install -e "."
+
+      # Best-effort state only. The cache is NOT a database: a miss, an
+      # expired entry or a schema change means "no comparison baseline",
+      # never "scores are stable".
+      - name: Restore last watch state
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .mcp-watch-state.json
+          key: mcp-watch-state-v1-${{ github.run_id }}
+          restore-keys: |
+            mcp-watch-state-v1-
+
+      - name: Run read-only watch
+        env:
+          M8VEN_API_KEY: ${{ secrets.M8VEN_API_KEY }}
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then EXTRA="--dry-run"; fi
+          python scripts/mcp_watch.py \
+            --watchlist docs/mcp-watchlist.txt \
+            --state-file .mcp-watch-state.json \
+            --min-interval 21 \
+            --allow-network \
+            $EXTRA
+
+      - name: Save watch state
+        if: ${{ success() && inputs.dry_run != true }}
+        uses: actions/cache/save@v4
+        with:
+          path: .mcp-watch-state.json
+          key: mcp-watch-state-v1-${{ github.run_id }}

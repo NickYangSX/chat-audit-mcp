@@ -1,0 +1,5 @@
+# M8ven weekly watchlist — explicit, operator-owned, read-only.
+# One normalized GitHub URL or owner/repo per line. Blank lines and # lines are ignored.
+# Do NOT paste display markers such as <copilot-ref ...>; they are not a file format.
+# v1 cap: 5 targets (the score+history+verify budget under the 20/day outbound cap).
+https://github.com/NickYangSX/chat-audit-mcp
