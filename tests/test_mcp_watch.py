@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -495,6 +496,47 @@ class MainTests(unittest.TestCase):
                 ])
         self.assertFalse(net_gate.gate_state().open)
 
+    def test_explicit_summary_out_overwrites_on_rerun(self):
+        """A user-supplied file belongs to one run; two runs must not stack."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            watchlist = tmp / "list.txt"
+            watchlist.write_text("a/b\n", encoding="utf-8")
+            summary = tmp / "sum.md"
+            summary.write_text("STALE CONTENT THAT MUST NOT SURVIVE\n", encoding="utf-8")
+            argv = [
+                "--watchlist", str(watchlist), "--state-file", str(tmp / "s.json"),
+                "--summary-out", str(summary), "--dry-run", "--allow-network",
+                "--min-interval", "0.001",
+            ]
+            with mock.patch.object(watch.m8ven, "M8venClient", _Client), \
+                    mock.patch.object(watch.time, "sleep", lambda _: None):
+                self.assertEqual(watch.main(argv), 0)
+                self.assertEqual(watch.main(argv), 0)  # second run
+            text = summary.read_text(encoding="utf-8")
+            self.assertNotIn("STALE CONTENT", text)
+            self.assertEqual(text.count("## M8ven 受控网络监视"), 1)
+
+    def test_step_summary_env_is_appended(self):
+        """$GITHUB_STEP_SUMMARY is shared by all steps: never truncate it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            watchlist = tmp / "list.txt"
+            watchlist.write_text("a/b\n", encoding="utf-8")
+            step = tmp / "step_summary.md"
+            step.write_text("# earlier step\n", encoding="utf-8")
+            with mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(step)}), \
+                    mock.patch.object(watch.m8ven, "M8venClient", _Client), \
+                    mock.patch.object(watch.time, "sleep", lambda _: None):
+                code = watch.main([
+                    "--watchlist", str(watchlist), "--state-file", str(tmp / "s.json"),
+                    "--dry-run", "--allow-network", "--min-interval", "0.001",
+                ])
+            self.assertEqual(code, 0)
+            text = step.read_text(encoding="utf-8")
+            self.assertIn("# earlier step", text)
+            self.assertIn("## M8ven 受控网络监视", text)
+
     def test_all_targets_unavailable_returns_three_but_keeps_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -529,7 +571,37 @@ class MainTests(unittest.TestCase):
             self.assertEqual(code, 3)
 
 
+# Verified 2026-12-07 via api.github.com/repos/<repo>/tags and
+# api.github.com/repos/actions/cache/git/ref/tags/v4. A new major must be
+# checked against the upstream tags API before being added here.
+VERIFIED_ACTION_MAJORS = {
+    "actions/checkout": {"v5", "v6", "v7"},
+    "actions/setup-python": {"v5", "v6", "v7"},
+    "actions/cache": {"v4", "v5", "v6"},
+}
+
+
 class WorkflowTests(unittest.TestCase):
+    def test_every_action_version_is_a_verified_tag(self):
+        text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
+        uses = re.findall(
+            r"uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?)@(v\d+)\b",
+            text,
+        )
+        self.assertTrue(uses, "workflow must reference at least one pinned action")
+        for ref, major in uses:
+            repo = "/".join(ref.split("/")[:2])  # actions/cache/restore -> actions/cache
+            self.assertIn(repo, VERIFIED_ACTION_MAJORS, f"unverified action repo: {repo}")
+            self.assertIn(
+                major, VERIFIED_ACTION_MAJORS[repo],
+                f"{ref}@{major} is not a verified published major",
+            )
+
+    def test_checkout_and_setup_python_stay_on_current_major(self):
+        text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: actions/checkout@v7", text)
+        self.assertIn("uses: actions/setup-python@v7", text)
+
     def test_no_project_install_step(self):
         text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
         self.assertNotIn('run: python -m pip install', text)

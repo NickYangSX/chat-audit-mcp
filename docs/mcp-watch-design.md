@@ -64,7 +64,17 @@ Actions Cache 只当尽力而为的存储，不当数据库：
 - 缺字段 / 错类型 → `missing_fields`，trend `unknown`；请求失败 → `unavailable`，trend `unknown`。
 - **任何失败路径都不显示"无变化 / stable"**，报告统一写 `unknown/unavailable（请求失败，不可当作无变化）`。
 
-### 4.1 v1 监控范围（用户拍板）
+### 5.1 真实 payload 核查（2026-12-07）
+
+用 M8ven 官方文档 + 一次真实匿名请求核对，结论：
+
+- **匿名** `/api/mcp/score/history?url=...&days=7` 实际返回
+  `{"github_url", "days", "trend", "depth", "upgrade"}`，**没有 `summary`，也没有 `points`**（文档：无 key 时"only answers which way the readings are going"）。
+- **带 key** 的结构才是 `summary.{point_count, read_point_count, trend, ...}` + `points[]`；文档示例的 point 字段是 `verified_at` / `commit_sha` / `code_read` / `grade`（含省略字段），**没有 `verdict`**。
+- v1 的 `parse_history()` **不读取 point 内部字段**，只要求每行是对象；因此不存在"某个点缺 verdict 就被判失败"的问题。包内 `m8ven.py:161` 的 `BAD_RESPONSE` 是 HTTP/JSON 解析错误码，与 watch 的 `missing_fields` 不是同一层状态。
+- 于是匿名 depth 下 history 必然 `missing_fields` → 报告 `unknown/unavailable（字段缺失，不可当作无变化）`。**顶层 `trend` 不采信**：缺 `read_point_count` 支撑，把匿名简报升级成"稳定"结论就是臆测。这是"全必检 + 不臆测"的预期行为，不是缺陷；若将来要支持匿名趋势，须单独设计并评审。
+
+### 5.2 v1 监控范围（用户拍板）
 
 **v1 只比较数值 `score`。** 状态快照里虽然存了 `grade` / `verdict`，但报告不呈现它们从上次到本次的变化，**「等级/判定降级」不是 v1 的监控项**。这是明确的范围边界，不是遗漏：要做就需要单独设计字段缺失/无效时的呈现规则，成本与本轮不符。若将来要补，另立议题并单独评审。
 
@@ -81,11 +91,12 @@ Actions Cache 只当尽力而为的存储，不当数据库：
 ## 7. GitHub 调度（对应补充说明）
 
 - `schedule` **只在默认分支触发**，当前默认分支是 `main`；workflow 合入 `main` 前不会定时跑。文件头已写明，验证用 `workflow_dispatch`。
+- `workflow_dispatch` 要求 workflow 文件已存在于远端分支；本分支**未 push、无 upstream**，助手侧既无 `gh` 也无 `GITHUB_TOKEN`，所以这一步只能由操作者在 push 后于 GitHub Actions 页手动触发（选 `feature/m8ven-watch`、勾 `dry_run`）。本地等价验证只有版本锁定测试、YAML 人工核对与单元测试，不能替代真实调度。
 - watchlist 用普通规范化 GitHub URL / `owner/repo`，一行一条；`<copilot-ref ...>` 之类展示标记会被 `normalize_target()` 拒绝。
 
 ## 8. 测试与验证
 
-`python -m unittest tests.test_mcp_watch` → **34 passed**（本地 Python 3.13）。记录见 `docs/test-records/mcp-watch-2026-12-07.md`。
+`python -m unittest tests.test_mcp_watch` → **54 passed**（本地 Python 3.13，0.136s）。记录见 `docs/test-records/mcp-watch-2026-12-07.md`。
 
 ## 9. 已知代价 / 边界
 

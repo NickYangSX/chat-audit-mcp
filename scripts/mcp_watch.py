@@ -740,12 +740,19 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _write_text(path: str | None, content: str) -> None:
+def _write_text(path: str | None, content: str, *, append: bool = False) -> None:
+    """Write a report.
+
+    ``$GITHUB_STEP_SUMMARY`` is one file shared by every step in a job, so it
+    must be appended to. An explicit ``--summary-out`` is our own file: it is
+    overwritten, otherwise running the script twice would produce two
+    concatenated reports.
+    """
     if not path:
         return
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("a", encoding="utf-8") as handle:
+    with target.open("a" if append else "w", encoding="utf-8") as handle:
         handle.write(content)
 
 
@@ -801,7 +808,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     summary_out = args.summary_out or os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_out:
-        _write_text(summary_out, summary)
+        # Only the shared Job Summary file is appended; an operator-supplied
+        # --summary-out belongs to this run and is overwritten on every run.
+        _write_text(summary_out, summary, append=args.summary_out is None)
     else:
         sys.stdout.write(summary)
 

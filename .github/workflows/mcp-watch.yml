@@ -5,6 +5,14 @@ name: M8ven weekly watch
 # the cron below will NOT fire; use workflow_dispatch to test it on a branch.
 # This watch is read-only: it writes a Job Summary and a best-effort state
 # cache. It never creates an Issue unless a human opts in outside this file.
+#
+# Action majors verified 2026-12-07 against the GitHub tags API
+# (api.github.com/repos/<owner>/<repo>/tags):
+#   actions/checkout      v7 exists (v7.0.1); v6 / v5 also exist
+#   actions/setup-python  v7 exists (v7.1.0); v6 / v5 also exist
+#   actions/cache         v4 exists; restore/save@v4 resolve to it
+# tests/test_mcp_watch.py locks every `uses:` major to this verified set, so
+# an unpublished version fails locally instead of at Actions resolution time.
 
 on:
   schedule:
