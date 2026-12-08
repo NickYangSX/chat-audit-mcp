@@ -571,8 +571,8 @@ class MainTests(unittest.TestCase):
             self.assertEqual(code, 3)
 
 
-# Verified 2026-12-07 via api.github.com/repos/<repo>/tags and
-# api.github.com/repos/actions/cache/git/ref/tags/v4. A new major must be
+# Verified 2026-12-07 (checkout/setup-python) and 2026-12-08 (cache) via
+# api.github.com/repos/<repo>/tags and the v6 ref. A new major must be
 # checked against the upstream tags API before being added here.
 VERIFIED_ACTION_MAJORS = {
     "actions/checkout": {"v5", "v6", "v7"},
@@ -601,6 +601,15 @@ class WorkflowTests(unittest.TestCase):
         text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
         self.assertIn("uses: actions/checkout@v7", text)
         self.assertIn("uses: actions/setup-python@v7", text)
+
+    def test_cache_sub_actions_stay_on_node24_major(self):
+        # v4 targets node20 and is forced onto node24 by the runner with a
+        # deprecation warning. v6 restore/save are real node24 sub-actions.
+        text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: actions/cache/restore@v6", text)
+        self.assertIn("uses: actions/cache/save@v6", text)
+        self.assertNotIn("actions/cache/restore@v4", text)
+        self.assertNotIn("actions/cache/save@v4", text)
 
     def test_no_project_install_step(self):
         text = (ROOT / ".github" / "workflows" / "mcp-watch.yml").read_text(encoding="utf-8")

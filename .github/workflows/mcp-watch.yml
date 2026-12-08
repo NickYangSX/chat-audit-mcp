@@ -1,16 +1,17 @@
 name: M8ven weekly watch
 
 # NOTE: GitHub only runs `schedule` on the repository's DEFAULT branch.
-# The default branch is `main`. Until this workflow is merged into `main`,
-# the cron below will NOT fire; use workflow_dispatch to test it on a branch.
+# The default branch is `main`; this workflow was merged there via PR #12
+# (merge 5b9c882, 2026-12-07). Manual runs use workflow_dispatch.
 # This watch is read-only: it writes a Job Summary and a best-effort state
 # cache. It never creates an Issue unless a human opts in outside this file.
 #
-# Action majors verified 2026-12-07 against the GitHub tags API
+# Action majors verified against the GitHub tags API
 # (api.github.com/repos/<owner>/<repo>/tags):
-#   actions/checkout      v7 exists (v7.0.1); v6 / v5 also exist
-#   actions/setup-python  v7 exists (v7.1.0); v6 / v5 also exist
-#   actions/cache         v4 exists; restore/save@v4 resolve to it
+#   actions/checkout      v7 exists (v7.0.1); v6 / v5 also exist  [2026-12-07]
+#   actions/setup-python  v7 exists (v7.1.0); v6 / v5 also exist  [2026-12-07]
+#   actions/cache         v6 exists (v6.1.0); restore/save@v6 are separate
+#                         sub-actions using node24  [2026-12-08]
 # tests/test_mcp_watch.py locks every `uses:` major to this verified set, so
 # an unpublished version fails locally instead of at Actions resolution time.
 
@@ -53,7 +54,7 @@ jobs:
       # never "scores are stable".
       - name: Restore last watch state
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .mcp-watch-state.json
           key: mcp-watch-state-v1-${{ github.run_id }}
@@ -75,7 +76,7 @@ jobs:
 
       - name: Save watch state
         if: ${{ success() && inputs.dry_run != true }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .mcp-watch-state.json
           key: mcp-watch-state-v1-${{ github.run_id }}

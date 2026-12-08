@@ -90,13 +90,16 @@ Actions Cache 只当尽力而为的存储，不当数据库：
 
 ## 7. GitHub 调度（对应补充说明）
 
-- `schedule` **只在默认分支触发**，当前默认分支是 `main`；workflow 合入 `main` 前不会定时跑。文件头已写明，验证用 `workflow_dispatch`。
-- `workflow_dispatch` 要求 workflow 文件已存在于远端分支；本分支**未 push、无 upstream**，助手侧既无 `gh` 也无 `GITHUB_TOKEN`，所以这一步只能由操作者在 push 后于 GitHub Actions 页手动触发（选 `feature/m8ven-watch`、勾 `dry_run`）。本地等价验证只有版本锁定测试、YAML 人工核对与单元测试，不能替代真实调度。
+- `schedule` **只在默认分支触发**，当前默认分支是 `main`。workflow 已随 PR #12 合入 `main`（merge `5b9c882`，2026-12-07 13:10Z），cron `17 3 * * 1` 自合入起生效（每周一 03:17 UTC / 北京时间 11:17）。
+- `workflow_dispatch` 的前提是 workflow 文件已存在于**默认分支**——不是只 push 功能分支就够。操作者已于 2026-12-07 在 `main` 上通过 `gh workflow run ... --ref main -f dry_run=true` 真实触发多次：前几次因 `M8VEN_API_KEY` 无效返回 401（`AUTH_REQUIRED`），退出码 3 且 Summary 仍完整写出，失败路径按设计工作；更新 secret 后 run `47834156233`（13:46Z）**success**，成功路径也在真实 CI 验证。
+- 助手侧没有 `gh`/token，无法自行触发；本地的 54 条单元测试、版本锁定测试与人工核对只是等价验证，不能替代上面的真实调度。成功 run 的具体 Summary 正文助手侧未取到，因此 keyed depth 的 `signature` / `points` 字段仍属「未逐字核对」，见测试记录。
 - watchlist 用普通规范化 GitHub URL / `owner/repo`，一行一条；`<copilot-ref ...>` 之类展示标记会被 `normalize_target()` 拒绝。
 
 ## 8. 测试与验证
 
-`python -m unittest tests.test_mcp_watch` → **54 passed**（本地 Python 3.13，0.136s）。记录见 `docs/test-records/mcp-watch-2026-12-07.md`。
+`python -m unittest tests.test_mcp_watch` → **55 passed**（本地 Python 3.13）。记录见 `docs/test-records/mcp-watch-2026-12-07.md`。
+
+`actions/cache` 的 restore/save 已从 `@v4`（node20，运行时报警告）升到 `@v6`（v6.1.0，子 action 声明 node24），由 `test_cache_sub_actions_stay_on_node24_major` 锁定，防止退回 v4 重新引入 Node 20 deprecated 警告。该警告不影响功能，属非必要清理；升级后需一次新 run 才能在 Actions 页确认警告消失。
 
 ## 9. 已知代价 / 边界
 
