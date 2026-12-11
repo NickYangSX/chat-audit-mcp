@@ -54,6 +54,7 @@ def incomplete_scene():
         record_errors=0,
         scope_coverage_proven=False,
         results_exhausted=True,
+        result_limit_reached=False,
     )
     adaptation = adapt_completeness(
         report,

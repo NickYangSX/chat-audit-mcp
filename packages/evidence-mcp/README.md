@@ -25,8 +25,11 @@ The library has no runtime dependencies and performs no I/O. The caller
 provides evidence for five gates: source exhaustion, record errors, requested
 scope coverage, result pagination, and result caps. Unknown evidence must be
 treated as incomplete. See the repository's
-[`evidence-mcp-protocol.md`](docs/evidence-mcp-protocol.md) and
-[`evidence-mcp.schema.json`](docs/evidence-mcp.schema.json).
+[`SPEC.md`](docs/SPEC.md) for the design contract (evidence-bounded claims,
+the two layers, and the EXISTS/ABSENT asymmetry), the
+[`evidence-mcp-protocol.md`](docs/evidence-mcp-protocol.md) for the interface,
+and [`evidence-mcp.schema.json`](docs/evidence-mcp.schema.json) for the wire
+format.
 
 ## Minimal use
 

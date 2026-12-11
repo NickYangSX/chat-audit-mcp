@@ -32,6 +32,7 @@ class BasisLabels:
     scope_coverage_unproven: str = CompletenessCategory.SCOPE_COVERAGE_UNPROVEN.value
     result_page_not_exhausted: str = CompletenessCategory.RESULT_PAGE_NOT_EXHAUSTED.value
     result_limit_reached: str = CompletenessCategory.RESULT_LIMIT_REACHED.value
+    result_limit_unknown: str = "result_limit_unknown"
     failed: str = CompletenessCategory.FAILED.value
     denied: str = CompletenessCategory.DENIED.value
 
@@ -73,7 +74,7 @@ def assess_completeness(
     record_errors: int,
     scope_coverage_proven: bool,
     results_exhausted: bool,
-    result_limit_reached: bool = False,
+    result_limit_reached: bool | None = None,
     terminal_status: FetchStatus | None = None,
     basis_labels: BasisLabels | None = None,
 ) -> IntegrityAssessment:
@@ -81,9 +82,15 @@ def assess_completeness(
 
     A complete result requires evidence for all five gates: source exhaustion,
     zero record errors, proven coverage of the requested scope, exhausted
-    results, and no result cap. ``completeness_basis`` is a category label by
-    default; adapters may supply domain-specific detail labels while the
-    portable ``completeness_category`` stays stable.
+    results, and a proven-absent result cap. ``completeness_basis`` is a
+    category label by default; adapters may supply domain-specific detail
+    labels while the portable ``completeness_category`` stays stable.
+
+    ``result_limit_reached`` is tri-state. Only ``False`` (proof that no
+    omission was caused by a cap) passes the gate. ``True`` means a confirmed
+    cap omission; ``None`` means the state is unknown. Both fail the gate.
+    Unknown is never treated as ``False``. The default is ``None`` so a caller
+    that does not evaluate the cap cannot accidentally claim completeness.
     """
     labels = basis_labels or BasisLabels()
 
@@ -106,31 +113,47 @@ def assess_completeness(
             labels.for_category(category),
         )
     if terminal_status == FetchStatus.PARTIAL:
-        category = (
-            CompletenessCategory.RESULT_LIMIT_REACHED
-            if result_limit_reached
-            else CompletenessCategory.SOURCE_SCAN_INCOMPLETE
-        )
+        if result_limit_reached is None:
+            category = CompletenessCategory.RESULT_LIMIT_REACHED
+            basis = labels.result_limit_unknown
+        elif result_limit_reached:
+            category = CompletenessCategory.RESULT_LIMIT_REACHED
+            basis = labels.result_limit_reached
+        else:
+            category = CompletenessCategory.SOURCE_SCAN_INCOMPLETE
+            basis = labels.for_category(category)
         return IntegrityAssessment(
             FetchStatus.PARTIAL,
             True,
             False,
             category,
-            labels.for_category(category),
+            basis,
         )
 
     if record_errors > 0:
         category = CompletenessCategory.RECORD_ERRORS
+        basis = labels.for_category(category)
     elif not source_exhausted:
         category = CompletenessCategory.SOURCE_SCAN_INCOMPLETE
+        basis = labels.for_category(category)
     elif not scope_coverage_proven:
         category = CompletenessCategory.SCOPE_COVERAGE_UNPROVEN
+        basis = labels.for_category(category)
+    elif result_limit_reached is None:
+        # Unknown cap state is not proof of absence. Keep the portable
+        # category stable but expose the distinction via the adapter-owned
+        # basis label so callers can tell "unknown" from "confirmed cap".
+        category = CompletenessCategory.RESULT_LIMIT_REACHED
+        basis = labels.result_limit_unknown
     elif result_limit_reached:
         category = CompletenessCategory.RESULT_LIMIT_REACHED
+        basis = labels.result_limit_reached
     elif not results_exhausted:
         category = CompletenessCategory.RESULT_PAGE_NOT_EXHAUSTED
+        basis = labels.for_category(category)
     else:
         category = CompletenessCategory.COMPLETE
+        basis = labels.for_category(category)
 
     complete = category == CompletenessCategory.COMPLETE
     return IntegrityAssessment(
@@ -138,5 +161,5 @@ def assess_completeness(
         is_truncated=not complete,
         complete_for_requested_scope=complete,
         completeness_category=category,
-        completeness_basis=labels.for_category(category),
+        completeness_basis=basis,
     )

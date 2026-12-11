@@ -56,6 +56,46 @@ class CompletenessProtocolTests(unittest.TestCase):
         )
         self.assertEqual(result.completeness_basis, "file_time_coverage_partial")
 
+    def test_result_limit_requires_proven_false_not_unknown(self) -> None:
+        # Only an explicit False proves the cap gate passed. None (unknown) and
+        # True (confirmed omission) both fail, so neither may claim completeness.
+        for value in (None, True):
+            with self.subTest(result_limit_reached=value):
+                result = self.assess(result_limit_reached=value)
+                self.assertFalse(result.complete_for_requested_scope)
+                self.assertEqual(result.fetch_status, FetchStatus.PARTIAL)
+                self.assertEqual(
+                    result.completeness_category,
+                    CompletenessCategory.RESULT_LIMIT_REACHED,
+                )
+                self.assertTrue(result.is_truncated)
+
+        proven_absent = self.assess(result_limit_reached=False)
+        self.assertTrue(proven_absent.complete_for_requested_scope)
+        self.assertEqual(proven_absent.fetch_status, FetchStatus.COMPLETE)
+
+    def test_result_limit_unknown_is_distinguishable_from_confirmed_cap(self) -> None:
+        unknown = self.assess(result_limit_reached=None)
+        confirmed = self.assess(result_limit_reached=True)
+        self.assertEqual(unknown.completeness_basis, "result_limit_unknown")
+        self.assertEqual(confirmed.completeness_basis, "result_limit_reached")
+        # Portable category stays stable across both states.
+        self.assertEqual(
+            unknown.completeness_category, confirmed.completeness_category
+        )
+
+    def test_result_limit_default_does_not_accidentally_claim_completeness(self) -> None:
+        # A caller that omits the cap argument must not get a complete result:
+        # the default is None (unknown), not False (proven absent).
+        result = assess_completeness(
+            source_exhausted=True,
+            record_errors=0,
+            scope_coverage_proven=True,
+            results_exhausted=True,
+        )
+        self.assertFalse(result.complete_for_requested_scope)
+        self.assertEqual(result.completeness_basis, "result_limit_unknown")
+
     def test_terminal_failure_and_denial_never_claim_completeness(self) -> None:
         for status, category in [
             (FetchStatus.FAILED, CompletenessCategory.FAILED),

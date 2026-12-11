@@ -18,14 +18,24 @@ A result is complete for its requested scope only when every gate is proven:
 3. **Scope covered** — evidence establishes that the source covers the full
    requested boundary. Reaching EOF alone does not establish this.
 4. **Results exhausted** — all result pages for the request have been read.
-5. **No result cap** — a safety limit did not stop results while matches remain.
+5. **No result cap** — a safety limit is proven not to have stopped results
+   while matches remain. This gate input, `result_limit_reached`, is tri-state:
+   `False` = proven no cap omission (passes), `True` = confirmed omission,
+   `None` = unknown. Only `False` passes. The default is `None`, so omitting the
+   argument cannot accidentally claim completeness. `None` must never be
+   coerced to `False`; the portable category is `result_limit_reached` for both
+   failure states, while `completeness_basis` distinguishes `result_limit_unknown`
+   from `result_limit_reached`.
 
-An unknown check is `false`. An adapter must not turn absence of evidence into
-proof. For example, a file ending at 09:30 cannot prove a requested interval
-through 10:00, even if it parsed cleanly to EOF. A file with observed first and
-last message times outside the requested interval also does not prove that it
-contains every record between those endpoints; the adapter should require an
-appropriate declared coverage statement as well.
+An unknown boolean check does not pass. An adapter must not turn absence of
+evidence into proof. For example, a file ending at 09:30 cannot prove a
+requested interval through 10:00, even if it parsed cleanly to EOF. A file with
+observed first and last message times outside the requested interval also does
+not prove that it contains every record between those endpoints; the adapter
+should require an appropriate declared coverage statement as well. Observed
+bounds are a necessary boundary, not proof of no internal gaps — see
+[`SPEC.md`](SPEC.md) §3 for the three completeness concepts and the required
+structured coverage evidence.
 
 ## Stable decision and adapter detail
 
@@ -74,8 +84,13 @@ in the host adapter; this library does not claim to provide them.
 - Count malformed/skipped records; classify them as in-scope, out-of-scope, or
   unknown when the source provides enough evidence. Unknown-scope errors block
   completeness; do not silently drop errors.
-- Prove the requested interval is inside declared and observed source coverage.
-- Treat pagination and safety limits as separate gates.
+- Prove the requested interval is inside declared and observed source coverage,
+  and retain structured coverage evidence beside the portable result. State
+  what continuity level the source can actually prove; boundary coverage is not
+  proof of no internal gaps.
+- Treat pagination and safety limits as separate gates. Evaluate
+  `result_limit_reached` as tri-state: pass only on proven `False`; keep `None`
+  (unknown) distinct from `True` (confirmed cap) in the basis label.
 - Return source-specific bounds and failure details with the portable result.
 - Keep source history completeness separate from completeness of the requested
   scope. A complete import does not prove the source platform exported all

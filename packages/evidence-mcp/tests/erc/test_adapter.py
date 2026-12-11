@@ -55,6 +55,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=True,
                     results_exhausted=True,
+                    result_limit_reached=False,
                 ),
                 CompletenessCategory.COMPLETE,
                 QueryVerificationStatus.COMPLETE,
@@ -66,6 +67,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=1,
                     scope_coverage_proven=True,
                     results_exhausted=True,
+                    result_limit_reached=False,
                 ),
                 CompletenessCategory.RECORD_ERRORS,
                 QueryVerificationStatus.TRUNCATED,
@@ -77,6 +79,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=True,
                     results_exhausted=True,
+                    result_limit_reached=False,
                 ),
                 CompletenessCategory.SOURCE_SCAN_INCOMPLETE,
                 QueryVerificationStatus.TRUNCATED,
@@ -88,6 +91,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=False,
                     results_exhausted=True,
+                    result_limit_reached=False,
                 ),
                 CompletenessCategory.SCOPE_COVERAGE_UNPROVEN,
                 QueryVerificationStatus.TRUNCATED,
@@ -111,6 +115,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=True,
                     results_exhausted=False,
+                    result_limit_reached=False,
                 ),
                 CompletenessCategory.RESULT_PAGE_NOT_EXHAUSTED,
                 QueryVerificationStatus.TRUNCATED,
@@ -122,6 +127,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=True,
                     results_exhausted=True,
+                    result_limit_reached=False,
                     terminal_status=FetchStatus.FAILED,
                 ),
                 CompletenessCategory.FAILED,
@@ -134,6 +140,7 @@ class AdapterTests(unittest.TestCase):
                     record_errors=0,
                     scope_coverage_proven=True,
                     results_exhausted=True,
+                    result_limit_reached=False,
                     terminal_status=FetchStatus.DENIED,
                 ),
                 CompletenessCategory.DENIED,
@@ -166,6 +173,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, basis_refs=(), verified_range=query_range())
         self.assertIs(
@@ -180,6 +188,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, verified_range=query_range())
         self.assertIs(
@@ -196,6 +205,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(
             report,
@@ -215,6 +225,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, parse_errors=None, verified_range=query_range())
         coverage = result.declaration.coverage_verification
@@ -229,6 +240,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(
             report, pagination_exhausted=None, verified_range=query_range()
@@ -245,6 +257,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, parse_errors=2, verified_range=query_range())
         self.assertIs(
@@ -258,6 +271,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, parse_errors=0, verified_range=query_range())
         self.assertIs(
@@ -271,6 +285,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         self.assertEqual(
             set(report.to_dict()),
@@ -289,6 +304,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=True,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         with self.assertRaises(ERCValidationError):
             adapt(report, query_filters=[])
@@ -299,6 +315,7 @@ class AdapterTests(unittest.TestCase):
             record_errors=0,
             scope_coverage_proven=False,
             results_exhausted=True,
+            result_limit_reached=False,
         )
         result = adapt(report, basis_refs=(), verified_range=None)
         self.assertIsInstance(result.declaration, EvidenceDeclaration)
