@@ -29,7 +29,13 @@ treated as incomplete. See the repository's
 the two layers, and the EXISTS/ABSENT asymmetry), the
 [`evidence-mcp-protocol.md`](docs/evidence-mcp-protocol.md) for the interface,
 and [`evidence-mcp.schema.json`](docs/evidence-mcp.schema.json) for the wire
-format.
+format. Third-party adapters should start from the portable
+[`contract.md`](docs/contract.md) (`EvidenceRequest` / `EvidenceBundle` /
+`EvidenceAdapter`) and its
+[`evidence-bundle.schema.json`](docs/evidence-bundle.schema.json), then prove
+conformance against the public [`conformance.md`](docs/conformance.md) standard
+(`evidence_mcp.conformance`: 11-scenario matrix, metamorphic rules, adapter
+checks).
 
 ## Minimal use
 

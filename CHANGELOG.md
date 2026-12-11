@@ -1,5 +1,62 @@
 # Changelog
 
+## Unreleased — 2026-12-11 (stage 3.3 conformance standard)
+
+Adds a public, dependency-free conformance suite — the acceptance standard a
+third-party adapter is measured against. No parser, verdict, signature, or MCP
+logic changed.
+
+- **New public module** `evidence_mcp.conformance` (exported at package root).
+  A library, not a pytest module: callers own the test runner. Zero runtime
+  dependencies, deterministic, no chat-audit-mcp import.
+- **Two-track split.** Gate verdicts (`bundle.assess()`) are kept separate from
+  coverage semantics (`adapt_completeness()` `can_verify` + bundle construction
+  guard). `bundle.assess()` has no `verified_range` / terminal-status inputs, so
+  the suite checks those on their real ERC path and never treats structural
+  validation as semantic proof.
+- **11-scenario matrix** (`G01`–`G11`) mapped onto the enforcing path, plus
+  coverage checks `C01`–`C04` (empty basis refs, range outside query, unknown
+  pagination, parse errors) and terminal FAILED / DENIED cases.
+- **Metamorphic rules** encode the three hard promises: unknown never coerced
+  to `False`/`0`, less evidence never strengthens, irrelevant descriptive
+  bounds never worsen the verdict.
+- **`check_adapter_contract()`** validates a third-party adapter (protocol
+  shape, return type, serialization round-trip, unknown preservation, valid
+  assessment); negative tests prove a broken adapter fails.
+- **Docs:** `packages/evidence-mcp/docs/conformance.md` freezes PASS / FAIL /
+  INDETERMINATE boundaries and the two-track rationale.
+- **Tests:** new `test_conformance.py` (26 tests). Sub-package 130 → 156 passed
+  (+55 subtests); main package 358 passed, no regression. Python 3.15.
+
+## Unreleased — 2026-12-11 (stage 3.2 portable contract)
+
+Adds the source-neutral adapter contract to `evidence_mcp`. No MCP tool,
+parser, verdict, or signature logic changed; the five-gate decision and ERC
+judgment are untouched and reused.
+
+- **New public types** (`evidence_mcp`): `EvidenceRequest`, `EvidenceBundle`,
+  `EvidenceAdapter` (a `runtime_checkable` Protocol) and
+  `ContractValidationError`. Adapters need no import from `chat_audit_mcp` and
+  no subclassing. Zero runtime dependencies.
+- **Gate facts are source-neutral.** The bundle carries `results_exhausted`
+  and `cap_has_more` (tri-state) rather than chat-specific `matched_count` /
+  `page_end`; a streaming adapter can set them from EOF without inventing a
+  match count. Unknown stays `None`, never coerced to `False` or `0`.
+- **Coverage proof rule enforced at construction.** `scope_coverage_proven=True`
+  requires non-empty `basis_refs`; declared/observed bounds alone are
+  descriptive detail and cannot prove absence of internal gaps. This matches
+  `adapt_completeness()`'s existing checkable-input rule.
+- **Explicit serialization and schema.** `to_dict`/`from_dict` normalize
+  timestamps to UTC `Z` with half-open `[start, end)`; new
+  `evidence-bundle.schema.json` distinguishes required / nullable / optional
+  fields. Public guide: `docs/contract.md`.
+- **Audit doc:** `docs/stage3-field-mapping.md` (4 domains / 5 gates / 11
+  atomic fields), with the two pre-freeze corrections applied.
+
+**Acceptance:** 130 passed in the subpackage suite (28 new contract tests);
+358 passed in the root suite. A third-party adapter can be built with only
+`evidence_mcp` public imports, as covered by `tests/test_contract.py`.
+
 ## Unreleased — 2026-12-11 (protocolization, not a product release)
 
 Packaging split only. No MCP tool, prompt, verdict, parser, or signature logic

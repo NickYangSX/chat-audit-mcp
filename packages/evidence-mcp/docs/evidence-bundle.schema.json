@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evidence-mcp:evidence-bundle:0.1.0",
+  "title": "evidence-mcp portable evidence request and bundle",
+  "description": "Wire contract for third-party adapters. Three field states are distinguished: required-and-non-null, required-but-nullable (unknown evidence), and optional (present only when the adapter has the detail). A null gate fact is never read as false or zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request", "bundle"],
+  "properties": {
+    "request": { "$ref": "#/$defs/evidenceRequest" },
+    "bundle": { "$ref": "#/$defs/evidenceBundle" }
+  },
+  "$defs": {
+    "utcInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$"
+    },
+    "evidenceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/utcInstant",
+          "description": "Half-open interval start [start, end). Required, non-null."
+        },
+        "end": {
+          "$ref": "#/$defs/utcInstant",
+          "description": "Half-open interval end [start, end). Required, non-null, must be after start."
+        },
+        "query_filters": {
+          "type": "array",
+          "description": "Optional. Opaque request filters; adapter-owned semantics.",
+          "items": true
+        },
+        "max_messages": {
+          "description": "Optional, nullable. Request cap; null means no cap was requested.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "page_size": {
+          "description": "Optional, nullable. Requested page size.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "offset": {
+          "description": "Optional. Requested record offset; defaults to 0.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "evidenceBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_exhausted",
+        "record_errors",
+        "scope_coverage_proven",
+        "results_exhausted",
+        "cap_has_more"
+      ],
+      "properties": {
+        "source_exhausted": {
+          "description": "Required, nullable. True only after the source was consumed to its defined end; null means unknown.",
+          "type": ["boolean", "null"]
+        },
+        "record_errors": {
+          "description": "Required, nullable. Count of relevant record errors; null means the count is unknown, not zero.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "scope_coverage_proven": {
+          "description": "Required, nullable. Adapter verdict that the requested scope is covered; true requires non-empty basis_refs. Null means unknown.",
+          "type": ["boolean", "null"]
+        },
+        "results_exhausted": {
+          "description": "Required, nullable. True means pagination is done (gate pass); null means unknown.",
+          "type": ["boolean", "null"]
+        },
+        "cap_has_more": {
+          "description": "Required, nullable. True means a confirmed omission by the result cap; false means proven no omission; null means cap state unknown.",
+          "type": ["boolean", "null"]
+        },
+        "basis_refs": {
+          "description": "Optional. Checkable references backing a coverage claim. Required in effect when scope_coverage_proven is true.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "default": []
+        },
+        "declared_start": {
+          "description": "Optional, nullable. Source-declared coverage bound; descriptive detail, not proof.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$"
+        },
+        "declared_end": {
+          "description": "Optional, nullable. Source-declared coverage bound; descriptive detail, not proof.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$"
+        },
+        "observed_first": {
+          "description": "Optional, nullable. Observed first record time; boundary evidence only.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$"
+        },
+        "observed_last": {
+          "description": "Optional, nullable. Observed last record time; boundary evidence only.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "scope_coverage_proven": { "const": true } },
+            "required": ["scope_coverage_proven"]
+          },
+          "then": {
+            "properties": { "basis_refs": { "minItems": 1 } },
+            "required": ["basis_refs"]
+          }
+        }
+      ]
+    }
+  }
+}
