@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install evidence-mcp first
+        # chat-audit-mcp declares evidence-mcp as a runtime dependency.
+        # Until evidence-mcp is published to PyPI, install it from this checkout first.
+        run: python -m pip install -e ./packages/evidence-mcp
       - name: Install project and development dependencies
         run: python -m pip install -e ".[dev]"
       - name: Run unit tests

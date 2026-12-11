@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "evidence-mcp"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Domain-neutral completeness assessments for evidence-oriented MCP tools"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,6 +16,18 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
+
+[tool.hatch.version]
+# Single source of truth: bump the version in src/evidence_mcp/__init__.py.
+path = "src/evidence_mcp/__init__.py"
+
+[project.optional-dependencies]
+dev = ["build>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/NickYangSX/chat-audit-mcp"
+Repository = "https://github.com/NickYangSX/chat-audit-mcp"
+Issues = "https://github.com/NickYangSX/chat-audit-mcp/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/evidence_mcp"]

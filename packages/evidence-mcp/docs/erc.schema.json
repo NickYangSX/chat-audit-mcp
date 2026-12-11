@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:chat-audit-mcp:erc:0.1.0",
+  "$id": "urn:evidence-mcp:erc:0.1.0",
   "title": "Evidence Requirement Contract protocol objects",
   "oneOf": [
     { "$ref": "#/$defs/EvidenceRequirement" },

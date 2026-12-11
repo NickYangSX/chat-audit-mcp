@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "packages" / "evidence-mcp" / "src"))
+sys.path.insert(0, str(ROOT / "src"))
 
 from evidence_mcp.erc import (  # noqa: E402
     COVERAGE_VERIFIED,

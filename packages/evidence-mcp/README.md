@@ -10,9 +10,9 @@ Install this as its own distribution from the monorepo root:
 python -m pip install ./packages/evidence-mcp
 ```
 
-The package is **not published to PyPI yet** (as of 2026-12-07 the name returns
-404), so install from this checkout. Installing by name becomes possible only
-after the owner publishes the distribution:
+The package is **not published to PyPI yet** (as of 2026-12-11 the name is still
+unpublished), so install from this checkout. Installing by name becomes possible
+only after the owner publishes the distribution:
 
 ```bash
 python -m pip install evidence-mcp   # only after publication; not live yet
@@ -25,8 +25,8 @@ The library has no runtime dependencies and performs no I/O. The caller
 provides evidence for five gates: source exhaustion, record errors, requested
 scope coverage, result pagination, and result caps. Unknown evidence must be
 treated as incomplete. See the repository's
-[`evidence-mcp-protocol.md`](../../docs/evidence-mcp-protocol.md) and
-[`evidence-mcp.schema.json`](../../docs/evidence-mcp.schema.json).
+[`evidence-mcp-protocol.md`](docs/evidence-mcp-protocol.md) and
+[`evidence-mcp.schema.json`](docs/evidence-mcp.schema.json).
 
 ## Minimal use
 
@@ -67,7 +67,7 @@ and judgment stages (`validate_evidence`, `run_judgment`), the conservative
 five-gate adapter (`adapt_completeness`) and the receipt layer
 (`build_receipt`, `verify_receipt`, `replay_judgment`). See the full contract in
 [`erc-p0-plan.md`](../../docs/erc-p0-plan.md) and the static
-[`erc.schema.json`](../../docs/erc.schema.json).
+[`erc.schema.json`](docs/erc.schema.json).
 
 ### Minimal judgment
 

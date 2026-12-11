@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — 2026-12-11 (protocolization, not a product release)
+
+Packaging split only. No MCP tool, prompt, verdict, parser, or signature logic
+changed. The goal is to make `evidence-mcp` independently publishable and
+citable as a protocol package, not to grow the user-facing product.
+
+- **Root wheel no longer vendors `evidence-mcp`.** `pyproject.toml` now builds
+  only `src/chat_audit_mcp` and declares `evidence-mcp>=0.1.0` as a runtime
+  dependency. `server.py`'s import is unchanged.
+- **`evidence-mcp` is now a self-contained release unit.** Version is dynamic
+  from `evidence_mcp/__init__.py` (`__version__ = "0.1.0"`); `project.urls` and
+  a `dev` extra were added. The static `erc.schema.json` `$id` moved from the
+  `chat-audit-mcp` namespace to `urn:evidence-mcp:erc:0.1.0` — done before
+  first publication, because changing it afterward would be a breaking change.
+- **Tests and protocol docs moved into the subpackage.** All 11 evidence/ERC
+  test files now live under `packages/evidence-mcp/tests/`; the cross-package
+  integration test `test_erc_real_data_slice.py` stays in the root `tests/`
+  as designed. Both schemas and `evidence-mcp-protocol.md` moved to
+  `packages/evidence-mcp/docs/`; README links were updated in both languages.
+- **CI split.** Added `evidence-mcp-tests.yml` and `evidence-mcp-publish.yml`
+  (tag `evidence-mcp-v*`). Root `tests.yml` and `publish.yml` install the
+  subpackage from the checkout first, since `pip install -e .` cannot resolve
+  the new dependency from PyPI before the subpackage is published.
+- **Maintenance-mode notice added** to the README status line in Chinese and
+  English: solo project, experimental, bug fixes only, no feature or SLA
+  promise. No capability was removed; this makes the support boundary explicit.
+
+**Publication order matters:** register `evidence-mcp` on PyPI (Trusted
+Publishing, workflow `evidence-mcp-publish.yml`), confirm the name is
+available, tag `evidence-mcp-v0.1.0`, then tag the root package. Until the
+subpackage is live, `pip install chat-audit-mcp` from PyPI will fail to
+resolve the new dependency — install both from a checkout instead.
+
+**Tests:** 99 passed in the subpackage suite; 358 passed in the root suite;
+subpackage wheel built cleanly (`evidence_mcp-0.1.0`, no main-package code).
+See [docs/test-records/evidence-mcp-standalone-decoupling-0.4.2.md](docs/test-records/evidence-mcp-standalone-decoupling-0.4.2.md).
+
 ## 0.4.1 — 2026-12-07
 
 Adds a configurable pre-parse size limit for whole-document JSON exports to

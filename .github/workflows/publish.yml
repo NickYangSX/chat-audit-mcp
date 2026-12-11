@@ -53,6 +53,9 @@ jobs:
 
       - name: Verify tests before publishing
         run: |
+          # evidence-mcp is a runtime dependency; install it from this checkout
+          # so pip does not try to resolve it from PyPI before it is published.
+          python -m pip install -e ./packages/evidence-mcp
           python -m pip install -e ".[dev]"
           python -m unittest discover tests
 

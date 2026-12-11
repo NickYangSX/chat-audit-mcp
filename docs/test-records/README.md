@@ -8,6 +8,7 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 
 | Date | Version | Theme | Result | Record |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | 0.4.1 (uncommitted) | evidence-mcp decoupling: subpackage-only wheel, tests/CI/docs split, main package declares dependency, maintenance-mode notice | **99 subpackage + 358 main passed** · wheel OK | [evidence-mcp-standalone-decoupling-0.4.2.md](evidence-mcp-standalone-decoupling-0.4.2.md) |
 | 2026-12-07 | 0.4.1 (uncommitted) | Configurable pre-parse size guard for Telegram/QQ whole-document JSON; boundary, configuration, discovery/query errors, and QQ JSONL/NDJSON exemption | **402 passed in 17.463s** on Python 3.15.2 | [source-file-size-limit-0.4.1.md](source-file-size-limit-0.4.1.md) |
 | 2026-12-07 | 0.4.0 baseline | Telegram large-export parsing benchmark: 1k–200k synthetic messages, peak memory 6.8–7.0x file size, linear; memory split 37% json.load tree / 63% full output list | **6 benchmark runs OK** · no parser code changed | [telegram-large-export-baseline.md](telegram-large-export-baseline.md) |
 | 2026-12-07 | 0.4.0 baseline | Real-data end-to-end slice: parser → fixed snapshot → Declaration/Evidence → judgment → receipt; traceability of coverage/query bases and source-claim-not-promoted-to-verified | **6 new tests OK** + slice exit 0; ERC layer 95 OK (full suite pending owner, expected 396) | [erc-real-data-slice-0.4.0.md](erc-real-data-slice-0.4.0.md) |
@@ -40,7 +41,11 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 
 ```bash
 python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1" "cryptography>=42"
+# evidence-mcp is a runtime dependency; install it from this checkout until published:
+python -m pip install -e ./packages/evidence-mcp
 python -m unittest discover tests
+# subpackage suite, from its own directory:
+cd packages/evidence-mcp && python -m unittest discover tests
 ```
 
 **Test harness口径 (gauge).** The official entry point is
