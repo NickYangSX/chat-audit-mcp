@@ -8,6 +8,7 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 
 | Date | Version | Theme | Result | Record |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | evidence-mcp 0.1.0 (uncommitted) | Stage 3.4–3.5: three reference adapters (chat / synthetic JSONL / synthetic email CSV) pass the public conformance suite; determinism + replay properties; dependency direction and wheel install smoke | **163 subpackage + 372 main passed** · wheel PASS 32/32, zero chat-audit leakage | [stage3-adapters-and-integration-0.1.0.md](stage3-adapters-and-integration-0.1.0.md) |
 | 2026-12-11 | 0.4.1 (uncommitted) | evidence-mcp decoupling: subpackage-only wheel, tests/CI/docs split, main package declares dependency, maintenance-mode notice | **99 subpackage + 358 main passed** · wheel OK | [evidence-mcp-standalone-decoupling-0.4.2.md](evidence-mcp-standalone-decoupling-0.4.2.md) |
 | 2026-12-07 | 0.4.1 (uncommitted) | Configurable pre-parse size guard for Telegram/QQ whole-document JSON; boundary, configuration, discovery/query errors, and QQ JSONL/NDJSON exemption | **402 passed in 17.463s** on Python 3.15.2 | [source-file-size-limit-0.4.1.md](source-file-size-limit-0.4.1.md) |
 | 2026-12-07 | 0.4.0 baseline | Telegram large-export parsing benchmark: 1k–200k synthetic messages, peak memory 6.8–7.0x file size, linear; memory split 37% json.load tree / 63% full output list | **6 benchmark runs OK** · no parser code changed | [telegram-large-export-baseline.md](telegram-large-export-baseline.md) |

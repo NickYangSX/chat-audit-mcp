@@ -119,14 +119,25 @@ cannot be rounded down to a passing value to make a report look clean.
 Negative tests in `tests/test_conformance.py` prove the suite rejects a missing
 method, a raising adapter, and a wrong return type — it is not a rubber stamp.
 
-## 6. What this standard does not do
+## 6. Reference implementations
 
-- It does not extract QQ / Telegram / JSONL / CSV adapters (that is stage 3.4).
+Three adapters in the main `chat-audit-mcp` package implement this standard and
+pass it verbatim: `ChatExportAdapter` (thin mapping of the existing chat pipeline
+facts), `EventJsonlAdapter` (synthetic structured log), and `EmailCsvAdapter`
+(synthetic CSV email export). They live in the source-specific package, import
+only the public `evidence_mcp` API, and are implementation examples — not part
+of the portable core. See `docs/test-records/stage3-adapters-and-integration-0.1.0.md`.
+
+## 7. What this standard does not do
+
 - It adds no runtime dependency and does not extend the MCP server.
 - It does not weaken the contract to accommodate any existing implementation.
 - It does not treat a structural pass as a semantic coverage proof.
+- It does not prove the source data itself is truthful; a receipt attests to
+  judgment/record consistency, not to the underlying export.
+- It does not yet cover cross-domain value (RAG / agent tool output) — stage 4.
 
-## 7. Full entry point
+## 8. Full entry point
 
 ```python
 from evidence_mcp.conformance import run_standard_suite

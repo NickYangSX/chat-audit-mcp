@@ -35,7 +35,8 @@ format. Third-party adapters should start from the portable
 [`evidence-bundle.schema.json`](docs/evidence-bundle.schema.json), then prove
 conformance against the public [`conformance.md`](docs/conformance.md) standard
 (`evidence_mcp.conformance`: 11-scenario matrix, metamorphic rules, adapter
-checks).
+checks). Worked examples that pass this standard live in the main package as
+`chat_audit_mcp.evidence_adapters` (chat / synthetic JSONL / synthetic email).
 
 ## Minimal use
 

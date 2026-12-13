@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — 2026-12-11 (stage 3.4–3.5 reference adapters + integration)
+
+Adds three reference adapters implementing the frozen conformance standard, and
+the stage 3.5 integration checks. No five-gate, ERC judgment, signature, or MCP
+logic changed.
+
+- **Three reference adapters** (`chat_audit_mcp.evidence_adapters`, main package;
+  public `evidence_mcp` API only): `ChatExportAdapter` (thin mapping of existing
+  scan/query facts, no parsing rewritten), `EventJsonlAdapter` (synthetic
+  structured log), `EmailCsvAdapter` (synthetic CSV email export). All three
+  pass `check_adapter_contract()` and `run_standard_suite()`. Source-specific
+  tests cover EOF, parse errors, confirmed cap, and boundary-not-covering-scope.
+- **Determinism/replay properties** made executable
+  (`packages/evidence-mcp/tests/test_determinism.py`): canonical digests ignore
+  evidence/field order, same input rebuilds the same receipt, version changes
+  alter the execution fingerprint only, verify stays separate from replay.
+  Existing three-digest receipt and controlled replay are unchanged.
+- **Stage 3.5 checks:** dependency direction verified (evidence-mcp zero reverse
+  dependency; main declares subpackage), wheel builds with 11 modules and no
+  chat-audit-mcp code, clean-target install runs the public suite 32/32 PASS
+  with zero chat-audit import.
+- **Docs:** new test record `stage3-adapters-and-integration-0.1.0.md` +
+  index entry.
+- **Tests:** subpackage 156 → 163 passed (+55 subtests); main 358 → 372 passed
+  (+71 subtests), no regression. Python 3.15.
+
 ## Unreleased — 2026-12-11 (stage 3.3 conformance standard)
 
 Adds a public, dependency-free conformance suite — the acceptance standard a
