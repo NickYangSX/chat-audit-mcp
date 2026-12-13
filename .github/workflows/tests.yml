@@ -26,5 +26,5 @@ jobs:
         run: python -m pip install -e ./packages/evidence-mcp
       - name: Install project and development dependencies
         run: python -m pip install -e ".[dev]"
-      - name: Run unit tests
-        run: python -m unittest discover tests
+      - name: Run tests
+        run: python -m pytest tests -q

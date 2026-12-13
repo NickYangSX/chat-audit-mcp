@@ -57,7 +57,7 @@ jobs:
           # so pip does not try to resolve it from PyPI before it is published.
           python -m pip install -e ./packages/evidence-mcp
           python -m pip install -e ".[dev]"
-          python -m unittest discover tests
+          python -m pytest tests -q
 
       - name: Build distributions
         run: python -m build

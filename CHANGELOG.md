@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 — 2026-12-13 (stage 3 complete + CI release fix)
+
+First release of the protocolized package layout: `chat-audit-mcp` 0.5.0 depends
+on the standalone `evidence-mcp` 0.1.0. Contains stages 3.1–3.5 (portable
+contract, conformance suite, three reference adapters) on top of the stage 2
+tri-state completeness fix. No five-gate, ERC judgment, signature, or MCP logic
+changed.
+
+- **CI fix**: all four workflows now run `python -m pytest tests -q` instead of
+  `unittest discover`, so the pytest-based contract/conformance/determinism
+  tests actually execute. Added `pytest` to both dev extras and `jsonschema` to
+  the `evidence-mcp` dev extra.
+- **Version**: main package bumped 0.4.1 → 0.5.0 to match the `v0.5.0` tag.
+
 ## Unreleased — 2026-12-11 (stage 3.4–3.5 reference adapters + integration)
 
 Adds three reference adapters implementing the frozen conformance standard, and

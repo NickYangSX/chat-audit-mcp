@@ -15,7 +15,7 @@ dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1", "cryptography>=42", "evidence
 path = "src/chat_audit_mcp/__init__.py"
 
 [project.optional-dependencies]
-dev = ["mcp[cli]>=2.0,<3.0"]
+dev = ["mcp[cli]>=2.0,<3.0", "pytest>=8.0"]
 
 [project.urls]
 Homepage = "https://github.com/NickYangSX/chat-audit-mcp"

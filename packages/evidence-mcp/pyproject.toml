@@ -22,7 +22,7 @@ classifiers = [
 path = "src/evidence_mcp/__init__.py"
 
 [project.optional-dependencies]
-dev = ["build>=1.0"]
+dev = ["build>=1.0", "pytest>=8.0", "jsonschema>=4.0"]
 
 [project.urls]
 Homepage = "https://github.com/NickYangSX/chat-audit-mcp"

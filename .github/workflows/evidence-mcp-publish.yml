@@ -61,7 +61,7 @@ jobs:
       - name: Verify tests before publishing
         run: |
           python -m pip install -e ".[dev]"
-          python -m unittest discover tests
+          python -m pytest tests -q
 
       - name: Build distributions
         run: python -m build
