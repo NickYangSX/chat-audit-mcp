@@ -33,7 +33,7 @@ DEFAULT_QUERY = "budget AND decision"
 
 
 def _parse_utc(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("timestamp must be timezone-aware")
     return parsed.astimezone(UTC)
@@ -114,6 +114,10 @@ class RagFts5Adapter:
     absence. ``ann_mode`` simulates approximate retrieval that cannot return
     an exact total match count (the cap state then stays unknown).
 
+    ``declared_range`` is the half-open timestamp interval the index declares
+    it covers. It must contain the full requested interval before the scope
+    gate can pass; a missing range leaves that gate unknown.
+
     ``source_manifest`` is the set of document ids the SOURCE side declares
     (an ingestion manifest; a watermark is the same idea with different
     units). It is compared against the ids actually present in the index, so
@@ -151,6 +155,12 @@ class RagFts5Adapter:
         query, namespace = _decode_filters(request.query_filters)
         start, end = request.start, request.end
         top_k = request.max_messages
+        declared_start = (
+            _parse_utc(self._declared_range[0]) if self._declared_range else None
+        )
+        declared_end = (
+            _parse_utc(self._declared_range[1]) if self._declared_range else None
+        )
 
         where = ["docs MATCH ?"]
         params: list[Any] = [query]
@@ -197,13 +207,19 @@ class RagFts5Adapter:
             manifest_missing = self._source_manifest - indexed_doc_ids
             source_exhausted = not manifest_missing
 
-        # Gate 3: the requested scope is provable only if the target namespace
-        # is actually indexed (or, for an all-namespace request, the whole
-        # declared set is indexed). Bounds alone never prove coverage.
+        # Gate 3: require both namespace coverage and a declared time range
+        # containing the entire half-open request. A known range mismatch is
+        # false; without a range, coverage is unknown rather than assumed.
         if namespace is None:
-            scope_ok = self._declared.issubset(self._indexed)
+            namespace_ok = self._declared.issubset(self._indexed)
         else:
-            scope_ok = namespace in self._indexed
+            namespace_ok = namespace in self._indexed
+        if not namespace_ok:
+            scope_ok: bool | None = False
+        elif declared_start is None or declared_end is None:
+            scope_ok = None
+        else:
+            scope_ok = declared_start <= start and end <= declared_end
 
         # Gates 4 & 5: Top-K truncation arithmetic from an observable count.
         results_exhausted, cap_has_more = _result_facts(
@@ -219,6 +235,11 @@ class RagFts5Adapter:
         ]
         if self._declared:
             refs.append(f"declared:{','.join(sorted(self._declared))}")
+        if declared_start is not None and declared_end is not None:
+            refs.append(
+                "declared-range:"
+                f"{_fmt_utc(declared_start)}..{_fmt_utc(declared_end)}"
+            )
         if matched_count is not None:
             refs.append(f"matched:{matched_count}")
         if namespace is not None:
@@ -242,8 +263,8 @@ class RagFts5Adapter:
             results_exhausted=results_exhausted,
             cap_has_more=cap_has_more,
             basis_refs=tuple(refs),
-            declared_start=_parse_utc(self._declared_range[0]) if self._declared_range else None,
-            declared_end=_parse_utc(self._declared_range[1]) if self._declared_range else None,
+            declared_start=declared_start,
+            declared_end=declared_end,
             observed_first=_parse_utc(observed_first) if observed_first else None,
             observed_last=_parse_utc(observed_last) if observed_last else None,
         )

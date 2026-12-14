@@ -26,7 +26,7 @@ gate facts honestly, EBC blocks the over-claim.**
 | --- | --- | --- |
 | `source_exhausted` | namespace level: every declared namespace indexed; document level: source-declared manifest (doc ids) reconciles with ids the index actually holds | namespace coverage alone proves nothing — no manifest ⇒ `None`; manifest lags index ⇒ `False` |
 | `record_errors` | document/chunk parse failures during ingestion | unknown stays `None`, never `0` |
-| `scope_coverage_proven` | requested namespace is in the built index; basis refs name the snapshot | bounds or empty results alone never prove it |
+| `scope_coverage_proven` | requested namespace is indexed and the declared timestamp range contains the full `[start, end)` request; basis refs name the snapshot and range | an out-of-range request is `False`; a missing declared range is `None` |
 | `results_exhausted` | matched count fits within Top-K | no exact count (ANN) ⇒ `None` |
 | `cap_has_more` | Top-K truncated a larger match set | no count ⇒ `None` (`result_limit_unknown`), not `False` |
 
@@ -66,6 +66,9 @@ needed — the cross-domain reuse is real, not a special case.
    even when the ERC layer is deliberately fed beautified inputs
    (`parse_errors=0`). The guard lives in the five-gate assessment, not in
    the caller's honesty.
+9. **Declared time range gates scope:** partial or out-of-range requests fail
+   the scope gate, and a missing declared range leaves it unknown. A zero-hit
+   request outside the index's declared range is judged `INDETERMINATE`.
 
 ## What this does NOT prove
 
@@ -86,7 +89,7 @@ needed — the cross-domain reuse is real, not a special case.
 pip install pytest hypothesis ruff
 pip install -e ./packages/evidence-mcp
 python -m pytest validation/rag-fts5/test_rag_fts5.py -q
-# 12 passed
+# 15 passed
 python -m ruff check validation/rag-fts5/
 ```
 

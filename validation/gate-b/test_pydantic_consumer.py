@@ -76,9 +76,7 @@ def test_consumer_parses_valid_wire_and_agrees_with_schema():
     assert env.bundle.source_exhausted is True
     assert env.bundle.record_errors == 0
     assert env.bundle.cap_has_more is False
-    assert env.bundle.basis_refs == ("snap:0:99",) or list(env.bundle.basis_refs) == [
-        "snap:0:99"
-    ]
+    assert list(env.bundle.basis_refs) == ["snap:0:99"]
 
 
 def test_consumer_roundtrip_through_json_text():
@@ -189,6 +187,58 @@ def test_missing_required_gate_rejected_by_both():
         jsonschema.validate(bad, SCHEMA)
     with pytest.raises(ValidationError):
         parse_wire(bad)
+
+
+def test_duplicate_basis_refs_rejected_by_both():
+    # scope_coverage_proven is False, so this is the schema's uniqueItems rule
+    # alone -- not the coverage-claim rule -- doing the rejecting.
+    bad = make_wire(scope_coverage_proven=False, basis_refs=("snap:0:99",))
+    bad["bundle"]["basis_refs"] = ["snap:0:99", "snap:0:99"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(bad, SCHEMA)
+    with pytest.raises(ValidationError):
+        parse_wire(bad)
+
+
+# Schema and consumer must agree on JSON *types*, not only on structure. A lax
+# consumer that turns 0 or "false" into False would accept a wire the contract
+# forbids and could collapse a malformed gate fact into a passing-looking value.
+_TYPE_MISMATCHES = [
+    ("bundle", "source_exhausted", "false"),
+    ("bundle", "source_exhausted", 0),
+    ("bundle", "source_exhausted", 1),
+    ("bundle", "cap_has_more", "yes"),
+    ("bundle", "results_exhausted", "on"),
+    ("bundle", "record_errors", "5"),
+    ("bundle", "record_errors", True),
+    ("request", "max_messages", "10"),
+]
+
+
+@pytest.mark.parametrize(("section", "field", "value"), _TYPE_MISMATCHES)
+def test_wrong_json_type_rejected_by_both(section, field, value):
+    bad = make_wire(scope_coverage_proven=False)
+    bad[section][field] = value
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(bad, SCHEMA)
+    with pytest.raises(ValidationError):
+        parse_wire(bad)
+
+
+def test_known_divergence_integral_float_is_fail_closed():
+    # Known, deliberate divergence: JSON Schema (draft 2020-12) treats 2.0 as an
+    # integer, the strict consumer rejects any float. The consumer is therefore
+    # slightly STRICTER than the schema on this one edge. It fails closed
+    # (rejects) rather than accepting something unproven, and the producer's
+    # to_dict() always emits integers, so real wires never carry a float here.
+    # If this edge ever matters for an implementer, it is a contract question
+    # ("is 2.0 a valid record_errors?") to raise -- not something to fix by
+    # loosening either side silently.
+    wire = make_wire(scope_coverage_proven=False, record_errors=2)
+    wire["bundle"]["record_errors"] = 2.0
+    jsonschema.validate(wire, SCHEMA)  # schema accepts
+    with pytest.raises(ValidationError):
+        parse_wire(wire)              # consumer rejects
 
 
 # --- 4. consumer independence & non-mutation -------------------------------

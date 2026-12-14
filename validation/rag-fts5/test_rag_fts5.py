@@ -58,16 +58,17 @@ SNAP = "fts5-snap-gate-a"
 
 
 def _utc(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def _request(*, top_k: int | None = None, query: str = "budget AND decision",
-             namespace: str | None = None) -> EvidenceRequest:
+             namespace: str | None = None, start_s: str = START_S,
+             end_s: str = END_S) -> EvidenceRequest:
     filters: tuple[str, ...] = (f"q:{query}",)
     if namespace is not None:
         filters += (f"namespace:{namespace}",)
     return EvidenceRequest(
-        start=_utc(START_S), end=_utc(END_S),
+        start=_utc(start_s), end=_utc(end_s),
         query_filters=filters, max_messages=top_k,
     )
 
@@ -87,12 +88,12 @@ def kb(tmp_path: Path):
 
 
 def _full_adapter(kb: Path, **overrides) -> RagFts5Adapter:
-    opts = dict(
-        snapshot_id=SNAP,
-        indexed_namespaces=("general", "eng"),
-        declared_namespaces=("general", "eng"),
-        declared_range=(START_S, END_S),
-    )
+    opts = {
+        "snapshot_id": SNAP,
+        "indexed_namespaces": ("general", "eng"),
+        "declared_namespaces": ("general", "eng"),
+        "declared_range": (START_S, END_S),
+    }
     opts.update(overrides)
     return RagFts5Adapter(kb, **opts)
 
@@ -201,6 +202,51 @@ def test_zero_hit_in_proven_scope_can_be_absent(kb: Path):
     assert overall is OverallStatus.SATISFIED, (
         "when evidence is genuinely sufficient, EBC permits the ABSENT claim"
     )
+
+
+def test_zero_hit_outside_declared_range_is_indeterminate(kb: Path):
+    """An indexed namespace cannot prove a miss outside its declared window."""
+    adapter = _full_adapter(
+        kb,
+        declared_range=("2026-01-10T00:00:00Z", "2026-01-20T00:00:00Z"),
+        source_manifest=_ALL_DOCS,
+    )
+    overall, bundle = _judge_absent(
+        adapter,
+        _request(
+            query="salary AND bonus AND nonexistenttoken",
+            start_s="2026-03-01T00:00:00Z",
+            end_s="2026-04-01T00:00:00Z",
+        ),
+        pagination=True,
+        parse_errors=0,
+    )
+    assert bundle.scope_coverage_proven is False
+    assert bundle.assess().complete_for_requested_scope is False
+    assert overall is OverallStatus.INDETERMINATE
+
+
+def test_declared_range_must_cover_entire_request(kb: Path):
+    """Partial overlap and a request starting at the exclusive end both fail."""
+    adapter = _full_adapter(
+        kb,
+        declared_range=("2026-01-10T00:00:00Z", "2026-01-20T00:00:00Z"),
+        source_manifest=_ALL_DOCS,
+    )
+    for start, end in (
+        ("2026-01-01T00:00:00Z", "2026-01-11T00:00:00Z"),
+        ("2026-01-20T00:00:00Z", "2026-01-21T00:00:00Z"),
+    ):
+        bundle = adapter.collect_evidence(_request(start_s=start, end_s=end))
+        assert bundle.scope_coverage_proven is False
+
+
+def test_missing_declared_range_leaves_scope_unknown(kb: Path):
+    """Namespace membership alone does not prove timestamp scope coverage."""
+    adapter = _full_adapter(kb, declared_range=None, source_manifest=_ALL_DOCS)
+    bundle = adapter.collect_evidence(_request(top_k=50))
+    assert bundle.scope_coverage_proven is None
+    assert bundle.assess().complete_for_requested_scope is False
 
 
 # --- 3b. Document-level index lag & unknown manifest -----------------------

@@ -22,12 +22,27 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # The timestamp shape is taken from the *public* schema's utcInstant definition
 # (docs/evidence-bundle.schema.json), not from evidence_mcp internals.
 _UTC = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z$"
 UtcInstant = Annotated[str, Field(pattern=_UTC)]
+
+# Every model is strict. Pydantic's default lax mode coerces "false" -> False,
+# 0 -> False, "5" -> 5 and "yes" -> True, while the public schema (JSON Schema
+# types boolean/integer) rejects those inputs. A lax consumer would therefore
+# accept wires the contract forbids and could silently collapse a malformed
+# gate fact into a passing-looking value. strict=True makes the consumer agree
+# with the schema on JSON types.
+_CONSUMER_CONFIG = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+def _unique(values: list[str]) -> list[str]:
+    """Mirror the schema's ``uniqueItems: true`` on basis_refs."""
+    if len(set(values)) != len(values):
+        raise ValueError("basis_refs must be unique")
+    return values
 
 # required-and-nullable: the field must be present, and null means "unknown",
 # which is distinct from false / 0. Pydantic's `T | None` with the field present
@@ -38,7 +53,7 @@ NullableBool = bool | None
 class ConsumerRequest(BaseModel):
     """Consumer-side view of the wire request, defined from public JSON only."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = _CONSUMER_CONFIG
 
     start: UtcInstant
     end: UtcInstant
@@ -56,7 +71,7 @@ class ConsumerBundle(BaseModel):
     requires at least one basis_ref.
     """
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = _CONSUMER_CONFIG
 
     source_exhausted: NullableBool
     record_errors: Annotated[int | None, Field(ge=0)]
@@ -71,6 +86,11 @@ class ConsumerBundle(BaseModel):
     observed_first: UtcInstant | None = None
     observed_last: UtcInstant | None = None
 
+    @field_validator("basis_refs")
+    @classmethod
+    def _basis_refs_unique(cls, value: list[str]) -> list[str]:
+        return _unique(value)
+
     @model_validator(mode="after")
     def _coverage_claim_needs_refs(self) -> ConsumerBundle:
         # Mirrors the schema's allOf/if/then. No evidence_mcp code involved.
@@ -84,7 +104,7 @@ class ConsumerBundle(BaseModel):
 class ConsumerEnvelope(BaseModel):
     """Top-level wire envelope: {\"request\": ..., \"bundle\": ...}."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = _CONSUMER_CONFIG
 
     request: ConsumerRequest
     bundle: ConsumerBundle
