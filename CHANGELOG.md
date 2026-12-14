@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.1 — 2026-12-14 (documentation version sync)
+
+Documentation-only patch. No five-gate, ERC judgment, signature, or MCP logic
+changed; the published `evidence-mcp` dependency stays at `>=0.1.0`.
+
+- **Version**: bumped 0.5.0 → 0.5.1. The README's two version markers were stale
+  at 0.4.1 (never synced during the 0.5.0 release) and are now aligned with the
+  real package version. `src/chat_audit_mcp/__init__.py` remains the single
+  source of truth read by hatch and every module.
+- **Docs**: refreshed the `evidence-mcp` README PyPI note (was "not published
+  yet", now states 0.1.0 is live) so public readers can `pip install` correctly.
+- **Stage 4 note**: validation work (Gate A RAG FTS5 adapter, Gate B preparation)
+  lives under `validation/` and is not part of either published package.
+
 ## 0.5.0 — 2026-12-13 (stage 3 complete + CI release fix)
 
 First release of the protocolized package layout: `chat-audit-mcp` 0.5.0 depends

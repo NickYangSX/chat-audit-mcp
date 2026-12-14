@@ -10,12 +10,16 @@ Install this as its own distribution from the monorepo root:
 python -m pip install ./packages/evidence-mcp
 ```
 
-The package is **not published to PyPI yet** (as of 2026-12-11 the name is still
-unpublished), so install from this checkout. Installing by name becomes possible
-only after the owner publishes the distribution:
+The package is published on PyPI as `evidence-mcp` (version 0.1.0):
 
 ```bash
-python -m pip install evidence-mcp   # only after publication; not live yet
+python -m pip install evidence-mcp
+```
+
+For development from a checkout, install the local path instead:
+
+```bash
+python -m pip install ./packages/evidence-mcp
 ```
 
 Building and installing the wheel from a clean environment is verified — see
