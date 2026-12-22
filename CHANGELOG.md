@@ -18,6 +18,11 @@ changed; no version bump or release tag.
   statements and the 2026-12-11 test counts with the current gauge explanation
   and a pointer to the test-record index. Historical records are unchanged.
 - **Badge**: fixed a full-width `？` in the M8ven badge URL.
+- **Status line (zh + en)**: replaced the outdated "experimental scaffold" label
+  with "maintenance mode, public protocol validation", clarifying that
+  `evidence-mcp 0.1.0` is a published protocol and `chat-audit-mcp 0.5.1` is
+  its reference adapter awaiting external independent implementation (Stage 4
+  Gate B). The solo / no-SLA / local-read-only boundary statements are kept.
 
 ## 0.5.1 — 2026-12-14 (documentation version sync)
 

@@ -5,7 +5,7 @@
 
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
 
-> **当前状态：实验性脚手架 / 维护模式。**本项目由个人独立维护（solo），只修复关键 bug 与协议升级，不承诺新功能、不承诺响应时间、不提供 SLA。当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
+> **当前状态：维护模式 · 协议公开验证期。**本项目由个人独立维护（solo），只修复关键 bug 与协议升级，不承诺新功能、不承诺响应时间、不提供 SLA。`evidence-mcp 0.1.0` 是已发布的通用完整性协议，`chat-audit-mcp 0.5.1` 是其参考适配器；协议正在等待外部独立实现者验证（Stage 4 Gate B）。当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
 > 当前版本：`0.5.1`。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
@@ -550,7 +550,7 @@ MIT. See [LICENSE](LICENSE).
 
 **An auditable chat retrieval MCP for general-purpose agents.** It turns user-exported chat files into normalized, time-bounded messages with source metadata and explicit completeness evidence. It currently supports QQ CSV/JSON/JSONL exports and Telegram Desktop JSON exports, including multiple conversations in one Telegram export.
 
-> **Status: experimental scaffold, maintenance mode.** This is a solo-maintained project. Bug fixes may land, but new features are not promised, and there is no SLA. This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
+> **Status: maintenance mode, public protocol validation.** This is a solo-maintained project. Bug fixes and protocol updates may land, but new features are not promised, and there is no SLA. `evidence-mcp 0.1.0` is a published reusable completeness protocol and `chat-audit-mcp 0.5.1` is its reference adapter; the protocol is awaiting validation by an external independent implementer (Stage 4 Gate B). This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 >
 > Current version: `0.5.1`. See the [CHANGELOG](CHANGELOG.md).
 
