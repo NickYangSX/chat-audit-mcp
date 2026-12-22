@@ -1,6 +1,6 @@
 # chat-audit-mcp
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme？v=2) [![PyPI version](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/)
+[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![PyPI version](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 
 **面向通用 Agent 的可审计聊天检索 MCP。**给 Agent 查询聊天记录时，同时提供消息来源、请求边界和完整性证据。当前支持用户导出的 QQ CSV/JSON/JSONL，以及 Telegram Desktop JSON；一个 Telegram 全量导出文件可包含多个可独立查询的会话。
@@ -100,7 +100,7 @@ chat-audit-mcp/
 python -m venv .venv
 ```
 
-**方式 A：从 PyPI 安装**（推荐，发布后可用）：
+**方式 A：从 PyPI 安装**（推荐）：
 
 macOS/Linux：
 
@@ -114,9 +114,9 @@ Windows PowerShell：
 ./.venv/Scripts/python.exe -m pip install chat-audit-mcp
 ```
 
-**方式 B：从源码安装**（开发或未发布时使用）：
+**方式 B：从源码安装**（开发或从本地检出安装时使用）：
 
-`evidence-mcp` 是运行时依赖，尚未发布到 PyPI；从源码安装时需先装子包：
+`evidence-mcp 0.1.0` 已发布到 PyPI，方式 A 会自动安装它。仅当你需要从本地检出安装或开发子包时，才需先装本地子包：
 
 macOS/Linux：
 
@@ -207,7 +207,7 @@ Agent 可以先调用 `list_allowed_chats` 确认会话，再调用 `get_message
 
 ### 第 1 步：建虚拟环境并安装
 
-在项目根目录打开终端，依次执行（`evidence-mcp` 是运行时依赖且尚未发布，先装本地子包）：
+在项目根目录打开终端，依次执行（从源码安装时，`evidence-mcp` 是运行时依赖，先装本地子包）：
 
 ```bash
 python -m venv .venv
@@ -501,13 +501,19 @@ QQ JSONL/NDJSON 使用逐行解析和纯 Python 内存字节偏移索引。构�
 
 ### 通用完整性库
 
-`evidence-mcp` 把完整性判定提取为可独立安装的 Python 包：
+`evidence-mcp` 已独立发布到 PyPI（0.1.0），把完整性判定提取为零运行时依赖的 Python 包：
 
 ```bash
-python -m pip install ./packages/evidence-mcp
+python -m pip install evidence-mcp
 ```
 
-邮件、会议记录、发票、日志等 MCP 适配器可以将来源信息映射到同一组完整性门槛。协议和 JSON Schema 位于 [packages/evidence-mcp/docs/evidence-mcp-protocol.md](packages/evidence-mcp/docs/evidence-mcp-protocol.md) 与 [packages/evidence-mcp/docs/evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json)。发布到 PyPI 前需确认包名可用。
+它包含三层能力，聊天、邮件、会议记录、发票、日志等 MCP 适配器均可复用：
+
+- **五闸门完整性判定**：`assess_completeness()` 对来源耗尽、记录错误、范围覆盖、结果分页与结果上限做保守判定；未知一律视为未证明。
+- **ERC P0 判断引擎**（`evidence_mcp.erc`）：`EXISTS` / `ABSENT` 不对称、unknown 永不被升级为 verified、三摘要收据（输入 / 执行指纹 / 收据）以及 `verify_receipt()` 与 `replay_judgment()` 分离。
+- **便携适配器契约与一致性标准**：`EvidenceRequest` / `EvidenceBundle` / `EvidenceAdapter` 协议，加上 `evidence_mcp.conformance`（11 场景矩阵、三态不变式与适配器校验），可由第三方在不依赖 `chat-audit-mcp` 的前提下实现。
+
+协议与文档见 [SPEC.md](packages/evidence-mcp/docs/SPEC.md)、[便携契约](packages/evidence-mcp/docs/contract.md)、[一致性标准](packages/evidence-mcp/docs/conformance.md)、[接口说明](packages/evidence-mcp/docs/evidence-mcp-protocol.md)；JSON Schema 见 [evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json) 与 [evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json)。已通过一致性标准的三个参考适配器位于主包 `chat_audit_mcp.evidence_adapters`（聊天导出 / 合成 JSONL / 合成邮件 CSV）。
 
 ### 当前范围
 
@@ -521,19 +527,18 @@ python -m pip install ./packages/evidence-mcp
 
 ## 开发与测试
 
-标准库测试，无需安装 pytest（先装运行时依赖）。`evidence-mcp` 是主包的运行时依赖；在它发布到 PyPI 之前，需要从本仓库先装子包，再装主包：
+CI 使用 `pytest` 作为正式测试入口（契约、一致性与确定性测试均在 pytest 下执行）。`evidence-mcp` 已发布到 PyPI，安装主包时会自动带出；从本地检出开发时：
 
 ```bash
-python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1" "cryptography>=42"
 python -m pip install -e ./packages/evidence-mcp
-python -m pip install -e .
-python -m unittest discover tests
-cd packages/evidence-mcp && python -m unittest discover tests
+python -m pip install -e ".[dev]"
+python -m pytest tests -q
+cd packages/evidence-mcp && python -m pytest tests -q
 ```
 
-**当前状态：主包 358 passed + 子包 99 passed**（2026-12-11，解耦后本地实测；两套测试各自独立运行）。其中包含信任闸门负向/诚实回归测试（契约不变量 I1–I11）、带外确认证明链、多源画像、解析器一致性、ERC 判定与收据，以及双语不可删断言、真子进程 stdio 握手和软启动测试。测试记录、覆盖矩阵与未经编辑的原始输出见[测试记录索引](docs/test-records/README.md)与[本次解耦记录](docs/test-records/evidence-mcp-standalone-decoupling-0.4.2.md)。
+若只需跑标准库 `unittest` 口径，也可以执行 `python -m unittest discover tests`（两套口径的测试数量不可直接比较）。测试集合包含信任闸门负向/诚实回归测试（契约不变量 I1–I11）、带外确认证明链、多源画像、解析器一致性、ERC 判定与收据，以及双语不可删断言、真子进程 stdio 握手和软启动测试。
 
-跑测试用 `python -m unittest discover tests`（标准库入口）。仓库里若残留 `__pycache__/*.pyc` 不必理会，它们是历史 pytest 运行产物，不是另一套测试口径。
+最新测试结果与未经编辑的原始输出见[测试记录索引](docs/test-records/README.md)（截至 2026-12-14：主包 358 passed、子包 102 passed、Stage 4 validation 35 passed）。`validation/` 下的 Stage 4 协议验证不属于任何发布包，需另装 `pytest hypothesis pydantic jsonschema` 后运行 `python -m pytest validation/ -q`。
 
 合成测试夹具覆盖 QQ CSV/JSON/JSONL、Telegram JSON 自动识别与多会话、歧义格式、截断文件、坏行、重复 ID、按会话的时间覆盖不足、分页续读和结果截断。
 
@@ -640,7 +645,7 @@ Python 3.11 or newer is required. Create a virtual environment first:
 python -m venv .venv
 ```
 
-**Option A: install from PyPI** (recommended once published):
+**Option A: install from PyPI** (recommended):
 
 macOS/Linux:
 
@@ -654,9 +659,9 @@ Windows PowerShell:
 ./.venv/Scripts/python.exe -m pip install chat-audit-mcp
 ```
 
-**Option B: install from source** (development, or before publication):
+**Option B: install from source** (development or source install):
 
-`evidence-mcp` is a runtime dependency and is not on PyPI yet; install the subpackage from this checkout first:
+`evidence-mcp 0.1.0` is published on PyPI and installed automatically by Option A. Install the subpackage from this checkout first only when developing or installing from a local checkout:
 
 macOS/Linux:
 
@@ -749,7 +754,7 @@ A step-by-step guide for first-time MCP users: from zero to a successful first q
 
 #### Step 1: Create a virtual environment and install
 
-In the project root, run (`evidence-mcp` is a runtime dependency and is not on PyPI yet, so install the local subpackage first):
+In the project root, run (for a source install, `evidence-mcp` is a runtime dependency, so install the local subpackage first):
 
 ```bash
 python -m venv .venv
@@ -1044,13 +1049,19 @@ Audit logs go to stderr and record query boundaries, result counts, status and t
 
 ### Reusable completeness library
 
-`evidence-mcp` extracts the completeness checks into a separately installable Python package:
+`evidence-mcp` is published on PyPI (0.1.0) as a standalone, zero-runtime-dependency Python package:
 
 ```bash
-python -m pip install ./packages/evidence-mcp
+python -m pip install evidence-mcp
 ```
 
-MCP adapters for email, meeting records, invoices, logs and other sources can map their provenance to the same completeness gates. The protocol and JSON Schema live in [packages/evidence-mcp/docs/evidence-mcp-protocol.md](packages/evidence-mcp/docs/evidence-mcp-protocol.md) and [packages/evidence-mcp/docs/evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json). Confirm the package name is available before publishing to PyPI.
+It provides three layers reusable by chat, email, meeting, invoice, log and other MCP adapters:
+
+- **Five-gate completeness assessment**: `assess_completeness()` conservatively evaluates source exhaustion, record errors, scope coverage, result pagination and result caps; unknown evidence is never treated as proof.
+- **ERC P0 judgment engine** (`evidence_mcp.erc`): `EXISTS` / `ABSENT` asymmetry, unknown never upgraded to verified, three-digest receipts (input / execution fingerprint / receipt), and separate `verify_receipt()` / `replay_judgment()` APIs.
+- **Portable adapter contract and conformance standard**: `EvidenceRequest` / `EvidenceBundle` / `EvidenceAdapter` protocol plus `evidence_mcp.conformance` (11-scenario matrix, metamorphic rules, adapter checks), implementable by third parties without importing `chat-audit-mcp`.
+
+Specs and guides: [SPEC.md](packages/evidence-mcp/docs/SPEC.md), [portable contract](packages/evidence-mcp/docs/contract.md), [conformance standard](packages/evidence-mcp/docs/conformance.md), [interface guide](packages/evidence-mcp/docs/evidence-mcp-protocol.md). Schemas: [evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json) and [evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json). Three worked reference adapters that pass the standard live in the main package as `chat_audit_mcp.evidence_adapters` (chat / synthetic JSONL / synthetic email CSV).
 
 ### Current scope
 
@@ -1064,19 +1075,18 @@ MCP adapters for email, meeting records, invoices, logs and other sources can ma
 
 ## Development and tests
 
-Standard-library tests, no pytest required (install the runtime dependencies first). `evidence-mcp` is a runtime dependency of the main package; until it is published to PyPI, install the subpackage from this checkout before the main package:
+CI uses `pytest` as the official test entry point (contract, conformance and determinism tests execute under pytest). `evidence-mcp` is published on PyPI and installed automatically with the main package; for a local checkout:
 
 ```bash
-python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1" "cryptography>=42"
 python -m pip install -e ./packages/evidence-mcp
-python -m pip install -e .
-python -m unittest discover tests
-cd packages/evidence-mcp && python -m unittest discover tests
+python -m pip install -e ".[dev]"
+python -m pytest tests -q
+cd packages/evidence-mcp && python -m pytest tests -q
 ```
 
-**Current: 358 passed (main) + 99 passed (subpackage)** (2026-12-11, local run after the decoupling; both suites run independently). Coverage includes trust-gate negative/honesty regressions (contract invariants I1–I11), out-of-band confirmation proof chain, multi-source profiling, parser conformance, ERC judgment and receipts, plus the bilingual anti-deletion assertion, real subprocess stdio handshake and soft-start tests. Test records, coverage matrix and unedited raw output: [test-record index](docs/test-records/README.md) and [the decoupling record](docs/test-records/evidence-mcp-standalone-decoupling-0.4.2.md).
+The standard-library `python -m unittest discover tests` entry also works; the two gauges are not directly comparable. Coverage includes trust-gate negative/honesty regressions (contract invariants I1–I11), out-of-band confirmation proof chain, multi-source profiling, parser conformance, ERC judgment and receipts, plus the bilingual anti-deletion assertion, real subprocess stdio handshake and soft-start tests.
 
-Run tests with `python -m unittest discover tests` (the standard-library entry). Leftover `__pycache__/*.pyc` in the repo is historical pytest output, not a second test suite.
+Latest results and unedited raw output: [test-record index](docs/test-records/README.md) (as of 2026-12-14: 358 passed main, 102 passed subpackage, 35 passed Stage 4 validation). Stage 4 validation under `validation/` is not part of either published package; install `pytest hypothesis pydantic jsonschema` and run `python -m pytest validation/ -q` to exercise it.
 
 Synthetic fixtures cover QQ CSV/JSON/JSONL, Telegram JSON auto-detection and multi-conversation, ambiguous formats, truncated files, bad rows, duplicate IDs, per-conversation insufficient time coverage, paged continuation and result truncation.
 

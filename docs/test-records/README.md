@@ -45,20 +45,20 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 ## How to reproduce the current state
 
 ```bash
-python -m pip install "mcp>=2.0,<3.0" "tzdata>=2024.1" "cryptography>=42"
-# evidence-mcp is a runtime dependency; install it from this checkout until published:
+# evidence-mcp 0.1.0 and chat-audit-mcp 0.5.1 are published on PyPI:
 python -m pip install -e ./packages/evidence-mcp
-python -m unittest discover tests
+python -m pip install -e ".[dev]"
+python -m pytest tests -q
 # subpackage suite, from its own directory:
-cd packages/evidence-mcp && python -m unittest discover tests
+cd packages/evidence-mcp && python -m pytest tests -q
 ```
 
-**Test harness口径 (gauge).** The official entry point is
-`python -m unittest discover tests`; `pyproject.toml` declares no pytest
-dependency. `*-pytest-*.pyc` files under `tests/__pycache__` are bytecode
-caches left by an external pytest run and are **not** part of the baseline.
-Every "N passed" in these records is the unittest-discover result; it is not
-comparable to pytest's "N passed + M subtests".
+**Test harness口径 (gauge).** Since 0.5.0 all four CI workflows run
+`python -m pytest tests -q`, and `pytest>=8.0` is declared in the `dev` extra.
+Records up to 2026-12-11 were measured with `python -m unittest discover tests`
+and report plain test counts; Stage 3 (2026-12-11) and Stage 4 (2026-12-14)
+records use pytest and may report "N passed + M subtests". The two gauges are
+not directly comparable, so always read the command alongside the count.
 
 ## What these records do and do not prove
 

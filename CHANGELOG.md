@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — 2026-12-22 (documentation sync)
+
+Documentation-only patch. No five-gate, ERC judgment, signature, or MCP logic
+changed; no version bump or release tag.
+
+- **README (zh + en)**: removed stale claims that `evidence-mcp` was unpublished
+  and that source installs must always install the local subpackage first.
+  `evidence-mcp 0.1.0` and `chat-audit-mcp 0.5.1` are both on PyPI; Option A now
+  says "recommended" and Option B is scoped to development / local checkouts.
+  Updated the "reusable completeness library" section to describe ERC P0, the
+  portable adapter contract, the conformance standard, and the three reference
+  adapters, with links to their public docs and schemas.
+- **Tests docs (README zh + en, test-record index)**: aligned with 0.5.0 CI,
+  which uses `python -m pytest tests -q` and declares `pytest>=8.0` in the dev
+  extra. Replaced the stale "no pytest required" / "historical pytest output"
+  statements and the 2026-12-11 test counts with the current gauge explanation
+  and a pointer to the test-record index. Historical records are unchanged.
+- **Badge**: fixed a full-width `？` in the M8ven badge URL.
+
 ## 0.5.1 — 2026-12-14 (documentation version sync)
 
 Documentation-only patch. No five-gate, ERC judgment, signature, or MCP logic
