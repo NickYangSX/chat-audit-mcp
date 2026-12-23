@@ -23,6 +23,10 @@ changed; no version bump or release tag.
   `evidence-mcp 0.1.0` is a published protocol and `chat-audit-mcp 0.5.1` is
   its reference adapter awaiting external independent implementation (Stage 4
   Gate B). The solo / no-SLA / local-read-only boundary statements are kept.
+- **README (zh + en)**: added a "Participating in protocol validation (Stage 4
+  Gate B)" entry point with links to the independent-implementer task package
+  and the four public documents, so external implementers can find the contract
+  without reading this repository's source.
 
 ## 0.5.1 — 2026-12-14 (documentation version sync)
 

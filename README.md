@@ -515,6 +515,10 @@ python -m pip install evidence-mcp
 
 协议与文档见 [SPEC.md](packages/evidence-mcp/docs/SPEC.md)、[便携契约](packages/evidence-mcp/docs/contract.md)、[一致性标准](packages/evidence-mcp/docs/conformance.md)、[接口说明](packages/evidence-mcp/docs/evidence-mcp-protocol.md)；JSON Schema 见 [evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json) 与 [evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json)。已通过一致性标准的三个参考适配器位于主包 `chat_audit_mcp.evidence_adapters`（聊天导出 / 合成 JSONL / 合成邮件 CSV）。
 
+#### 参与协议验证（Stage 4 Gate B）
+
+协议目前仍在公开验证期：邀请**从未看过本仓库**的第三方，仅凭公开文档实现一个 `EvidenceAdapter`，再用 `run_standard_suite` 检验契约是否自洽。任务说明与验收清单见[独立实现者任务包](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)（只给规格、不给答案）；所需公开文档为[便携契约](packages/evidence-mcp/docs/contract.md)、[一致性标准](packages/evidence-mcp/docs/conformance.md)、[evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json) 与 [evidence-mcp README](packages/evidence-mcp/README.md)。文档中的任何歧义都是有效发现，欢迎据此提出 issue。`validation/` 不属于任何发布包。
+
 ### 当前范围
 
 - 当前服务进程使用一个配置文件；Telegram Desktop 全量导出可以发现并查询其中多个会话。QQ 导出仍按配置的单个本地会话 ID 处理。
@@ -1062,6 +1066,10 @@ It provides three layers reusable by chat, email, meeting, invoice, log and othe
 - **Portable adapter contract and conformance standard**: `EvidenceRequest` / `EvidenceBundle` / `EvidenceAdapter` protocol plus `evidence_mcp.conformance` (11-scenario matrix, metamorphic rules, adapter checks), implementable by third parties without importing `chat-audit-mcp`.
 
 Specs and guides: [SPEC.md](packages/evidence-mcp/docs/SPEC.md), [portable contract](packages/evidence-mcp/docs/contract.md), [conformance standard](packages/evidence-mcp/docs/conformance.md), [interface guide](packages/evidence-mcp/docs/evidence-mcp-protocol.md). Schemas: [evidence-mcp.schema.json](packages/evidence-mcp/docs/evidence-mcp.schema.json) and [evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json). Three worked reference adapters that pass the standard live in the main package as `chat_audit_mcp.evidence_adapters` (chat / synthetic JSONL / synthetic email CSV).
+
+#### Participating in protocol validation (Stage 4 Gate B)
+
+The protocol is still in public validation: third parties who have **never seen this repository** are invited to implement an `EvidenceAdapter` using only the public documents, then run `run_standard_suite` to test whether the contract stands on its own. See the [independent implementer task package](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) (specifications only, no answers). Required public documents: [portable contract](packages/evidence-mcp/docs/contract.md), [conformance standard](packages/evidence-mcp/docs/conformance.md), [evidence-bundle.schema.json](packages/evidence-mcp/docs/evidence-bundle.schema.json), and the [evidence-mcp README](packages/evidence-mcp/README.md). Any ambiguity in those documents is a finding — please open an issue. `validation/` is not part of either published package.
 
 ### Current scope
 
