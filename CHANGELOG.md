@@ -7,8 +7,10 @@ changed; no version bump or release tag.
 
 - **README (zh + en)**: removed stale claims that `evidence-mcp` was unpublished
   and that source installs must always install the local subpackage first.
-  `evidence-mcp 0.1.0` and `chat-audit-mcp 0.5.1` are both on PyPI; Option A now
-  says "recommended" and Option B is scoped to development / local checkouts.
+  `evidence-mcp 0.1.0` and `chat-audit-mcp 0.5.0` are both on PyPI (source
+  checkout is at 0.5.1, a documentation-only sync that was not tagged or
+  released); Option A now says "recommended" and Option B is scoped to
+  development / local checkouts.
   Updated the "reusable completeness library" section to describe ERC P0, the
   portable adapter contract, the conformance standard, and the three reference
   adapters, with links to their public docs and schemas.
@@ -27,6 +29,9 @@ changed; no version bump or release tag.
   Gate B)" entry point with links to the independent-implementer task package
   and the four public documents, so external implementers can find the contract
   without reading this repository's source.
+- **Version accuracy (README zh + en, CHANGELOG, test-record index)**: corrected
+  the claim that `0.5.1` was published on PyPI. Latest PyPI release is `0.5.0`;
+  `0.5.1` is a documentation-only source version with no version tag or release.
 
 ## 0.5.1 — 2026-12-14 (documentation version sync)
 

@@ -45,7 +45,7 @@ Raw runner output (when saved) lives under [`raw/`](raw/).
 ## How to reproduce the current state
 
 ```bash
-# evidence-mcp 0.1.0 and chat-audit-mcp 0.5.1 are published on PyPI:
+# evidence-mcp 0.1.0 and chat-audit-mcp 0.5.0 are published on PyPI (source: 0.5.1, unreleased):
 python -m pip install -e ./packages/evidence-mcp
 python -m pip install -e ".[dev]"
 python -m pytest tests -q
