@@ -1,19 +1,18 @@
 # Changelog
 
-## Unreleased — 2026-12-22 (documentation sync)
+## 0.5.1 — 2026-12-24 (documentation sync and PyPI release)
 
-Documentation-only patch. No five-gate, ERC judgment, signature, or MCP logic
-changed; no version bump or release tag.
+Documentation-only release. No five-gate, ERC judgment, signature, or MCP logic
+changed. `evidence-mcp 0.1.0` and `chat-audit-mcp 0.5.1` are both published on
+PyPI; tag `v0.5.1` and the GitHub Release were published on 2026-12-24.
 
 - **README (zh + en)**: removed stale claims that `evidence-mcp` was unpublished
   and that source installs must always install the local subpackage first.
-  `evidence-mcp 0.1.0` and `chat-audit-mcp 0.5.0` are both on PyPI (source
-  checkout is at 0.5.1, a documentation-only sync that was not tagged or
-  released); Option A now says "recommended" and Option B is scoped to
-  development / local checkouts.
-  Updated the "reusable completeness library" section to describe ERC P0, the
-  portable adapter contract, the conformance standard, and the three reference
-  adapters, with links to their public docs and schemas.
+  Option A ("install from PyPI") is recommended and Option B is scoped to
+  development / local checkouts. Updated the "reusable completeness library"
+  section to describe ERC P0, the portable adapter contract, the conformance
+  standard, and the three reference adapters, with links to their public docs
+  and schemas.
 - **Tests docs (README zh + en, test-record index)**: aligned with 0.5.0 CI,
   which uses `python -m pytest tests -q` and declares `pytest>=8.0` in the dev
   extra. Replaced the stale "no pytest required" / "historical pytest output"
@@ -29,21 +28,12 @@ changed; no version bump or release tag.
   Gate B)" entry point with links to the independent-implementer task package
   and the four public documents, so external implementers can find the contract
   without reading this repository's source.
-- **Version accuracy (README zh + en, CHANGELOG, test-record index)**: corrected
-  the claim that `0.5.1` was published on PyPI. Latest PyPI release is `0.5.0`;
-  `0.5.1` is a documentation-only source version with no version tag or release.
-
-## 0.5.1 — 2026-12-14 (documentation version sync)
-
-Documentation-only patch. No five-gate, ERC judgment, signature, or MCP logic
-changed; the published `evidence-mcp` dependency stays at `>=0.1.0`.
-
-- **Version**: bumped 0.5.0 → 0.5.1. The README's two version markers were stale
-  at 0.4.1 (never synced during the 0.5.0 release) and are now aligned with the
-  real package version. `src/chat_audit_mcp/__init__.py` remains the single
-  source of truth read by hatch and every module.
-- **Docs**: refreshed the `evidence-mcp` README PyPI note (was "not published
-  yet", now states 0.1.0 is live) so public readers can `pip install` correctly.
+- **Version markers (README zh + en, test-record index)**: aligned with the
+  released `0.5.1`; `src/chat_audit_mcp/__init__.py` remains the single source
+  of truth read by hatch and every module.
+- **2026-12-14 initial doc sync**: bumped 0.5.0 → 0.5.1 after the README's two
+  version markers were found stale at 0.4.1; refreshed the `evidence-mcp`
+  README PyPI note (was "not published yet", now states 0.1.0 is live).
 - **Stage 4 note**: validation work (Gate A RAG FTS5 adapter, Gate B preparation)
   lives under `validation/` and is not part of either published package.
 

@@ -7,7 +7,7 @@
 
 > **当前状态：维护模式 · 协议公开验证期。**本项目由个人独立维护（solo），只修复关键 bug 与协议升级，不承诺新功能、不承诺响应时间、不提供 SLA。`evidence-mcp 0.1.0` 是已发布的通用完整性协议，`chat-audit-mcp 0.5.1` 是其参考适配器；协议正在等待外部独立实现者验证（Stage 4 Gate B）。当前版本没有 QQ、微信、钉钉或企业微信官方 API 连接器。插件只解析配置的本地文件；不解密、不读取客户端数据库或内存，也不处理 `.bak` 文件。
 >
-> 当前版本：`0.5.1`（源码 / 文档同步；PyPI 最新版本为 `0.5.0`，`0.5.1` 未发版）。更新内容见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：`0.5.1`（已发布到 PyPI）。更新内容见 [CHANGELOG](CHANGELOG.md)。
 
 [English version](#english-version) · [快速开始](#5-分钟开始) · [新手第一次配置](#新手第一次配置教程) · [两条路径](#两条路径务必分清) · [隐私政策](PRIVACY.md) · [变更记录](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -556,7 +556,7 @@ MIT. See [LICENSE](LICENSE).
 
 > **Status: maintenance mode, public protocol validation.** This is a solo-maintained project. Bug fixes and protocol updates may land, but new features are not promised, and there is no SLA. `evidence-mcp 0.1.0` is a published reusable completeness protocol and `chat-audit-mcp 0.5.1` is its reference adapter; the protocol is awaiting validation by an external independent implementer (Stage 4 Gate B). This project does not provide official QQ, WeChat, DingTalk, or WeCom API connectors. It only parses a configured local export. It does not decrypt data, read client databases or process memory, or handle `.bak` files.
 >
-> Current version: `0.5.1` (source / documentation sync; latest on PyPI is `0.5.0`, `0.5.1` was not released). See the [CHANGELOG](CHANGELOG.md).
+> Current version: `0.5.1` (published on PyPI). See the [CHANGELOG](CHANGELOG.md).
 
 [Quick start](#5-minute-quick-start) · [First-time setup](#first-time-setup-tutorial) · [Two paths](#two-paths-keep-them-distinct) · [Core strengths](#core-strengths) · [Completeness model](#completeness-model) · [Development](#development-and-tests) · [Changelog](CHANGELOG.md)
 
