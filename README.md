@@ -112,6 +112,10 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
 - 协议处于 Stage 4 Gate B 公开验证阶段，仍在等待未接触本仓库的独立实现者验证；[参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
 
+### 协议层价值
+
+evidence-mcp 0.1.0 是独立于聊天场景的完整性协议，包含五闸门判定与 ERC P0 判断引擎：EXISTS / ABSENT 不对称、unknown 不升级为 verified、三摘要收据，以及验证与重放分离。它还定义可由第三方实现的 EvidenceAdapter 便携契约和 11 场景一致性标准；三个参考适配器已通过该标准。详见[完整性与实现说明](docs/completeness.md)。
+
 ## 进阶文档
 
 - [安装、配置和排错](docs/quickstart.md)
@@ -241,6 +245,10 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 - Current versions: chat-audit-mcp 0.5.1; the general completeness protocol package evidence-mcp 0.1.0 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
 - The protocol is in public Stage 4 Gate B validation and is still waiting for an independent implementer who has not seen this repository. See the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
+
+#### Protocol-level value
+
+evidence-mcp 0.1.0 is a chat-independent integrity protocol. It includes five-gate completeness assessment and an ERC P0 judgment engine: EXISTS / ABSENT asymmetry, unknown never upgraded to verified, three-digest receipts, and separate verification and replay. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [completeness and implementation notes](docs/completeness.en.md).
 
 ### Further documentation
 
