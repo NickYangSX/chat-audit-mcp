@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.5.2 — 2026-12-27 (MCP Registry metadata and validation records)
+
+Documentation and metadata release preparing the official MCP Registry entry.
+No five-gate, ERC judgment, signature, or MCP handler logic changed. Note that
+`src/chat_audit_mcp/__init__.py` is the single version source read by hatch and
+by the MCP server initialization info, so clients will see version `0.5.2`;
+this is a visible version bump, not a silent metadata-only edit.
+
+- **PyPI ownership marker (README zh + en)**: added
+  `<!-- mcp-name: io.github.NickYangSX/chat-audit-mcp -->` at the top of
+  `README.md`, matching `server.json`'s `name` exactly. Required by the
+  official MCP Registry to verify PyPI package ownership.
+- **Machine-entry metadata**: added `server.json` (draft Registry entry for
+  `io.github.NickYangSX/chat-audit-mcp` at 0.5.2, PyPI `registryBaseUrl`,
+  `uvx` runtimeHint, `stdio` transport; registers only the runnable main
+  package, not the `evidence-mcp` dependency library), `AGENTS.md`
+  (repository collaboration guide, not Registry discovery metadata), and
+  `CITATION.cff` (CFF 1.2.0). Both JSON/YAML files validated locally against
+  their official schemas before release.
+- **Protocol documentation clarifications**: seven prose-only clarifications
+  in `packages/evidence-mcp/docs/contract.md` and `conformance.md`, answering
+  RT-1-1 through RT-1-7 from the blind-LLM ambiguity log (including the
+  `declared_*` example bug). No normative rules, wire schema, version, or
+  package code changed; `evidence-mcp` stays at 0.1.0.
+- **Validation records**: added `validation/red-team/` (dishonest-adapter
+  attack catalog and verifier-side replay) and `validation/blind-llm/`
+  (isolated LLM implementer run 1, 9 ambiguity notes, 7 fixed) plus their
+  status/navigation entries in `validation/README.md` and `PROTOCOL.md`.
+  Gate B still awaits a real external human implementer.
+- **Version markers**: synced 0.5.1 → 0.5.2 in README (zh + en),
+  `PROTOCOL.md`, `docs/test-records/README.md`, and `CITATION.cff`.
+- **Not done in this release**: no official MCP Registry publication, no
+  Glama submission, no GitHub About/Topics change. Those are separate
+  external directory steps following the PyPI release.
+
 ## 0.5.1 — 2026-12-24 (documentation sync and PyPI release)
 
 Documentation-only release. No five-gate, ERC judgment, signature, or MCP logic
