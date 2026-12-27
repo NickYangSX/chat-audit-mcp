@@ -26,9 +26,10 @@ Reading path for `evidence-mcp 0.1.0`. This page only points to existing documen
 
 ## 4. Evaluate — 查看验证结果
 
-- [validation/README.md](validation/README.md) — Gate A / Gate B / experiment index and status / 实验索引与当前状态
+- [validation/README.md](validation/README.md) — Gate A / Gate B / red team index and status / 实验索引与当前状态
 - [validation/rag-fts5/README.md](validation/rag-fts5/README.md) — Gate A (complete) / Gate A（已完成）
 - [validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) — Gate B (awaiting an external independent implementer) / Gate B（等待外部独立实现者）
+- [validation/red-team/README.md](validation/red-team/README.md) — red team (complete): which dishonest adapters are rejected where / 红队（已完成）：哪种不诚实适配器在哪一层被拒绝
 - [docs/test-records/README.md](docs/test-records/README.md) — test records and raw output index / 测试记录与原始输出索引
 
 Reference adapters live in `src/chat_audit_mcp/evidence_adapters/`; consult them after your own implementation attempt. / 参考适配器位于 `src/chat_audit_mcp/evidence_adapters/`，供完成自己的实现后对照。
