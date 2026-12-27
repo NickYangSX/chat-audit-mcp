@@ -119,6 +119,13 @@ cannot be rounded down to a passing value to make a report look clean.
 Negative tests in `tests/test_conformance.py` prove the suite rejects a missing
 method, a raising adapter, and a wrong return type — it is not a rubber stamp.
 
+**Passing the adapter track is not a completeness proof.** `A01`–`A05` check
+contract behavior (shape, serialization, unknown preservation, validity of
+`assess()`); they do not require the adapter's bundle to yield a `COMPLETE`
+verdict. An honest adapter reporting `PARTIAL` passes the suite. Structural
+conformance says nothing about whether the reported gate facts are true of the
+source — see §1 and §7.
+
 ## 6. Reference implementations
 
 Three adapters in the main `chat-audit-mcp` package implement this standard and
