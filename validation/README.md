@@ -12,6 +12,7 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 | Gate B | [`gate-b/`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) | Can someone who has never seen this repository implement `EvidenceAdapter` from the public docs alone? | **Waiting for a real external implementer** — not completed |
 | Red team | [`red-team/`](red-team/README.md) | Do deliberately dishonest adapters get rejected by the conformance suite? | **Complete** — malformed overclaims rejected (RT07) and bounds-as-proof refused (RT06); a coherent liar (RT01–RT05) passes the suite by design and is falsifiable via `basis_refs` by a source-access verifier |
 | Blind-LLM implementer | [`blind-llm/`](blind-llm/README.md) | Can an implementer given only the public docs build a conformant adapter, and where do the docs fail to decide? | **Run 1 complete** — 32/32 pass with honest gate facts; 9 ambiguity notes (7 actionable) in [`blind-llm/AMBIGUITY_LOG.md`](blind-llm/AMBIGUITY_LOG.md); **not Gate B** (that needs a human external implementer) |
+| Citation & scope-status audit (C-lite) | [`citation-audit/SPEC.md`](citation-audit/SPEC.md) | Can existing `[FACT]` / `[INFERENCE]` citation rules be checked by a deterministic structural checker over a complete paginated query? | **Spec defined** — checker not started; validation-layer only, no protocol or package change |
 
 ### What exists in `gate-b/`
 
@@ -53,6 +54,13 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 - `AMBIGUITY_LOG.md`, `test_blind_llm.py` — the extracted doc-ambiguity
   ledger (7 actionable gaps, including a `contract.md` example bug) and the
   independent verification suite.
+
+### What exists in `citation-audit/`
+
+- [`SPEC.md`](citation-audit/SPEC.md) — the C-lite specification: supported
+  citation grammar, complete-pagination precondition, finding semantics,
+  report-level scope status, fixed timestamp/speaker comparison, digest
+  naming, and privacy/reporting boundaries. No checker or fixture exists yet.
 
 ## How to run
 
