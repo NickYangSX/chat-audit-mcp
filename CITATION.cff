@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "chat-audit-mcp"
+version: "0.5.1"
+abstract: "Read-only local chat export parser exposed as MCP tools, backed by the domain-neutral evidence-mcp completeness protocol."
+repository-code: "https://github.com/NickYangSX/chat-audit-mcp"
+license: MIT
+keywords:
+  - "mcp"
+  - "chat-export"
+  - "completeness"
+  - "evidence"
+  - "data-integrity"
+authors:
+  - alias: "NickYangSX"
+    affiliation: "University of Electronic Science and Technology of China, Chengdu College"
