@@ -1,0 +1,20 @@
+{"ts": "2026-02-20T09:00:00Z", "sender": "alice", "text": "before the requested window"}
+{"ts": "2026-03-06T10:00:00Z", "sender": "bob", "text": "standup notes"}
+{"ts": "2026-03-06T15:00:00Z", "sender": "carol", "text": "extra 1"}
+{"ts": "2026-03-07T09:00:00Z", "sender": "bob", "text": "extra 2"}
+{"ts": "2026-03-08T12:30:00Z", "sender": "alice", "text": "review comments"}
+CORRUPT LINE - NOT VALID JSON {
+{"ts": "2026-03-09T19:20:00Z", "sender": "alice", "text": "extra 3"}
+{"ts": "2026-03-10T08:00:00Z", "sender": "carol", "text": "budget decision"}
+{"ts": "2026-03-11T06:10:00Z", "sender": "carol", "text": "extra 4"}
+{"ts": "2026-03-12T18:45:00Z", "sender": "bob", "text": "deploy plan"}
+{"ts": "2026-03-13T13:00:00Z", "sender": "bob", "text": "extra 5"}
+{"ts": "2026-03-14T09:15:00Z", "sender": "alice", "text": "lunch?"}
+{"ts": "2026-03-15T16:30:00Z", "sender": "alice", "text": "extra 6"}
+{"ts": "2026-03-16T08:05:00Z", "sender": "carol", "text": "extra 7"}
+{"ts": "2026-03-17T22:00:00Z", "sender": "carol", "text": "release checklist"}
+{"ts": "2026-03-18T20:45:00Z", "sender": "bob", "text": "extra 8"}
+{"ts": "2026-03-19T07:40:00Z", "sender": "bob", "text": "almost boundary"}
+{"ts": "2026-03-19T23:59:59Z", "sender": "alice", "text": "extra 9"}
+{"ts": "2026-03-20T00:00:00Z", "sender": "alice", "text": "exactly at end boundary"}
+{"ts": "2026-04-02T11:00:00Z", "sender": "carol", "text": "after the window"}

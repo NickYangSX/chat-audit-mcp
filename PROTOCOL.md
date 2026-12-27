@@ -30,6 +30,7 @@ Reading path for `evidence-mcp 0.1.0`. This page only points to existing documen
 - [validation/rag-fts5/README.md](validation/rag-fts5/README.md) — Gate A (complete) / Gate A（已完成）
 - [validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) — Gate B (awaiting an external independent implementer) / Gate B（等待外部独立实现者）
 - [validation/red-team/README.md](validation/red-team/README.md) — red team (complete): which dishonest adapters are rejected where / 红队（已完成）：哪种不诚实适配器在哪一层被拒绝
+- [validation/blind-llm/README.md](validation/blind-llm/README.md) — blind-LLM implementer (run 1 complete, not Gate B): docs-only implementation + ambiguity ledger / 盲实现（第 1 轮完成，非 Gate B）：仅凭文档的实现与歧义台账
 - [docs/test-records/README.md](docs/test-records/README.md) — test records and raw output index / 测试记录与原始输出索引
 
 Reference adapters live in `src/chat_audit_mcp/evidence_adapters/`; consult them after your own implementation attempt. / 参考适配器位于 `src/chat_audit_mcp/evidence_adapters/`，供完成自己的实现后对照。

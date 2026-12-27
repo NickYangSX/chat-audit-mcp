@@ -11,6 +11,7 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 | Gate A | [`rag-fts5/`](rag-fts5/README.md) | Can a non-chat retrieval system (SQLite FTS5, Top-K) honestly report incomplete retrieval instead of turning it into certainty? | **Complete** — technical feasibility demonstrated; not Gate B/C |
 | Gate B | [`gate-b/`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) | Can someone who has never seen this repository implement `EvidenceAdapter` from the public docs alone? | **Waiting for a real external implementer** — not completed |
 | Red team | [`red-team/`](red-team/README.md) | Do deliberately dishonest adapters get rejected by the conformance suite? | **Complete** — malformed overclaims rejected (RT07) and bounds-as-proof refused (RT06); a coherent liar (RT01–RT05) passes the suite by design and is falsifiable via `basis_refs` by a source-access verifier |
+| Blind-LLM implementer | [`blind-llm/`](blind-llm/README.md) | Can an implementer given only the public docs build a conformant adapter, and where do the docs fail to decide? | **Run 1 complete** — 32/32 pass with honest gate facts; 9 ambiguity notes (7 actionable) in [`blind-llm/AMBIGUITY_LOG.md`](blind-llm/AMBIGUITY_LOG.md); **not Gate B** (that needs a human external implementer) |
 
 ### What exists in `gate-b/`
 
@@ -40,6 +41,18 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 - `verifier_replay.py`, `test_red_team.py` — the demonstration that
   `basis_refs` let a verifier with source access falsify every coherent lie
   in the catalog.
+
+### What exists in `blind-llm/`
+
+- [`README.md`](blind-llm/README.md) — the run-1 question, procedure,
+  results, and limitations (explicitly **not** Gate B).
+- [`TASK.md`](blind-llm/TASK.md), `messages.jsonl` — the fixed task handout
+  and its ground-truthed JSONL source.
+- `run1/` — the isolated LLM implementer's adapter and report, archived
+  verbatim.
+- `AMBIGUITY_LOG.md`, `test_blind_llm.py` — the extracted doc-ambiguity
+  ledger (7 actionable gaps, including a `contract.md` example bug) and the
+  independent verification suite.
 
 ## How to run
 
