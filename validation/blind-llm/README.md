@@ -91,6 +91,7 @@ relative to its module location, as the task specified.
 4. **The task was authored by the repository.** TASK.md's phrasing
    (including the acceptance command) already steers toward success; a
    colder hand-off could fail differently.
-5. **Doc dispositions are proposals.** Nothing in
-   `packages/evidence-mcp/docs/` has been changed; each AMBIGUITY_LOG entry
-   needs an approved edit before the docs claim to resolve it.
+5. **Doc clarifications are prose-only.** RT-1-1 through RT-1-7 were fixed in
+   `6b562f1` (`contract.md` / `conformance.md`), without changing normative
+   rules, the wire schema, or the version. RT-1-8/RT-1-9 stay adapter-owned;
+   see [`AMBIGUITY_LOG.md`](AMBIGUITY_LOG.md) for per-entry status.
