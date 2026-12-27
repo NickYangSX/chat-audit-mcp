@@ -8,6 +8,15 @@
 
 [English version](#english-version) · [完整配置教程](docs/quickstart.md) · [隐私说明](PRIVACY.md) · [变更记录](CHANGELOG.md)
 
+## 本仓库包含两个包
+
+| 包 | 角色 | 当前版本 |
+| --- | --- | --- |
+| `evidence-mcp` | 可独立采用的证据完整性与验证协议 | 0.1.0（PyPI） |
+| `chat-audit-mcp` | 聊天审计与检索 MCP 服务器；协议的参考适配器 | 0.5.1（PyPI） |
+
+`evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但它可独立安装与采用，不限于聊天场景。协议阅读路径见[协议导航](PROTOCOL.md)。
+
 ## 5 分钟跑通
 
 需要 Python 3.11+、支持 MCP stdio 的客户端，以及一份本地聊天导出文件。
@@ -126,6 +135,7 @@ evidence-mcp 0.1.0 是独立于聊天场景的完整性协议，包含五闸门�
 - [CLI 报告](docs/cli.md)
 - [适配器开发规范](docs/adapter-spec.md)
 - [开发与测试](docs/development.md) · [测试记录索引](docs/test-records/README.md)
+- [协议导航](PROTOCOL.md) · [验证材料索引](validation/README.md)
 
 ## License
 
@@ -141,6 +151,15 @@ MIT，见 [LICENSE](LICENSE)。
 **0.5.1** · Maintenance mode · **evidence-mcp 0.1.0**
 
 [中文](#chat-audit-mcp) · [Full setup guide](docs/quickstart.en.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
+
+### What this repository contains
+
+| Package | Role | Version |
+| --- | --- | --- |
+| `evidence-mcp` | Standalone evidence-integrity and verification protocol | 0.1.0 (PyPI) |
+| `chat-audit-mcp` | Chat audit and retrieval MCP server; the protocol's reference adapter | 0.5.1 (PyPI) |
+
+`evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is independently installable and adoptable beyond chat. See [protocol navigation](PROTOCOL.md) for the reading path.
 
 ### Get running in 5 minutes
 
@@ -260,6 +279,7 @@ evidence-mcp 0.1.0 is a chat-independent integrity protocol. It includes five-ga
 - [CLI report](docs/cli.en.md)
 - [Adapter development specification](docs/adapter-spec.md)
 - [Development and tests](docs/development.en.md) · [Test record index](docs/test-records/README.md)
+- [Protocol navigation](PROTOCOL.md) · [Validation index](validation/README.md)
 
 ### License
 
