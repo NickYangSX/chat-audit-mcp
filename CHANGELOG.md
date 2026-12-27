@@ -34,6 +34,11 @@ this is a visible version bump, not a silent metadata-only edit.
 - **Not done in this release**: no official MCP Registry publication, no
   Glama submission, no GitHub About/Topics change. Those are separate
   external directory steps following the PyPI release.
+- **2026-12-27 directory follow-up** (commit `1eecbff`): added
+  `.github/workflows/registry-publish.yml` (manual GitHub OIDC publication)
+  and `glama.json`; published `io.github.NickYangSX/chat-audit-mcp` 0.5.2
+  to the official MCP Registry (`active`, `isLatest`); updated GitHub About,
+  homepage, and topics. PyPI ownership marker and `mcp-name` match verified.
 
 ## 0.5.1 — 2026-12-24 (documentation sync and PyPI release)
 

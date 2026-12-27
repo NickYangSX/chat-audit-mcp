@@ -42,6 +42,18 @@ package and is not a publish gate.
   brief, not a normative spec.
 - `CHANGELOG.md` — release history; `PRIVACY.md` — local boundary statement.
 
+## Directory publishing
+
+- `server.json` — official MCP Registry entry (main package only); validate with
+  `mcp-publisher validate`, publish via the manual `Publish to MCP Registry`
+  workflow (GitHub OIDC, `.github/workflows/registry-publish.yml`).
+- `.github/workflows/publish.yml` — PyPI Trusted Publishing, triggered by a `v*`
+  tag whose version matches `__init__.py`. PyPI package ownership for the
+  Registry is proven by the `mcp-name:` comment in `README.md`.
+- `glama.json` — Glama maintainer claim file (`$schema` + `maintainers`);
+  Glama's own sandbox build, introspection, and grading are directory-side
+  processes, not project certifications.
+
 ## Boundaries
 
 - Maintenance mode / public protocol validation period: do not expand the
