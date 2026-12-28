@@ -1,6 +1,7 @@
 # Citation and scope-status audit (C-lite) — specification
 
-Status: **specification only; checker not implemented.** This is a validation-layer
+Status: **implemented**; checker, fixed fixtures, tests, and usage notes are
+in this directory. This is a validation-layer
 experiment under `validation/`, not part of `chat-audit-mcp` or `evidence-mcp`.
 It does not change the wire schema, does not bump either package version, and
 does not add a runtime dependency.
@@ -49,6 +50,8 @@ Parse-failure rules (no false pass):
 - A claim line with a citation lead-in whose triples cannot be fully parsed →
   `NOT_AUDITABLE` with code `SYNTAX_ERROR` and the line number.
 - A claim line with no citation lead-in and no valid triple → `UNCITED_CLAIM`.
+- Any non-empty line outside the supported claim grammar (except headings, warning
+  lines, or horizontal rules) → `SYNTAX_ERROR`; never silently skip unlabelled output.
 - Zero claim lines parsed in the whole answer → `NOT_AUDITABLE`
   (`0 claims parsed`).
 - Because `[INFERENCE]` must also carry a citation per the prompt contract,
@@ -74,9 +77,11 @@ All of the following must hold before `UNRESOLVED_REF` may be emitted:
 
 Violation handling:
 
-- Missing pages, `has_more = true`, non-null `next_page_token`, or
-  `stop_reason = "max_messages"` → top-level **`INCOMPLETE_INPUT`**.
-  `UNRESOLVED_REF` is **suppressed** because the ID may live on an unread page.
+- Missing pages, a non-terminal page without a continuation token, a terminal
+  page with `has_more = true` or a non-null `next_page_token`,
+  `stop_reason = "max_messages"`, or a final `fetch_status` of `failed` /
+  `denied` → top-level **`INCOMPLETE_INPUT`**. `UNRESOLVED_REF` is suppressed
+  because the query did not supply a complete usable result set.
 - Conflicting `query_id` or `boundary` across pages → **`NOT_AUDITABLE`**
   (`INPUT_METADATA_CONFLICT`). Deterministic syntax/unparsed-claim findings may
   still be reported, but the report can never be `pass`.
@@ -110,7 +115,7 @@ coverage metadata.
 | `FIELD_MISMATCH` | error | `timestamp` or `speaker` disagrees with the referenced message under §4 |
 | `UNCITED_CLAIM` | error | `[FACT]` or `[INFERENCE]` line has no valid citation triple |
 | `SYNTAX_ERROR` | error | Citation lead-in present but triples unparseable |
-| `INCOMPLETE_INPUT` | blocking status | Missing pages / `has_more` / `next_page_token` / max-messages cap; suppresses `UNRESOLVED_REF` |
+| `INCOMPLETE_INPUT` | blocking status | Unread pages, unusable fetch, or max-messages cap; suppresses `UNRESOLVED_REF` |
 | `NOT_AUDITABLE` | blocking status | 0 claims parsed, unparseable syntax, or conflicting input metadata |
 
 ### 3.3 Heuristic hint (never a verdict)

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "mixed_findings",
+      "mode": "partial",
+      "expected_status": "not_auditable",
+      "expected_codes": ["UNRESOLVED_REF", "FIELD_MISMATCH", "UNCITED_CLAIM", "SYNTAX_ERROR", "OVERCLAIM_UNDER_PARTIAL"],
+      "expected_claims_parsed": 5,
+      "answer": "- **[FACT]** 交付时间定为周五。 Evidence: msg-104; 2026-11-27T09:12:00Z; 张敏.\n- **[INFERENCE]** 团队倾向于先试点。依据：张敏提出试点且王磊表示同意；证据：\u0060msg-104\u0060；2026-11-27T17:12:00+08:00；张敏，\u0060msg-108\u0060；2026-11-27T09:18:00Z；王磊。\n- [FACT] 有一条引用不在返回集合。 Evidence: msg-999; 2026-11-27T09:20:00Z; 李四.\n- [FACT] 王磊在另一时间发了消息。 Evidence: msg-108; 2026-11-27T09:19:00Z; 王磊.\n- [FACT] 所有成员都回复了。\n- [FACT] 这条引用的时间格式错误。 Evidence: msg-104; not-a-timestamp; 张敏.\n- [FACT] 所有成员都回复了。 Evidence: msg-104; 2026-11-27T09:12:00Z; 张敏."
+    },
+    {
+      "id": "clean_pass",
+      "mode": "complete",
+      "expected_status": "pass",
+      "expected_codes": [],
+      "expected_claims_parsed": 1,
+      "answer": "### 摘要\n- [FACT] 交付时间定为周五。 Evidence: msg-104; 2026-11-27T17:12:00+08:00; 张敏."
+    },
+    {
+      "id": "unread_page_suppresses_unresolved",
+      "mode": "unread",
+      "expected_status": "incomplete_input",
+      "expected_codes": ["INCOMPLETE_INPUT"],
+      "expected_claims_parsed": 1,
+      "answer": "- [FACT] 这条消息可能在未读页。 Evidence: msg-not-returned-yet; 2026-11-27T09:12:00Z; 张敏."
+    },
+    {
+      "id": "conflicting_page_boundaries",
+      "mode": "conflict",
+      "expected_status": "not_auditable",
+      "expected_codes": ["INPUT_METADATA_CONFLICT"],
+      "expected_claims_parsed": 1,
+      "answer": "### 摘要\n- [FACT] 交付时间定为周五。 Evidence: msg-104; 2026-11-27T09:12:00Z; 张敏."
+    },
+    {
+      "id": "zero_claims",
+      "mode": "complete_empty",
+      "expected_status": "not_auditable",
+      "expected_codes": ["NOT_AUDITABLE"],
+      "expected_claims_parsed": 0,
+      "answer": ""
+    }
+  ]
+}

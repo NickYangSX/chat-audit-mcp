@@ -12,7 +12,7 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 | Gate B | [`gate-b/`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) | Can someone who has never seen this repository implement `EvidenceAdapter` from the public docs alone? | **Waiting for a real external implementer** — not completed |
 | Red team | [`red-team/`](red-team/README.md) | Do deliberately dishonest adapters get rejected by the conformance suite? | **Complete** — malformed overclaims rejected (RT07) and bounds-as-proof refused (RT06); a coherent liar (RT01–RT05) passes the suite by design and is falsifiable via `basis_refs` by a source-access verifier |
 | Blind-LLM implementer | [`blind-llm/`](blind-llm/README.md) | Can an implementer given only the public docs build a conformant adapter, and where do the docs fail to decide? | **Run 1 complete** — 32/32 pass with honest gate facts; 9 ambiguity notes (7 actionable) in [`blind-llm/AMBIGUITY_LOG.md`](blind-llm/AMBIGUITY_LOG.md); **not Gate B** (that needs a human external implementer) |
-| Citation & scope-status audit (C-lite) | [`citation-audit/SPEC.md`](citation-audit/SPEC.md) | Can existing `[FACT]` / `[INFERENCE]` citation rules be checked by a deterministic structural checker over a complete paginated query? | **Spec defined** — checker not started; validation-layer only, no protocol or package change |
+| Citation & scope-status audit (C-lite) | [`citation-audit/README.md`](citation-audit/README.md) | Can existing `[FACT]` / `[INFERENCE]` citation rules be checked by a deterministic structural checker over a complete paginated query? | **Implemented** — 14/14 focused tests pass; local structural checker, no protocol or package change |
 
 ### What exists in `gate-b/`
 
@@ -57,10 +57,12 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 
 ### What exists in `citation-audit/`
 
-- [`SPEC.md`](citation-audit/SPEC.md) — the C-lite specification: supported
-  citation grammar, complete-pagination precondition, finding semantics,
-  report-level scope status, fixed timestamp/speaker comparison, digest
-  naming, and privacy/reporting boundaries. No checker or fixture exists yet.
+- [`README.md`](citation-audit/README.md) — supported grammar, CLI usage,
+  report statuses, privacy boundary, fixture coverage, and limitations.
+- `citation_audit.py` — standard-library-only local checker and CLI.
+- `fixtures/cases.json`, `test_citation_audit.py` — fixed synthetic cases and
+  pytest checks for citation findings, pagination, digests, and scope hints.
+- [`SPEC.md`](citation-audit/SPEC.md) — the binding C-lite specification.
 
 ## How to run
 
@@ -68,6 +70,7 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 python -m pip install pytest hypothesis pydantic jsonschema
 python -m pip install -e ./packages/evidence-mcp
 python -m pytest validation/ -q
+python -m pytest validation/citation-audit/test_citation_audit.py -q
 ```
 
 ## Ground rules for every experiment recorded here
