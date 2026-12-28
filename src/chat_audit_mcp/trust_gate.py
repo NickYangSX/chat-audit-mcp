@@ -1,4 +1,4 @@
-"""Trust gate — a protocol-level gate that is also the only outbound proxy.
+"""Trust gate — a protocol-level gate and one of the server's two opt-in outbound paths.
 
 This module turns the ``chat-audit-trust`` CLI verdict into something an Agent
 cannot walk past. It follows ``docs/trust-gate-contract.md``.

@@ -12,6 +12,7 @@
 - 时间一律 UTC RFC 3339，例如 `2026-11-27T09:00:00Z`。
 - 时间范围统一半开区间 `[start_time, end_time)`：含起点、不含终点，相邻时间窗无重叠拼接。
 - `continuation_token` 是插件生成的不透明游标，不暴露平台原始分页令牌。
+- MCP 传输层的 `isError` 与工具业务状态是两层语义：本 server 的可预期业务失败（如 `discovery.status="failed"`、`fetch_status="failed"`、`status="awaiting_human"`、`status="awaiting_consent"` 或 `failure_reasons` 非空）以结构化正常返回表达，不置 MCP `isError=true`，以便 Agent 读取 `warnings` / `failure_reasons` 并如实转述。因此 `isError=false` 只表示 MCP 调用本身完成，不代表业务成功；调用方须先读响应中的状态与完整性字段。
 - `fetch_status: "complete"` 的含义是：在本次授权范围和平台可见数据内，所有分页已取完。它不代表平台一定保留了所有历史消息。
 - `is_truncated` 表示本次结果已知或可能因分页未完成、条数上限、限流或超时而缺少请求范围内的消息。权限拒绝属于"未能查询"，不是"部分截断"。
 - 本地文件模式的有意替换（相对平台 API 版契约）：

@@ -108,12 +108,14 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 一次常见查询是先确认会话，再请求时间范围，最后让 Agent 依据返回的消息生成摘要。续读必须保持相同查询边界和 query_id，不能把部分页面当成完整结果。
 
+**两层状态语义**：MCP 的 `isError` 只反映传输/调用层是否成功；可预期的业务失败（如本地数据源不存在时 `discovery.status="failed"`、等待人工审批时 `status="awaiting_human"`）以结构化正常返回表达，`isError` 仍为 `false`，以便 Agent 读取 `warnings` 与 `failure_reasons` 并如实转述。不能把 `isError=false` 当作业务成功，须先读 `discovery.status`、`failure_reasons`、`warnings` 与完整性字段。
+
 ## 隐私边界：两条独立路径
 
 | 路径 | 默认行为 | 网络边界 |
 | --- | --- | --- |
 | 聊天解析与检索 | 默认启用，只读配置的本地导出文件 | 不发起网络请求 |
-| 可选信任检查 | 默认关闭 | 只有显式调用 trust_gate 并设置 allow_network=true 才可能联网；请求只发送目标标识符，并受端点白名单限制 |
+| 可选信任检查与仓库画像（trust_gate / profile_repository） | 默认关闭 | 本 server 仅有的两条对外路径，均默认拒绝；只有显式调用并设置 allow_network=true 才可能联网，请求只发送受格式约束的目标标识符，并受端点白名单限制 |
 
 聊天解析不联网与信任检查联网是两项独立能力，不共用一个开关。MCP 主机仍会收到工具返回的消息文本，也可能按客户端和模型配置将其发送给模型。详细的数据流、日志和网络元数据说明见[隐私说明](PRIVACY.md)。
 
@@ -252,12 +254,14 @@ Check these three fields:
 
 A common query confirms the conversation, requests a time range, then asks the agent to summarize the returned messages. Continuation must keep the same query bounds and query_id; partial pages are not a complete result.
 
+**Two layers of status**: MCP `isError` reflects only the transport/call layer. Expected business failures (for example `discovery.status="failed"` when the local source file is missing, or `status="awaiting_human"` while waiting for approval) are returned as structured normal results with `isError=false`, so the agent can read `warnings` and `failure_reasons` and report them faithfully. Do not treat `isError=false` as business success; inspect `discovery.status`, `failure_reasons`, `warnings`, and completeness fields first.
+
 ### Privacy boundary: two independent paths
 
 | Path | Default behavior | Network boundary |
 | --- | --- | --- |
 | Chat parsing and retrieval | Enabled by default; reads configured local exports | Makes no network requests |
-| Optional trust checks | Disabled by default | Network access is possible only when trust_gate is explicitly called with allow_network=true; requests send a target identifier only and are subject to an endpoint allowlist |
+| Optional trust checks and repository profiling (`trust_gate` / `profile_repository`) | Disabled by default | The server's only two outbound paths, both default-deny; network access is possible only when explicitly called with `allow_network=true`, sends format-constrained target identifiers only, and is subject to an endpoint allowlist |
 
 Offline chat parsing and networked trust checks are separate capabilities with independent switches. The MCP host still receives message text returned by the tool, and it may send that text to a model depending on client and model settings. See the [privacy policy](PRIVACY.md) for data flows, logs, and network metadata.
 

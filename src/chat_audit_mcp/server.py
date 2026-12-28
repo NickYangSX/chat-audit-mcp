@@ -50,9 +50,10 @@ from .trust_gate import GateError, TrustGate
 
 
 # Chat parsing never touches the network: no sockets, no HTTP, no telemetry.
-# The only outbound path in this package is the opt-in trust_gate extension: it
-# forwards a caller-supplied *target identifier* (a repo or package name) to a
-# hard-coded allowlisted endpoint, and only when the caller passes
+# This server has exactly two opt-in outbound paths: trust_gate (forwards a
+# caller-supplied *target identifier*, a repo or package name, to a hard-coded
+# allowlisted endpoint and can issue a decision token) and profile_repository
+# (read-only GitHub/OSV queries). Both are default-deny and require
 # allow_network=true for that single call. Chat message content is never part of
 # an outbound request. The counter below covers the chat-parsing path only —
 # enforce this with an OS firewall or sandbox in deployment if you need it.
@@ -80,8 +81,10 @@ mcp = MCPServer(
     instructions=(
         "Read-only parser for user-exported local chat files. Chat parsing makes "
         "no network calls and performs no decryption, .bak handling, or client "
-        "memory access. The trust_gate extension is the only outbound path and "
-        "forwards external trust checks only after explicit allow_network=true. "
+        "memory access. This server has exactly two opt-in outbound paths, "
+        "trust_gate and profile_repository; both are default-deny, require "
+        "explicit allow_network=true for that single call, and send only "
+        "format-constrained target identifiers to allowlisted endpoints. "
         "Blocked operations return decision_token=null until approve; note that "
         "resolve_decision is itself an Agent-callable tool, so a token proves "
         "the approval flow ran and was audited, not that a human pressed a button. "
@@ -1685,8 +1688,9 @@ def trust_gate(
 ) -> dict[str, Any]:
     """Gate and proxy an external operation; blocked calls wait for a human.
 
-    This is the only outbound tool here: it forwards a caller-supplied target
-    identifier to a hard-coded allowlisted endpoint, never chat content.
+    This is one of this server's two opt-in outbound paths (the other is
+    profile_repository): it forwards a caller-supplied target identifier to a
+    hard-coded allowlisted endpoint, never chat content.
     `allow_network=true` is the explicit consent that opens the default-deny
     network gate for **this one call only** (a call-scoped grant, revoked when
     the call ends — consenting once never consents for later calls). A blocked
@@ -1758,10 +1762,11 @@ def profile_repository(
 
     Collects objective facts from GitHub (repository metadata + recent commit
     count) and, when `package` is given, OSV.dev (known vulnerabilities), then
-    folds them into readable, fact-cited inferences. This is the ONLY outbound
-    path in this tool; `allow_network=true` is the explicit, call-scoped
-    consent that opens the default-deny gate for this one call. No chat content
-    is ever part of a request: the fetchers send only a whitelisted action and
+    folds them into readable, fact-cited inferences. This is one of this
+    server's two opt-in outbound paths (the other is trust_gate);
+    `allow_network=true` is the explicit, call-scoped consent that opens the
+    default-deny gate for this one call. No chat content is ever part of a
+    request: the fetchers send only a whitelisted action and
     a format-constrained `owner/repo` or `ecosystem:name[:version]` target.
 
     A source that is down, rate-limited, or denied is reported as a fact with
