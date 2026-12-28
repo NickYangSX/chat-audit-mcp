@@ -146,6 +146,10 @@ evidence-mcp 0.1.0 是独立于聊天场景的完整性协议，包含五闸门�
 - [协议导航](PROTOCOL.md) · [验证材料索引](validation/README.md)
 - [Glama 目录条目](https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp)
 
+## 致谢
+
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — 对 Gate B 文档的非技术可读性反馈（经本人同意列出；不构成技术背书；可应要求移除）。
+
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
@@ -292,6 +296,10 @@ evidence-mcp 0.1.0 is a chat-independent integrity protocol. It includes five-ga
 - [Development and tests](docs/development.en.md) · [Test record index](docs/test-records/README.md)
 - [Protocol navigation](PROTOCOL.md) · [Validation index](validation/README.md)
 - [Glama listing](https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp)
+
+### Acknowledgements
+
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission; not a technical endorsement; can be removed upon request).
 
 ### License
 
