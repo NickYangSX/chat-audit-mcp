@@ -1,7 +1,9 @@
 # chat-audit-mcp
 
 <!-- mcp-name: io.github.NickYangSX/chat-audit-mcp -->
-[Glama](https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp)
+<a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
+</a>
 [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 
 **本地读取你导出的聊天记录，让 MCP Agent 按时间检索，并返回消息来源和完整性状态。**
