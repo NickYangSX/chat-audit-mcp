@@ -72,8 +72,8 @@ def make_page(
             "can_continue": has_more,
             "stop_reason": None,
             "next_page_token": next_page_token,
-            "failure_reasons": [],
         },
+        "failure_reasons": [],
     }
     if request_continuation_token is not None:
         page["request_continuation_token"] = request_continuation_token
@@ -151,6 +151,18 @@ def test_fixed_cases(case: dict) -> None:
         case["expected_codes"]
     )
     assert report["query_input_digest"] is not None
+
+
+def test_tool_response_shaped_multi_page_fixture() -> None:
+    fixture_path = HERE / "fixtures" / "tool-shaped-multipage-input.json"
+    tool_input = json.loads(fixture_path.read_text(encoding="utf-8"))
+    report = audit_payload(tool_input)
+    assert report["status"] == "pass"
+    assert report["query_id"] == "q_toolshape_7f31a6c2"
+    assert report["receipt_id"] == "r_q_toolshape_7f31a6c2"
+    assert report["claims_parsed"] == 2
+    assert report["scope_status"]["complete_for_requested_scope"] is True
+    assert report["findings"] == []
 
 
 def test_unread_page_does_not_emit_unresolved_reference() -> None:

@@ -26,8 +26,7 @@ _CLAIM_RE = re.compile(
 _CLAIM_MARKER_RE = re.compile(r"\[(?:FACT|INFERENCE)\]")
 _LEAD_IN_RE = re.compile(r"(?:Evidence|证据)\s*[:：]")
 _NEXT_TRIPLE_RE = re.compile(
-    r"[,，](?=\s*(?:\x60[^\x60]+\x60|[^;；,，\s]+)\s*[;；]\s*"
-    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})"
+    r"[,，](?=\s*(?:[;；]|\x60[^\x60]+\x60\s*[;；]|[^;；,，\s]+\s*[;；]))"
 )
 _SCOPE_ABSOLUTES = (
     re.compile(r"所有"),
@@ -55,7 +54,6 @@ _SCOPE_KEYS = (
     "has_more",
     "can_continue",
     "stop_reason",
-    "failure_reasons",
     "source_history_completeness",
 )
 _RECEIPT_KEYS = {
@@ -183,7 +181,7 @@ def _normal_boundary(raw: Any) -> dict[str, Any]:
     return boundary
 
 
-def _scope_status(integrity: Any) -> tuple[dict[str, Any], str | None]:
+def _scope_status(integrity: Any, failure_reasons: Any) -> tuple[dict[str, Any], str | None]:
     if not isinstance(integrity, dict):
         return {}, "integrity_missing_or_invalid"
     source_scan = integrity.get("source_scan")
@@ -200,6 +198,7 @@ def _scope_status(integrity: Any) -> tuple[dict[str, Any], str | None]:
     relevant_errors: int | None = sum(parse_values) if len(parse_values) == 2 else None
 
     status: dict[str, Any] = {key: integrity.get(key) for key in _SCOPE_KEYS}
+    status["failure_reasons"] = failure_reasons
     status["relevant_parse_errors"] = relevant_errors
 
     if not isinstance(integrity.get("complete_for_requested_scope"), bool):
@@ -214,7 +213,7 @@ def _scope_status(integrity: Any) -> tuple[dict[str, Any], str | None]:
         return status, "scope_can_continue_missing_or_invalid"
     if relevant_errors is None:
         return status, "scope_parse_error_counts_missing_or_invalid"
-    if not isinstance(integrity.get("failure_reasons"), list):
+    if not isinstance(failure_reasons, list):
         return status, "scope_failure_reasons_missing_or_invalid"
     if not isinstance(integrity.get("source_history_completeness"), str):
         return status, "source_history_completeness_missing_or_invalid"
@@ -296,6 +295,10 @@ def _prepare_input(payload: Any) -> dict[str, Any]:
     messages: list[Any] = []
     for page in pages:
         page_messages = page.get("messages")
+        # server.get_messages_by_range returns a tuple in-process; MCP JSON
+        # serialization turns it into an array. Accept both exact shapes.
+        if isinstance(page_messages, tuple):
+            page_messages = list(page_messages)
         if not isinstance(page_messages, list):
             metadata_conflict = True
             _add_blocking(findings, "INPUT_METADATA_CONFLICT", "messages_missing_or_invalid")
@@ -374,7 +377,7 @@ def _prepare_input(payload: Any) -> dict[str, Any]:
         }:
             input_complete = False
             _add_blocking(findings, "INCOMPLETE_INPUT", "fetch_not_successful")
-        scope_status, scope_error = _scope_status(last_integrity)
+        scope_status, scope_error = _scope_status(last_integrity, pages[-1].get("failure_reasons"))
         if scope_error:
             metadata_conflict = True
             _add_blocking(findings, "INPUT_METADATA_CONFLICT", scope_error)
@@ -448,6 +451,8 @@ def _parse_citations(raw: str) -> list[dict[str, Any]]:
             speaker = speaker[:-1].rstrip()
         if not speaker:
             raise ValueError("citation_speaker_missing")
+        if ";" in speaker or "；" in speaker:
+            raise ValueError("citation_triple_incomplete")
         citations.append(
             {
                 "message_id": message_id,

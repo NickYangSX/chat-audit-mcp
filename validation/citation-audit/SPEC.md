@@ -48,7 +48,10 @@ Rules (deterministic, no fuzzy matching):
 Parse-failure rules (no false pass):
 
 - A claim line with a citation lead-in whose triples cannot be fully parsed →
-  `NOT_AUDITABLE` with code `SYNTAX_ERROR` and the line number.
+  `NOT_AUDITABLE` with code `SYNTAX_ERROR` and the line number. A comma
+  separating triples must never be absorbed into the preceding speaker field:
+  bad triples (empty `message_id`, missing timestamp, embedded semicolon) fail
+  closed as `SYNTAX_ERROR`, not `FIELD_MISMATCH` or `UNRESOLVED_REF`.
 - A claim line with no citation lead-in and no valid triple → `UNCITED_CLAIM`.
 - Any non-empty line outside the supported claim grammar (except headings, warning
   lines, or horizontal rules) → `SYNTAX_ERROR`; never silently skip unlabelled output.
@@ -61,7 +64,9 @@ Parse-failure rules (no false pass):
 
 The checker consumes the **full page sequence** of one logical query, not a
 single page. Input is `pages: list[Page]`, each carrying `query_id`,
-`boundary`, `messages`, and `integrity`.
+`boundary`, `messages`, `integrity`, and the page-level `failure_reasons`.
+When called in-process with raw `get_messages_by_range` results, `messages` may
+be a `tuple`; both `list` and `tuple` are accepted, while no other iterable is.
 
 All of the following must hold before `UNRESOLVED_REF` may be emitted:
 
@@ -96,6 +101,9 @@ Query-scope metadata is a property of the whole query. Record it once under
 - `complete_for_requested_scope`, `completeness_basis`, `fetch_status`,
   `is_truncated`, `has_more`, `can_continue`, `stop_reason`,
   `failure_reasons`
+- `failure_reasons` is read from the **page top level** of the last page,
+  matching `getMessagesByRangeOutput` in `docs/tool-schemas.json`; it is not a
+  field of `integrity`.
 - `relevant_parse_errors = source_scan.in_scope_parse_errors +
   source_scan.scope_unknown_parse_errors`. Do **not** use whole-file
   `source_scan.parse_errors`: `out_of_scope_parse_errors` cannot make the

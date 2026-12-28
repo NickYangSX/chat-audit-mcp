@@ -9,10 +9,11 @@
 需要 Python 3.11+。审计器只用标准库；固定用例使用仓库已有的 pytest 开发依赖。
 
 ```powershell
-python -m pytest validation/citation-audit/test_citation_audit.py -q
+python -m pytest validation/citation-audit -q
 python validation/citation-audit/citation_audit.py audit-input.json
 python validation/citation-audit/citation_audit.py audit-input.json --output audit-report.json
 python validation/citation-audit/citation_audit.py audit-input.json --erc-receipt judgment-receipt.json
+python validation/citation-audit/citation_audit.py validation/citation-audit/fixtures/tool-shaped-multipage-input.json
 ```
 
 默认报告写到 stdout。只有显式传入 `--output` 才会写报告文件；报告不包含消息正文或 claim 文本。claim 文本和消息正文都可能含聊天内容，输入文件及显式保存的报告应按敏感数据处理。
@@ -21,7 +22,7 @@ CLI 退出码：`0` 表示 `pass`；`1` 表示有 finding、输入不完整或�
 
 ## 输入
 
-JSON 顶层包含 `answer` 和 `pages`。`pages` 是同一个逻辑查询的完整返回序列，每页保留工具响应里的 `query_id`、`receipt_id`、`boundary`、`messages` 和 `integrity`。例如：
+JSON 顶层包含 `answer` 和 `pages`。`pages` 是同一个逻辑查询的完整返回序列，每页保留工具响应里的 `query_id`、`receipt_id`、`boundary`、`messages`、`integrity` 和页顶层的 `failure_reasons`（`failure_reasons` 不在 `integrity` 内）。例如：
 
 ```json
 {
@@ -57,9 +58,9 @@ JSON 顶层包含 `answer` 和 `pages`。`pages` 是同一个逻辑查询的完�
         "has_more": false,
         "can_continue": false,
         "stop_reason": null,
-        "next_page_token": null,
-        "failure_reasons": []
-      }
+        "next_page_token": null
+      },
+      "failure_reasons": []
     }
   ]
 }
@@ -119,5 +120,7 @@ message_id; RFC3339 timestamp; speaker
 - 存在未读页时抑制 `UNRESOLVED_REF`；
 - 跨页查询边界冲突；
 - 没有可解析 claim。
+
+此外，`fixtures/tool-shaped-multipage-input.json` 与真实 `get_messages_by_range` 响应同构（含 `integrity.source_scan`、`continuation_token` 链和页顶层 `failure_reasons`）；`fixtures/qq-tool-integration.json` 与 `test_server_integration.py` 在进程内直接调用真实 `get_messages_by_range` 并把两页输出喂给审计器，覆盖 `messages` 为 `tuple` 的进程内形态；`test_red_team_citation_audit.py` 覆盖伪造时间戳、正文内嵌 claim、多引用夹坏三元组、空 ID 三元组、理由前缀分号、末页 `failed` / `denied`、逆序页与失败原因报告级归属。
 
 这些用例证明预设输入会按规则分类，不估计真实世界准确率。当前 checker 不测 claim 语义忠实度；未标记的非空正文会失败关闭为语法错误，但 checker 无法判断它原本是 claim 还是说明文字。它也不支持其他输出版式、无法消除词表误报漏报，且不能发现输入在送入 checker 前已被篡改。

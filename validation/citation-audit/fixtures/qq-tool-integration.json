@@ -1,0 +1,12 @@
+{
+  "chat_name": "C-lite 本地合成联调群",
+  "messages": [
+    {"timestamp": 1795766400, "time": "2026-11-27T08:00:00Z", "sender": "小林", "sender_uid": "u-01", "msg_id": "integration-001", "msg_type_name": "text", "text": "合成范围前边界消息。", "attachments": []},
+    {"timestamp": 1795770300, "time": "2026-11-27T09:05:00Z", "sender": "张敏", "sender_uid": "u-02", "msg_id": "integration-002", "msg_type_name": "text", "text": "合成消息：交付时间确认在周五。", "attachments": []},
+    {"timestamp": 1795770900, "time": "2026-11-27T09:15:00Z", "sender": "王磊", "sender_uid": "u-03", "msg_id": "integration-003", "msg_type_name": "text", "text": "合成消息：我接受试点方案。", "attachments": []},
+    {"timestamp": 1795771800, "time": "2026-11-27T09:30:00Z", "sender": "陈静", "sender_uid": "u-04", "msg_id": "integration-004", "msg_type_name": "text", "text": "合成消息：周五之前完成交接。", "attachments": []},
+    {"timestamp": 1795772700, "time": "2026-11-27T09:45:00Z", "sender": "张敏", "sender_uid": "u-02", "msg_id": "integration-005", "msg_type_name": "text", "text": "合成消息：收到，按这个安排推进。", "attachments": []},
+    {"timestamp": 1795773600, "time": "2026-11-27T10:00:00Z", "sender": "小林", "sender_uid": "u-01", "msg_id": "integration-006", "msg_type_name": "text", "text": "请求右边界消息，不应进入结果。", "attachments": []},
+    {"timestamp": 1795777200, "time": "2026-11-27T11:00:00Z", "sender": "阿周", "sender_uid": "u-05", "msg_id": "integration-007", "msg_type_name": "text", "text": "合成范围后边界消息。", "attachments": []}
+  ]
+}

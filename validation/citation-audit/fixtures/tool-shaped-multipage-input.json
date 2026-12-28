@@ -1,0 +1,202 @@
+{
+  "answer": "### 摘要\n- [FACT] 张敏确认交付时间是周五。 Evidence: local:synthetic-source:row:301; 2026-11-27T09:04:12Z; 张敏.\n- [INFERENCE] 王磊也接受了试点方案。 Evidence: local:synthetic-source:row:302; 2026-11-27T09:15:31Z; 王磊.",
+  "pages": [
+    {
+      "query_id": "q_toolshape_7f31a6c2",
+      "receipt_id": "r_q_toolshape_7f31a6c2",
+      "boundary": {
+        "platform": "qq",
+        "workspace_id": "local:synthetic-source",
+        "source_mode": "local_file",
+        "source_id": "synthetic-source",
+        "chat_id": "local:chat-01",
+        "start_time": "2026-11-27T09:00:00Z",
+        "end_time": "2026-11-27T10:00:00Z",
+        "time_semantics": "[start_time, end_time)",
+        "max_messages": 20
+      },
+      "messages": [
+        {
+          "message_id": "local:synthetic-source:row:301",
+          "chat_id": "local:chat-01",
+          "timestamp": "2026-11-27T09:04:12Z",
+          "sender": {"id": null, "display_name": "张敏"},
+          "message_type": "text",
+          "text": "合成消息 301：交付时间确认在周五。",
+          "thread": {
+            "thread_id": null,
+            "root_message_id": null,
+            "parent_message_id": null
+          },
+          "state": {"is_edited": null, "is_deleted": null},
+          "attachments": [],
+          "source": {
+            "source_id": "synthetic-source",
+            "record_index": 301,
+            "id_kind": "derived",
+            "parser_id": "qq_json",
+            "parser_version": "1"
+          }
+        }
+      ],
+      "integrity": {
+        "fetch_status": "partial",
+        "is_truncated": true,
+        "complete_for_requested_scope": false,
+        "completeness_category": "result_page_not_exhausted",
+        "completeness_basis": "result_page_not_exhausted",
+        "source_history_completeness": "unknown_export_coverage",
+        "source_scan": {
+          "records_scanned": 6,
+          "records_skipped": 0,
+          "parse_errors": 0,
+          "parse_error_details_truncated": false,
+          "in_scope_parse_errors": 0,
+          "out_of_scope_parse_errors": 0,
+          "scope_unknown_parse_errors": 0,
+          "warnings": [],
+          "warning_details": [],
+          "eof_reached": true,
+          "observed_message_time_range": {
+            "first": "2026-11-27T09:04:12Z",
+            "last": "2026-11-27T09:42:01Z"
+          },
+          "declared_coverage_range": {
+            "start_time": "2026-11-27T08:00:00Z",
+            "end_time": "2026-11-27T11:00:00Z"
+          },
+          "observed_bounds_cover_request": true,
+          "declared_range_covers_request": true,
+          "time_coverage_proven": true,
+          "parser_id": "qq_json",
+          "parser_version": "1",
+          "parsed_cache_hit": false,
+          "cache_mode": "parsed_source_snapshot",
+          "records_scanned_this_call": 6,
+          "indexed_records_read_this_call": 0,
+          "file_hash_passes_this_call": 1
+        },
+        "pages_fetched": null,
+        "source_passes": 1,
+        "returned_count": 1,
+        "has_more": true,
+        "can_continue": true,
+        "stop_reason": null,
+        "next_page_token": "fixture-continuation-token-page-2",
+        "warnings": ["More matching messages are available on the next page."]
+      },
+      "failure_reasons": [],
+      "audit": {
+        "started_at": "2026-11-27T10:00:01.000000Z",
+        "finished_at": "2026-11-27T10:00:01.001000Z",
+        "processing_mode": "local_read_only",
+        "plugin_network_requests": 0,
+        "source_file_copied": false,
+        "source_file_path_logged": false,
+        "temporary_files_created": false,
+        "message_bodies_persisted": false,
+        "transient_message_cache_in_memory": true,
+        "receipt_retention_days": 0
+      }
+    },
+    {
+      "query_id": "q_toolshape_7f31a6c2",
+      "receipt_id": "r_q_toolshape_7f31a6c2",
+      "request_continuation_token": "fixture-continuation-token-page-2",
+      "boundary": {
+        "platform": "qq",
+        "workspace_id": "local:synthetic-source",
+        "source_mode": "local_file",
+        "source_id": "synthetic-source",
+        "chat_id": "local:chat-01",
+        "start_time": "2026-11-27T09:00:00Z",
+        "end_time": "2026-11-27T10:00:00Z",
+        "time_semantics": "[start_time, end_time)",
+        "max_messages": 20
+      },
+      "messages": [
+        {
+          "message_id": "local:synthetic-source:row:302",
+          "chat_id": "local:chat-01",
+          "timestamp": "2026-11-27T09:15:31Z",
+          "sender": {"id": null, "display_name": "王磊"},
+          "message_type": "text",
+          "text": "合成消息 302：可以先做小范围试点。",
+          "thread": {
+            "thread_id": null,
+            "root_message_id": null,
+            "parent_message_id": null
+          },
+          "state": {"is_edited": null, "is_deleted": null},
+          "attachments": [],
+          "source": {
+            "source_id": "synthetic-source",
+            "record_index": 302,
+            "id_kind": "derived",
+            "parser_id": "qq_json",
+            "parser_version": "1"
+          }
+        }
+      ],
+      "integrity": {
+        "fetch_status": "complete",
+        "is_truncated": false,
+        "complete_for_requested_scope": true,
+        "completeness_category": "scope_coverage_proven",
+        "completeness_basis": "parsed_from_file_end",
+        "source_history_completeness": "unknown_export_coverage",
+        "source_scan": {
+          "records_scanned": 6,
+          "records_skipped": 0,
+          "parse_errors": 0,
+          "parse_error_details_truncated": false,
+          "in_scope_parse_errors": 0,
+          "out_of_scope_parse_errors": 0,
+          "scope_unknown_parse_errors": 0,
+          "warnings": [],
+          "warning_details": [],
+          "eof_reached": true,
+          "observed_message_time_range": {
+            "first": "2026-11-27T09:04:12Z",
+            "last": "2026-11-27T09:42:01Z"
+          },
+          "declared_coverage_range": {
+            "start_time": "2026-11-27T08:00:00Z",
+            "end_time": "2026-11-27T11:00:00Z"
+          },
+          "observed_bounds_cover_request": true,
+          "declared_range_covers_request": true,
+          "time_coverage_proven": true,
+          "parser_id": "qq_json",
+          "parser_version": "1",
+          "parsed_cache_hit": true,
+          "cache_mode": "parsed_source_snapshot",
+          "records_scanned_this_call": 0,
+          "indexed_records_read_this_call": 2,
+          "file_hash_passes_this_call": 1
+        },
+        "pages_fetched": null,
+        "source_passes": 1,
+        "returned_count": 1,
+        "has_more": false,
+        "can_continue": false,
+        "stop_reason": null,
+        "next_page_token": null,
+        "warnings": []
+      },
+      "failure_reasons": [],
+      "audit": {
+        "started_at": "2026-11-27T10:00:01.002000Z",
+        "finished_at": "2026-11-27T10:00:01.003000Z",
+        "processing_mode": "local_read_only",
+        "plugin_network_requests": 0,
+        "source_file_copied": false,
+        "source_file_path_logged": false,
+        "temporary_files_created": false,
+        "message_bodies_persisted": false,
+        "transient_message_cache_in_memory": true,
+        "receipt_retention_days": 0
+      }
+    }
+  ]
+}
