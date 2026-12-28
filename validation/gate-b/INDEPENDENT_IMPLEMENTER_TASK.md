@@ -29,7 +29,7 @@ end to end.
 | Document | What it defines | Where |
 | --- | --- | --- |
 | Portable evidence contract | The five objects, gate polarity, coverage proof rule, serialization | `packages/evidence-mcp/docs/contract.md` |
-| Conformance Standard | The 11-scenario matrix, three tracks, PASS/FAIL rules | `packages/evidence-mcp/docs/conformance.md` |
+| Conformance Standard | The 11-scenario matrix, five tracks (two conceptual categories: structural validity vs. semantic proof), PASS/FAIL rules | `packages/evidence-mcp/docs/conformance.md` |
 | Wire schema | The JSON shape your bundle must serialize to | `packages/evidence-mcp/docs/evidence-bundle.schema.json` |
 | Package README | Install + minimal public API use | `packages/evidence-mcp/README.md` |
 
@@ -122,8 +122,15 @@ This package is a **prepared invitation**, not proof of independent
 implementation. As of this writing:
 
 - No external developer has completed it.
-- The only adapters that have passed the suite so far live inside this
-  repository (the three stage-3 reference adapters and the Gate A RAG adapter).
+- The four public documents in §2 were clarified prose-only in `6b562f1`
+  after the run-1 blind-LLM exercise (7 actionable ambiguities recorded in
+  `validation/blind-llm/AMBIGUITY_LOG.md`); no wire schema or package version
+  changed. The implementer needs **only** those four documents — do not point
+  them at the rest of this repository.
+- Reference adapters that pass the suite live inside this repository
+  (`chat_audit_mcp.evidence_adapters`: chat / synthetic JSONL / synthetic
+  email; plus `validation/rag-fts5/`). They are **not** part of the handout
+  and must not be consulted by the implementer.
 - A Pydantic consumer simulation exists in `validation/gate-b/` — it proves a
   third-party **toolchain** can consume the wire contract, but it is **not** a
   substitute for an external human implementer.
