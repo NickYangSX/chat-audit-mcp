@@ -1,6 +1,7 @@
 # chat-audit-mcp
 
 <!-- mcp-name: io.github.NickYangSX/chat-audit-mcp -->
+
 <a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
 </a>
@@ -142,6 +143,7 @@ evidence-mcp 0.1.0 是独立于聊天场景的完整性协议，包含五闸门�
 - [适配器开发规范](docs/adapter-spec.md)
 - [开发与测试](docs/development.md) · [测试记录索引](docs/test-records/README.md)
 - [协议导航](PROTOCOL.md) · [验证材料索引](validation/README.md)
+- [Glama 目录条目](https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp)
 
 ## License
 
@@ -288,6 +290,7 @@ evidence-mcp 0.1.0 is a chat-independent integrity protocol. It includes five-ga
 - [Adapter development specification](docs/adapter-spec.md)
 - [Development and tests](docs/development.en.md) · [Test record index](docs/test-records/README.md)
 - [Protocol navigation](PROTOCOL.md) · [Validation index](validation/README.md)
+- [Glama listing](https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp)
 
 ### License
 
