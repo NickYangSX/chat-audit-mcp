@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.3 — 2026-12-29 (Tool description completeness)
+
+Documentation and metadata release improving the machine-readable tool
+descriptions for the two data-retrieval tools. No five-gate, ERC judgment,
+signature, or MCP handler behavior changed; tool schemas and wire format are
+unchanged. The version bump is visible to MCP clients via
+`src/chat_audit_mcp/__init__.py` (0.5.3).
+
+- **Tool descriptions**: expanded `list_allowed_chats` and
+  `get_messages_by_range` docstrings to document configuration prerequisites,
+  every parameter and its bounds, pagination cursor binding and lifetime,
+  return fields, failure codes, and the honest interpretation of empty results
+  and `complete_for_requested_scope` (zero results does not prove absence;
+  a complete local export does not prove full platform history).
+- **Version markers**: synced 0.5.2 → 0.5.3 in README (zh + en), `server.json`,
+  `CITATION.cff`, and `PROTOCOL.md`. `evidence-mcp` remains 0.1.0.
+- **CI / docs**: added a validation workflow and updated local test tooling
+  notes for the checkout-based protocol package.
+
 ## 0.5.2 — 2026-12-27 (MCP Registry metadata and validation records)
 
 Documentation and metadata release preparing the official MCP Registry entry.

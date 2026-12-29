@@ -10,7 +10,7 @@
 
 **本地读取你导出的聊天记录，让 MCP Agent 按时间检索，并返回消息来源和完整性状态。**
 
-**0.5.2** · 维护模式 · **evidence-mcp 0.1.0**
+**0.5.3** · 维护模式 · **evidence-mcp 0.1.0**
 
 [English version](#english-version) · [完整配置教程](docs/quickstart.md) · [隐私说明](PRIVACY.md) · [变更记录](CHANGELOG.md)
 
@@ -19,7 +19,7 @@
 | 包 | 角色 | 当前版本 |
 | --- | --- | --- |
 | `evidence-mcp` | 可独立采用的证据完整性与验证协议 | 0.1.0（PyPI） |
-| `chat-audit-mcp` | 聊天审计与检索 MCP 服务器；协议的参考适配器 | 0.5.2（PyPI） |
+| `chat-audit-mcp` | 聊天审计与检索 MCP 服务器；协议的参考适配器 | 0.5.3（PyPI） |
 
 `evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但它可独立安装与采用，不限于聊天场景。协议阅读路径见[协议导航](PROTOCOL.md)。
 
@@ -125,7 +125,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 ## 项目状态
 
-- 当前版本为 chat-audit-mcp 0.5.2；通用完整性协议包 evidence-mcp 0.1.0 已发布。
+- 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.0 已发布。
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
 - 协议处于 Stage 4 Gate B 公开验证阶段，仍在等待未接触本仓库的独立实现者验证；[参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
 
@@ -161,7 +161,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 **Read your exported chat files locally. Let an MCP agent search by time and return message provenance and completeness status.**
 
-**0.5.2** · Maintenance mode · **evidence-mcp 0.1.0**
+**0.5.3** · Maintenance mode · **evidence-mcp 0.1.0**
 
 [中文](#chat-audit-mcp) · [Full setup guide](docs/quickstart.en.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
@@ -170,7 +170,7 @@ MIT，见 [LICENSE](LICENSE)。
 | Package | Role | Version |
 | --- | --- | --- |
 | `evidence-mcp` | Standalone evidence-integrity and verification protocol | 0.1.0 (PyPI) |
-| `chat-audit-mcp` | Chat audit and retrieval MCP server; the protocol's reference adapter | 0.5.2 (PyPI) |
+| `chat-audit-mcp` | Chat audit and retrieval MCP server; the protocol's reference adapter | 0.5.3 (PyPI) |
 
 `evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is independently installable and adoptable beyond chat. See [protocol navigation](PROTOCOL.md) for the reading path.
 
@@ -276,7 +276,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 ### Project status
 
-- Current versions: chat-audit-mcp 0.5.2; the general completeness protocol package evidence-mcp 0.1.0 is published.
+- Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.0 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
 - The protocol is in public Stage 4 Gate B validation and is still waiting for an independent implementer who has not seen this repository. See the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
 

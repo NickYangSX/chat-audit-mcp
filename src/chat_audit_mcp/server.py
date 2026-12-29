@@ -1047,7 +1047,41 @@ def _gate_error_payload(exc: GateError) -> dict[str, Any]:
 @mcp.tool(annotations=_READ_ONLY_TOOL_ANNOTATIONS)
 @audit_tool("list_allowed_chats")
 def list_allowed_chats() -> dict[str, Any]:
-    """Discover and list the conversations present in the selected local file."""
+    """Discover the conversations available in the configured local export.
+
+    This is a read-only, no-argument discovery step. Call it before
+    get_messages_by_range to obtain valid chat_id values. It makes no network
+    requests, does not copy the source file, does not log its path, and does
+    not persist message bodies.
+
+    Configuration: CHAT_IMPORT_ROOT selects the local directory; CHAT_FILE_NAME
+    and CHAT_PARSER are optional. If configuration is incomplete, the tool
+    returns ``discovery.status="unconfigured"`` with ``items=[]`` and does not
+    open any file. That is distinct from a read failure, where
+    ``discovery.status="failed"`` and ``discovery.warnings`` explain why.
+
+    Returns:
+        items: One descriptor per discovered conversation, with chat_id,
+            chat_name, chat_type, platform, workspace_id, source_id,
+            is_bot_member (None unless known), history_readable, access_basis,
+            and limitations. Pass ``chat_id`` to get_messages_by_range.
+        page: ``{"has_more": false, "next_page_token": null}``; discovery is
+            single-page.
+        access_context: Who can read what (local_user; only the configured
+            file).
+        discovery: ``status`` is one of ``unconfigured``, ``failed``,
+            ``partial`` (parse errors present), or ``complete`` (source scanned
+            to EOF with no parse errors); also ``parser_id``,
+            ``parser_version``, and up to 100 ``warnings``.
+        audit: Local read-only processing flags (zero outbound requests, zero
+            persisted message bodies, zero receipt retention).
+
+    Scope boundary: descriptors describe the imported local file only, not
+    complete platform history. An empty ``items`` list or a non-complete
+    discovery status does NOT prove that no conversations exist on the source
+    platform; it only means none were discoverable in this file. Do not use
+    this tool to assert absence beyond the configured local export.
+    """
     started_at = utc_now()
     if CONFIG_ERROR:
         return _unconfigured_discovery(started_at=started_at)
@@ -1168,7 +1202,86 @@ def get_messages_by_range(
     query_id: str | None = None,
     continuation_token: str | None = None,
 ) -> dict[str, Any]:
-    """Read the local export and filter the half-open interval [start, end)."""
+    """Read one conversation from the local export over a half-open time range.
+
+    Returns messages whose timestamps fall in ``[start_time, end_time)``
+    (start inclusive, end exclusive), together with an explicit integrity
+    assessment of whether this retrieval was complete for the requested scope.
+    Read-only: no network requests, no source-file copies, no persisted message
+    bodies. A parsed snapshot may be cached in process memory only.
+
+    Call sequence:
+        1. Call list_allowed_chats() to obtain a valid ``chat_id``.
+        2. Call this tool with ``chat_id``, ``start_time``, ``end_time`` and no
+           cursor. The response supplies ``query_id`` and
+           ``integrity.next_page_token``.
+        3. While ``integrity.can_continue`` is true, call again with the same
+           ``query_id`` and ``continuation_token=integrity.next_page_token``
+           until ``can_continue`` is false or ``max_messages`` is reached.
+
+    Parameters:
+        chat_id: A chat_id returned by list_allowed_chats. Unknown values fail
+            with ``code="CHAT_NOT_ALLOWED"`` and ``status="denied"``.
+        start_time, end_time: UTC ISO-8601 timestamps; ``end_time`` must be
+            strictly later than ``start_time``. Malformed or reversed bounds
+            fail with ``code="INVALID_ARGUMENT"``.
+        page_size: Messages per page, 1..100 (default 50). Out-of-range fails
+            with ``INVALID_ARGUMENT``.
+        max_messages: Cumulative cap for the whole logical query, not per page,
+            1..5000 (default 500). Reaching it with matching rows remaining
+            returns ``status="partial"`` and ``code="MAX_MESSAGES_REACHED"``,
+            with the same code in ``failure_reasons``; do not treat that page
+            as complete.
+        query_id: Omit on the first page; the server generates one. Continuation
+            requires the exact ``query_id`` from the first page; passing it
+            without ``continuation_token`` fails with ``QUERY_ID_REQUIRED`` or
+            ``INVALID_ARGUMENT``.
+        continuation_token: Use ``integrity.next_page_token`` from the previous
+            page. It is bound to the query_id, chat_id, time bounds, paging
+            limits, parser identity and source file fingerprint. An invalid,
+            expired or mismatched cursor returns ``INVALID_CONTINUATION_TOKEN``;
+            a source file changed during the query returns
+            ``FILE_CHANGED_DURING_QUERY``. In either case restart the query from
+            page 1. Cursor lifetime is fixed at the first page and is not
+            extended by subsequent pages.
+
+    Returns:
+        query_id, receipt_id, boundary: Query identity and normalized bounds
+            (including ``time_semantics="[start_time, end_time)"`` and the
+            effective ``max_messages``).
+        messages: The current page of message records.
+        integrity: ``complete_for_requested_scope``, ``completeness_category``,
+            ``completeness_basis``, ``fetch_status``, ``is_truncated``,
+            ``source_history_completeness`` (always
+            ``"unknown_export_coverage"``), ``source_scan`` (records scanned,
+            parse errors, EOF reached, declared and observed time coverage,
+            ``time_coverage_proven``), ``has_more``, ``can_continue``,
+            ``stop_reason``, ``next_page_token`` and ``warnings``.
+        failure_reasons: Explicit reasons why completeness is not proven, with
+            ``code``, ``stage``, ``message`` and ``retryable``. Typical codes:
+            ``MALFORMED_RECORD`` (parse error in or overlapping the scope),
+            ``FILE_TIME_COVERAGE_PARTIAL`` (declared and observed time coverage
+            do not prove the full requested interval), ``MAX_MESSAGES_REACHED``
+            (cap hit while matching rows remained).
+
+    Honest interpretation (important):
+        - An empty ``messages`` list or ``complete_for_requested_scope=false``
+          NEVER proves absence of messages in the interval. ZERO RESULTS DOES
+          NOT IMPLY "NO SUCH RECORDS" unless coverage and all five gates are
+          proven. Check ``integrity`` and ``failure_reasons`` before making any
+          claim about what the source contains.
+        - Even ``complete_for_requested_scope=true`` describes only this
+          configured local export under the current retrieval contract; it does
+          not prove the source platform's full history was exported
+          (``source_history_completeness`` remains ``unknown_export_coverage``).
+        - Input, configuration and runtime errors return a structured failure
+          dict with ``code``, ``status``, ``message`` and ``retryable`` rather
+          than raising. Inspect ``code`` and ``status`` before reading
+          ``messages``; see also ``INVALID_ARGUMENT``, ``SOURCE_UNCONFIGURED``,
+          ``SOURCE_FILE_NOT_FOUND``, ``SOURCE_READ_FAILED``,
+          ``SOURCE_FILE_TOO_LARGE``, ``FORMAT_AMBIGUOUS``,
+          ``FORMAT_UNSUPPORTED``, ``PARSE_FAILED``, ``INTERNAL_ERROR``.
+    """
     # All expected input errors use the structured failure shape.
     try:
         start = parse_utc(start_time)

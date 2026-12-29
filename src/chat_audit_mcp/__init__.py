@@ -6,4 +6,4 @@ and ``pyproject.toml`` reads it dynamically via hatch. Bump the version in
 exactly this file.
 """
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"
