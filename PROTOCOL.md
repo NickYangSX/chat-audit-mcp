@@ -28,7 +28,7 @@ Reading path for `evidence-mcp 0.1.0`. This page only points to existing documen
 
 - [validation/README.md](validation/README.md) — Gate A / Gate B / red team index and status / 实验索引与当前状态
 - [validation/rag-fts5/README.md](validation/rag-fts5/README.md) — Gate A (complete) / Gate A（已完成）
-- [validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) — Gate B (awaiting an external independent implementer) / Gate B（等待外部独立实现者）
+- [validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) — Gate B (first external pass recorded; open for additional implementers) / Gate B（首次外部通过已记录；通道持续开放）
 - [validation/red-team/README.md](validation/red-team/README.md) — red team (complete): which dishonest adapters are rejected where / 红队（已完成）：哪种不诚实适配器在哪一层被拒绝
 - [validation/blind-llm/README.md](validation/blind-llm/README.md) — blind-LLM implementer (run 1 complete, not Gate B): docs-only implementation + ambiguity ledger / 盲实现（第 1 轮完成，非 Gate B）：仅凭文档的实现与歧义台账
 - [docs/test-records/README.md](docs/test-records/README.md) — test records and raw output index / 测试记录与原始输出索引
@@ -38,5 +38,5 @@ Reference adapters live in `src/chat_audit_mcp/evidence_adapters/`; consult them
 ## 当前状态 · Current status
 
 - `evidence-mcp 0.1.0` is published on PyPI; `chat-audit-mcp 0.5.3` is its reference adapter. / `evidence-mcp 0.1.0` 已发布到 PyPI；`chat-audit-mcp 0.5.3` 是其参考适配器。
-- Stage 4 Gate B is **not completed**: it is waiting for an independent implementer who has not seen this repository. / Stage 4 Gate B **尚未完成**：等待未接触本仓库的外部独立实现者。
+- Stage 4 Gate B is **complete (first external pass recorded)**: an external implementer who had never seen this repository built a conformant adapter from the public documents alone, PASS 32/32 + 5/5 on 2026-12-29. The channel stays open for additional implementers — see [`validation/gate-b/RUNS.md`](validation/gate-b/RUNS.md). / Stage 4 Gate B **已完成（首次外部通过已记录）**：一位未接触本仓库的外部实现者仅凭公开文档实现了合规适配器，2026-12-29 PASS 32/32 + 5/5。通道持续开放，后续提交记为 Run 2、Run 3——见 [`validation/gate-b/RUNS.md`](validation/gate-b/RUNS.md)。
 - `validation/` is development and validation material; it is not part of either published package and adds no runtime dependency. / `validation/` 是开发与验证材料，不属于任何发布包，也不构成运行时依赖。

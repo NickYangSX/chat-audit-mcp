@@ -11,7 +11,7 @@ cd packages/evidence-mcp && python -m pytest tests -q
 
 若只需跑标准库 `unittest` 口径，也可以执行 `python -m unittest discover tests`（两套口径的测试数量不可直接比较）。测试集合包含信任闸门负向/诚实回归测试（契约不变量 I1–I11）、带外确认证明链、多源画像、解析器一致性、ERC 判定与收据，以及双语不可删断言、真子进程 stdio 握手和软启动测试。
 
-当前工作区核对的 pytest 结果：主包 **372 passed + 71 subtests**、子包 **175 passed + 55 subtests**、`validation/` **160 passed**。历史记录与对应原始输出见[测试记录索引](test-records/README.md)。
+当前工作区核对的 pytest 结果：主包 **372 passed + 71 subtests**、子包 **197 passed + 55 subtests**、`validation/` **160 passed**（合计 729 passed + 126 subtests）。历史记录与对应原始输出见[测试记录索引](test-records/README.md)。
 
 `validation/` 下的 Stage 4 协议验证不属于任何发布包。运行前安装验证依赖和本地协议包：
 

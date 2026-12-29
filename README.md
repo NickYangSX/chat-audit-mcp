@@ -278,7 +278,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 - Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.0 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
-- The protocol is in public Stage 4 Gate B validation and is still waiting for an independent implementer who has not seen this repository. See the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
+- The protocol passed public Stage 4 Gate B validation on 2026-12-29: an external implementer who had never seen this repository built a conformant adapter from the public documents alone (PASS 32/32 + 5/5). The channel stays open for additional implementers. See the [run ledger](validation/gate-b/RUNS.md) and the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
 
 #### Protocol-level value
 
