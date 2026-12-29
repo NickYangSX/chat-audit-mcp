@@ -27,8 +27,27 @@ python -m pytest validation/ -q              # local-only validation experiments
 python -m pytest validation/ packages/evidence-mcp/tests/ -q
 ```
 
-CI runs `tests` only; `validation/` is intentionally outside the release
-package and is not a publish gate.
+CI runs `tests`, `evidence-mcp tests`, and `validation/`; `validation/` is
+intentionally outside the release package and is not a publish gate.
+
+### CI dependency rule (mandatory)
+
+Every workflow that imports or tests `chat_audit_mcp` (including any workflow
+running `tests/` or `validation/`) **must** install the project and its
+development dependencies before running Python:
+
+```bash
+python -m pip install -e ./packages/evidence-mcp
+python -m pip install -e ".[dev]"
+```
+
+Do not substitute `PYTHONPATH=src`, a partial list of validation packages, or a
+bare `pip install -e .`: `src/chat_audit_mcp/server.py` requires runtime deps
+such as `mcp`, and collection fails with `ModuleNotFoundError` if they are
+missing. In workflows whose `working-directory` is `packages/evidence-mcp`,
+`python -m pip install -e ".[dev]"` installs the protocol package instead.
+Non-Python tool workflows (`mcp-watch.yml`, `registry-publish.yml`) are the
+only exceptions.
 
 ## Which documents are authoritative
 
@@ -67,5 +86,4 @@ package and is not a publish gate.
 
 ## Working tree
 
-An untracked backup `README.original-0.5.1.md` exists at the repository root.
 Stage files explicitly; never use `git add -A`.
