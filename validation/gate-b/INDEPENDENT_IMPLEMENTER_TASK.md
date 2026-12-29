@@ -116,12 +116,20 @@ less informative than a partial attempt that found a real spec hole.
 
 ---
 
-## 6. Readiness status of this task package
+## 6. Status of this task package
 
-This package is a **prepared invitation**, not proof of independent
-implementation. As of this writing:
+This package is a **standing invitation**: the threshold has been crossed,
+and the channel stays open.
 
-- No external developer has completed it.
+- **Run 1 complete (2026-12-29)** — an external implementer who reports
+  never having seen this repository passed 32/32 + 5/5 (suite 0.1.0) and
+  returned nine documented doc ambiguities (RT-2-1…RT-2-9 in
+  `validation/blind-llm/AMBIGUITY_LOG.md`). Ledger:
+  [`RUNS.md`](RUNS.md); submission archived verbatim in [`run1/`](run1/).
+- Additional independent runs are welcome with **no deadline** (winter-break
+  submissions included). Each is recorded as the next run in
+  [`RUNS.md`](RUNS.md); additional independent ambiguity notes are more
+  portability evidence, not homework to catch up on.
 - The four public documents in §2 were clarified prose-only in `6b562f1`
   after the run-1 blind-LLM exercise (7 actionable ambiguities recorded in
   `validation/blind-llm/AMBIGUITY_LOG.md`); no wire schema or package version
@@ -135,6 +143,6 @@ implementation. As of this writing:
   third-party **toolchain** can consume the wire contract, but it is **not** a
   substitute for an external human implementer.
 
-Gate B is complete only when an actual external implementer finishes sections
-3–5. Gate C (external PR / independent review / third-party integration) is a
-separate, later signal.
+Gate B's completion condition — an actual external implementer finishes
+sections 3–5 — has been met by Run 1. Gate C (external PR / independent
+review / third-party integration) is a separate, later signal.
