@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "input": {
+        "case_id": "same-export-two-formats-deduped",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["qq-csv", "qq-json"],
+        "sources": [
+          {"source_id": "qq-csv", "shared_underlying_source": "export:session-1", "authority_rank": 2, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "qq-json", "shared_underlying_source": "export:session-1", "authority_rank": 1, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [
+          {"observation_id": "csv-row-7", "source_id": "qq-csv", "subject_id": "event-1", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "approved", "dedup_key": "m-7", "dedup_key_scheme": "normalized-chat-message-v1", "dedup_key_status": "verified", "basis_refs": ["csv:7"]},
+          {"observation_id": "json-row-7", "source_id": "qq-json", "subject_id": "event-1", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "approved", "dedup_key": "m-7", "dedup_key_scheme": "normalized-chat-message-v1", "dedup_key_status": "verified", "basis_refs": ["json:7"]}
+        ],
+        "claim": {"kind": "exists", "subject_id": "event-1"}
+      },
+      "expected": {"judgment": "SATISFIED", "conflict_count": 0, "deduped_count": 1, "independence_status": "known", "independent_lineage_count": 1}
+    },
+    {
+      "input": {
+        "case_id": "missing-required-source-blocks-absence",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:a", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [],
+        "claim": {"kind": "absent", "subject_id": "event-2"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 0, "deduped_count": 0, "independence_status": "unknown", "independent_lineage_count": null}
+    },
+    {
+      "input": {
+        "case_id": "incomplete-source-blocks-absence",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:a", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "source-b", "shared_underlying_source": "lineage:b", "authority_rank": null, "coverage_status": "partial", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T09:30:00Z"}]}
+        ],
+        "observations": [],
+        "claim": {"kind": "absent", "subject_id": "event-2"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 0, "deduped_count": 0, "independence_status": "known", "independent_lineage_count": 2}
+    },
+    {
+      "input": {
+        "case_id": "value-conflict-kept-indeterminate-with-authority-candidate",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["authoritative", "secondary"],
+        "sources": [
+          {"source_id": "authoritative", "shared_underlying_source": "lineage:official", "authority_rank": 10, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "secondary", "shared_underlying_source": "lineage:secondary", "authority_rank": 2, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [
+          {"observation_id": "a-1", "source_id": "authoritative", "subject_id": "event-3", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "approved", "dedup_key": null, "dedup_key_scheme": null, "dedup_key_status": "unknown", "basis_refs": ["official:1"]},
+          {"observation_id": "b-1", "source_id": "secondary", "subject_id": "event-3", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "rejected", "dedup_key": null, "dedup_key_scheme": null, "dedup_key_status": "unknown", "basis_refs": ["secondary:1"]}
+        ],
+        "claim": {"kind": "exists", "subject_id": "event-3"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 1, "deduped_count": 2, "independence_status": "known", "independent_lineage_count": 2, "preferred_source_id": "authoritative"}
+    },
+    {
+      "input": {
+        "case_id": "unknown-lineage-disables-authority-preference",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["authoritative", "unknown-lineage"],
+        "sources": [
+          {"source_id": "authoritative", "shared_underlying_source": "lineage:official", "authority_rank": 10, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "unknown-lineage", "shared_underlying_source": null, "authority_rank": 2, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [
+          {"observation_id": "a-1", "source_id": "authoritative", "subject_id": "event-4", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "approved", "dedup_key": null, "dedup_key_scheme": null, "dedup_key_status": "unknown", "basis_refs": ["official:1"]},
+          {"observation_id": "b-1", "source_id": "unknown-lineage", "subject_id": "event-4", "match_status": "witness", "verification_status": "verified", "field": "decision", "value": "rejected", "dedup_key": null, "dedup_key_scheme": null, "dedup_key_status": "unknown", "basis_refs": ["secondary:1"]}
+        ],
+        "claim": {"kind": "exists", "subject_id": "event-4"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 1, "deduped_count": 2, "independence_status": "unknown", "independent_lineage_count": null, "preferred_source_id": null}
+    },
+    {
+      "input": {
+        "case_id": "heuristic-dedup-key-does-not-merge",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:a", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "source-b", "shared_underlying_source": "lineage:b", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [
+          {"observation_id": "a-2", "source_id": "source-a", "subject_id": "event-5", "match_status": "witness", "verification_status": "verified", "field": null, "value": null, "dedup_key": "same-time-and-text-hash", "dedup_key_scheme": "heuristic-v1", "dedup_key_status": "declared_only", "basis_refs": ["a:2"]},
+          {"observation_id": "b-2", "source_id": "source-b", "subject_id": "event-5", "match_status": "witness", "verification_status": "verified", "field": null, "value": null, "dedup_key": "same-time-and-text-hash", "dedup_key_scheme": "heuristic-v1", "dedup_key_status": "declared_only", "basis_refs": ["b:2"]}
+        ],
+        "claim": {"kind": "exists", "subject_id": "event-5"}
+      },
+      "expected": {"judgment": "SATISFIED", "conflict_count": 0, "deduped_count": 2, "independence_status": "known", "independent_lineage_count": 2}
+    },
+    {
+      "input": {
+        "case_id": "overdedup-key-collision-is-conflict-and-keeps-rows",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:a", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "source-b", "shared_underlying_source": "lineage:b", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [
+          {"observation_id": "a-3", "source_id": "source-a", "subject_id": "event-5", "match_status": "witness", "verification_status": "verified", "field": null, "value": "first", "dedup_key": "collision", "dedup_key_scheme": "stable-key-v1", "dedup_key_status": "verified", "basis_refs": ["a:3"]},
+          {"observation_id": "b-3", "source_id": "source-b", "subject_id": "event-6", "match_status": "witness", "verification_status": "verified", "field": null, "value": "second", "dedup_key": "collision", "dedup_key_scheme": "stable-key-v1", "dedup_key_status": "verified", "basis_refs": ["b:3"]}
+        ],
+        "claim": {"kind": "exists", "subject_id": "event-5"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 1, "deduped_count": 2, "independence_status": "known", "independent_lineage_count": 2}
+    },
+    {
+      "input": {
+        "case_id": "coverage-union-keeps-gap",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:a", "authority_rank": null, "coverage_status": "partial", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T09:20:00Z"}, {"start": "2026-12-29T09:40:00Z", "end": "2026-12-29T10:00:00Z"}]}
+        ],
+        "observations": [],
+        "claim": {"kind": "absent", "subject_id": "event-7"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 0, "deduped_count": 0, "independence_status": "known", "independent_lineage_count": 1, "coverage_segment_count": 2}
+    },
+    {
+      "input": {
+        "case_id": "shared-lineage-complete-vs-partial-is-conflict",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:shared", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "source-b", "shared_underlying_source": "lineage:shared", "authority_rank": null, "coverage_status": "partial", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T09:30:00Z"}]}
+        ],
+        "observations": [],
+        "claim": {"kind": "absent", "subject_id": "event-8"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 1, "deduped_count": 0, "independence_status": "known", "independent_lineage_count": 1}
+    },
+    {
+      "input": {
+        "case_id": "shared-lineage-unknown-is-not-opposite-of-complete",
+        "requested_scope": {"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"},
+        "required_sources": ["source-a", "source-b"],
+        "sources": [
+          {"source_id": "source-a", "shared_underlying_source": "lineage:shared", "authority_rank": null, "coverage_status": "complete", "coverage_verification_status": "verified", "coverage_intervals": [{"start": "2026-12-29T09:00:00Z", "end": "2026-12-29T10:00:00Z"}]},
+          {"source_id": "source-b", "shared_underlying_source": "lineage:shared", "authority_rank": null, "coverage_status": "unknown", "coverage_verification_status": "declared_only", "coverage_intervals": []}
+        ],
+        "observations": [],
+        "claim": {"kind": "absent", "subject_id": "event-9"}
+      },
+      "expected": {"judgment": "INDETERMINATE", "conflict_count": 0, "deduped_count": 0, "independence_status": "known", "independent_lineage_count": 1}
+    }
+  ]
+}
