@@ -65,6 +65,18 @@ The library decides only the portable integrity classification. It does not
 provide authorization, source provenance, auditing, persistence, or guarantees
 about upstream source history.
 
+## Conformance helpers
+
+`evidence_mcp.conformance` is public API. `default_request()` is a function —
+call it — returning a ready `EvidenceRequest` over 2026-01-01 to 2026-02-01
+for runs where you have no request of your own. `run_standard_suite(adapter,
+request)` is the single acceptance entry point (all tracks; the adapter track
+is included when an adapter is passed), and `check_adapter_contract(adapter,
+request)` runs the adapter track only (5 checks). A `ConformanceReport`
+exposes `report.ok` and `report.failures` as **properties** — access them
+without parentheses, `failures()` raises `TypeError` — while
+`report.summary()` is a method.
+
 ## ERC: Evidence Requirement Contract
 
 Alongside the five gates, the package ships `evidence_mcp.erc` — a

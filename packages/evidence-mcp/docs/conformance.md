@@ -126,6 +126,21 @@ verdict. An honest adapter reporting `PARTIAL` passes the suite. Structural
 conformance says nothing about whether the reported gate facts are true of the
 source — see §1 and §7.
 
+**What a green suite licenses you to say.** In a full run (suite 0.1.0), 27 of
+the 32 checks exercise the library's own logic with library-built synthetic
+bundles and 5 (`A01`–`A05`) check the adapter's structure. None of them
+verifies that the gate values you reported are true of your source. When you
+report a pass, state it as: "passed the structural conformance suite (32/32,
+suite 0.1.0); gate-mapping honesty is self-attested by the accompanying
+report." Do not report it as source verification, a completeness proof, or an
+audit.
+
+**The check count is not always 32.** On failure paths the suite skips checks
+it cannot run: an adapter that raises, or returns a wrong type, never yields a
+valid bundle, so `A03`–`A05` are skipped and the summary reads `FAIL 28/29`
+rather than `x/32`. Read the denominator as "checks that could run", not as a
+fixed suite size.
+
 ## 6. Reference implementations
 
 Three adapters in the main `chat-audit-mcp` package implement this standard and
@@ -143,6 +158,10 @@ of the portable core. See `docs/test-records/stage3-adapters-and-integration-0.1
 - It does not prove the source data itself is truthful; a receipt attests to
   judgment/record consistency, not to the underlying export.
 - It does not yet cover cross-domain value (RAG / agent tool output) — stage 4.
+  The standard applies to *controlled* sources an adapter can sweep (exports,
+  logs, databases with a bounded scope), not to open-world retrieval whose
+  scope cannot be bounded; a zero-hit RAG result is not an in-scope example of
+  this contract.
 
 ## 8. Full entry point
 
