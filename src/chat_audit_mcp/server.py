@@ -1251,8 +1251,9 @@ def get_messages_by_range(
             effective ``max_messages``).
         messages: The current page of message records.
         integrity: ``complete_for_requested_scope``, ``completeness_category``,
-            ``completeness_basis``, ``fetch_status``, ``is_truncated``,
-            ``source_history_completeness`` (always
+            ``completeness_basis``, ``deficiencies`` (every unsatisfied gate in
+            fixed gate order; empty when complete), ``fetch_status``,
+            ``is_truncated``, ``source_history_completeness`` (always
             ``"unknown_export_coverage"``), ``source_scan`` (records scanned,
             parse errors, EOF reached, declared and observed time coverage,
             ``time_coverage_proven``), ``has_more``, ``can_continue``,
@@ -1738,6 +1739,7 @@ def get_messages_by_range(
             "complete_for_requested_scope": assessment.complete_for_requested_scope,
             "completeness_category": assessment.completeness_category.value,
             "completeness_basis": completeness_basis,
+            "deficiencies": list(assessment.deficiencies),
             "source_history_completeness": "unknown_export_coverage",
             "source_scan": {
                 "records_scanned": report.records_scanned,

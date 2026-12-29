@@ -287,6 +287,8 @@ class AdapterTests(unittest.TestCase):
             results_exhausted=True,
             result_limit_reached=False,
         )
+        # 0.1.1 起 to_dict() 有意新增 deficiencies（additive，见
+        # test_p0_refinements.DeficienciesTests）；其余五键形状不得变化。
         self.assertEqual(
             set(report.to_dict()),
             {
@@ -295,6 +297,7 @@ class AdapterTests(unittest.TestCase):
                 "complete_for_requested_scope",
                 "completeness_category",
                 "completeness_basis",
+                "deficiencies",
             },
         )
 

@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased — evidence-mcp rules 0.1.1 (P0 refinements, package stays 0.1.0)
+
+Three "say exactly what was proven" refinements from the 2026-12-29 internal
+review. Judgment outcomes, gate semantics, and the 48-combination gate
+enumeration are unchanged (re-verified); the package version stays 0.1.0 —
+bumping it is a separate maintainer decision.
+
+- **Reason code**: `ReasonCode.NO_WITNESS_IN_COMPLETE_SCOPE` — the
+  EXISTENCE_WITNESS branch with verified coverage AND a complete query
+  previously reported `scope_unproven`; it now reports the dedicated code.
+  `erc.schema.json` enum 8 → 9; per `erc-p0-plan.md` the rules and judge
+  versions bump to 0.1.1, and version-mismatched receipts replay as
+  `JUDGE_VERSION_UNAVAILABLE` by design.
+- **Deficiency list**: `IntegrityAssessment.deficiencies` — every unsatisfied
+  gate in fixed gate order (cap splits `result_limit_reached` /
+  `result_limit_unknown`), empty iff complete; terminal paths list the terminal
+  failure. Additive: `to_dict()` gains the key, the integrity schema declares
+  it optional (legacy 5-key payloads remain valid), and `chat-audit-mcp`
+  exposes it in both success and failure envelopes plus the
+  `get_messages_by_range` docstring.
+- **Verified boundary (prose only)**: `verified` coverage means the
+  checkable inputs hold under the rules — rule-level verification, not an
+  independent audit of the source. Stated in `adapt_completeness()` /
+  `CoverageVerification` docstrings and `contract.md` §Coverage proof rule.
+
+Test record: `docs/test-records/evidence-mcp-p0-refinements-0.1.1-rules.md`
+(629 passed + 126 subtests, 12 new; schema new/complete/legacy all valid).
+
 ## 0.5.3 — 2026-12-29 (Tool description completeness)
 
 Documentation and metadata release improving the machine-readable tool

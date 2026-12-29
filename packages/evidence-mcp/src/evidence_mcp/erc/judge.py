@@ -48,8 +48,8 @@ from .propositions import (
 )
 
 
-RULES_VERSION = "0.1.0"
-JUDGE_VERSION = "0.1.0"
+RULES_VERSION = "0.1.1"
+JUDGE_VERSION = "0.1.1"
 
 
 def _instant(value: str) -> datetime:
@@ -121,7 +121,7 @@ def evaluate_obligations(
             elif coverage_ok and query_ok:
                 status, code, reason = (
                     ObligationStatus.FAIL,
-                    ReasonCode.SCOPE_UNPROVEN,
+                    ReasonCode.NO_WITNESS_IN_COMPLETE_SCOPE,
                     "no witness in verified, complete scope",
                 )
             else:

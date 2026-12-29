@@ -91,12 +91,25 @@ Three polarity cases that need an explicit rule:
   it could not determine whether the scope is covered. Both fail the gate
   (`bundle.assess()` downgrades both to the failing value), and only `True`
   with non-empty `basis_refs` can pass it.
+  A record whose place in the timeline cannot be determined — the same case
+  that forces it into `record_errors` — also prevents a coverage proof: it
+  may belong to the requested window, so `scope_coverage_proven=True` must
+  never be reported alongside it. Which failing value applies follows the
+  split above: a detected in-window gap is a positive determination (`False`);
+  an unplaceable record in a source whose continuity cannot be checked is
+  "cannot determine" (`None`). Either way the gate fails, and the reason
+  belongs in `basis_refs` or the adapter's own scan detail.
 - **`cap_has_more=False` vs `None`.** `False` requires proof that no omission
   was caused by a result cap. An adapter that applies no cap of its own can
   affirmatively rule out cap omission; if the source API cannot disclose
   whether a cap was applied, return `None` — do not coerce an unprovable cap
   state to `False`. This is the same unknown-is-not-false rule as the other
   gates, applied to the cap.
+  A requested cap that never bound does not make `False` unavailable: when
+  the request carried `max_messages` and the adapter read the source to the
+  end with fewer matches than that cap, no row was omitted *because of* the
+  cap, so `False` is the honest value. `None` is for a cap state the adapter
+  could not determine — not for a cap it applied and observed not to bind.
 
 ## Coverage proof rule
 
@@ -114,9 +127,37 @@ first/last records equal the requested bounds, is not by itself proof when
 gaps or unparseable records remain. Refs name the checkable evidence; they are
 not a substitute for it.
 
+Some proof patterns are clearly sufficient and worth naming. For a periodic,
+sequentially numbered source (serial frames, sampled telemetry, paged sequence
+ids), a sweep is provable when all of the following hold and are visible in
+`basis_refs`: the source was read to EOF; the numbering is contiguous over the
+swept range with every detected gap named (for example `gap-seq-120..149`);
+no record in the swept range failed to parse; and no record remains whose
+place in the timeline cannot be determined. The requested window is
+reconstructed from the numbering itself, so the sequence need not start at 0 —
+what matters is that the swept sequence range maps onto the requested interval
+under the declared sampling period, and that any gap inside that interval is
+named rather than smoothed over. A gap inside the window makes the claim
+`False`, never `True`.
+
+One boundary worth stating explicitly: `verified` coverage means the
+checkable inputs (pagination exhausted, zero parse errors, non-empty
+`basis_refs`, a verified range inside the query range) hold under the rules.
+It is rule-level verification, not an independent audit of the source — the
+judge never reads what `basis_refs` point at. Independently confirming the
+source itself (for example, reconciling an external manifest against what was
+actually observed) is a separate step that lives outside this contract.
+
 `basis_refs` may also be supplied when `scope_coverage_proven` is `False` or
 `None`: they describe the evidence that was inspected, not the verdict that
 was reached.
+
+Ref grammar is adapter-owned: the contract requires only that `basis_refs` be
+non-empty and unique. For orientation, one external implementation mixed
+`snapshot-1:line-1:line-334` (the scanned line range), `snapshot-1:seq-0..119`
+(a contiguous sequence range), `snapshot-1:gap-seq-120..149` (a detected gap)
+and `snapshot-1:line-155:parse-error` (one failing record) in a single bundle.
+Mixing locator kinds is allowed; these are examples, not a required format.
 
 ## Serialization
 

@@ -59,6 +59,7 @@ class ReasonCode(str, Enum):
     WITNESS_FOUND = "witness_found"
     CANDIDATE_UNVERIFIED = "candidate_unverified"
     SCOPE_UNPROVEN = "scope_unproven"
+    NO_WITNESS_IN_COMPLETE_SCOPE = "no_witness_in_complete_scope"
     COVERAGE_OK = "coverage_verified"
     QUERY_OK = "query_complete"
     QUERY_UNPROVEN = "query_incomplete_or_unknown"
@@ -470,7 +471,11 @@ class CoverageBasis:
 
 @dataclass(frozen=True)
 class CoverageVerification:
-    """Source-side claim. ``verified`` requires a verifier-produced basis."""
+    """Source-side claim. ``verified`` requires a verifier-produced basis.
+
+    ``verified`` means the supplied basis satisfies the checkable-input
+    rules; it does not independently confirm the upstream source itself.
+    """
 
     status: VerificationStatus
     verified_range: TimeRange | None

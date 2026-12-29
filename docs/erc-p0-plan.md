@@ -155,13 +155,14 @@
 ### 3.2.1 ReasonCode（稳定判定码）
 
 `Obligation.reason_code` 用固定枚举表达判定理由，`trace` 只存它；自由文本
-`reason` 仅供展示，不参与判定。P0 枚举值（8 个）：
+`reason` 仅供展示，不参与判定。P0 枚举值（9 个）：
 
 | code | 含义 |
 |---|---|
 | `witness_found` | 找到有效见证 |
 | `candidate_unverified` | 有匹配候选但核实未通过 |
 | `scope_unproven` | 覆盖或查询范围未证实 |
+| `no_witness_in_complete_scope` | 覆盖与查询均已证实范围内无有效见证（0.1.1 起，原该分支误用 `scope_unproven`） |
 | `coverage_verified` | 覆盖已验证且覆盖命题范围 |
 | `query_complete` | 查询已完成 |
 | `query_incomplete_or_unknown` | 查询未完成或状态未知 |

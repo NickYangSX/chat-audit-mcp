@@ -81,6 +81,13 @@ def adapt_completeness(
     inputs (pagination exhausted, zero parse errors, non-empty basis refs and
     a verified range inside the query range). A bare ``completeness_basis``
     string from the old report is deliberately ignored.
+
+    ``verified`` here means rule-level verification: the supplied gate inputs
+    check out under the rules above. It is NOT an independent audit of the
+    upstream source — this function performs no I/O and never reads what
+    ``basis_refs`` point at. Independently confirming the source itself (for
+    example, reconciling a manifest against what was actually observed) is a
+    separate verification step outside this function's scope.
     """
     if not isinstance(assessment, IntegrityAssessment):
         raise ERCValidationError("assessment: expected IntegrityAssessment")

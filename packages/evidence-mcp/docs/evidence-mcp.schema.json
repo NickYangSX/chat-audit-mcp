@@ -34,6 +34,22 @@
       "type": "string",
       "minLength": 1,
       "description": "Adapter-owned detail code mapped from completeness_category."
+    },
+    "deficiencies": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached",
+          "result_limit_unknown",
+          "failed",
+          "denied"
+        ]
+      },
+      "description": "All unsatisfied gates in fixed gate order (source scan, record errors, scope coverage, result pagination, result cap); empty iff complete. Terminal-status paths list the terminal failure. Optional for backward compatibility with 0.1.0 producers."
     }
   },
   "allOf": [

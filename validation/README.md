@@ -9,16 +9,29 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 | Gate | Directory | Question | Status |
 | --- | --- | --- | --- |
 | Gate A | [`rag-fts5/`](rag-fts5/README.md) | Can a non-chat retrieval system (SQLite FTS5, Top-K) honestly report incomplete retrieval instead of turning it into certainty? | **Complete** — technical feasibility demonstrated; not Gate B/C |
-| Gate B | [`gate-b/`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) | Can someone who has never seen this repository implement `EvidenceAdapter` from the public docs alone? | **Waiting for a real external implementer** — not completed |
+| Gate B | [`gate-b/`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) | Can someone who has never seen this repository implement `EvidenceAdapter` from the public docs alone? | **Complete (first external pass recorded; open for additional implementers)** — Run 1: PASS 32/32 + 5/5 with 9 doc findings (RT-2-1…RT-2-9); ledger in [`gate-b/RUNS.md`](gate-b/RUNS.md) |
 | Red team | [`red-team/`](red-team/README.md) | Do deliberately dishonest adapters get rejected by the conformance suite? | **Complete** — malformed overclaims rejected (RT07) and bounds-as-proof refused (RT06); a coherent liar (RT01–RT05) passes the suite by design and is falsifiable via `basis_refs` by a source-access verifier |
 | Blind-LLM implementer | [`blind-llm/`](blind-llm/README.md) | Can an implementer given only the public docs build a conformant adapter, and where do the docs fail to decide? | **Run 1 complete** — 32/32 pass with honest gate facts; 9 ambiguity notes (7 actionable) in [`blind-llm/AMBIGUITY_LOG.md`](blind-llm/AMBIGUITY_LOG.md); **not Gate B** (that needs a human external implementer) |
 | Citation & scope-status audit (C-lite) | [`citation-audit/README.md`](citation-audit/README.md) | Can existing `[FACT]` / `[INFERENCE]` citation rules be checked by a deterministic structural checker over a complete paginated query? | **Implemented** — 26/26 focused tests pass (fixed fixtures, adversarial red team, and real `get_messages_by_range` integration); local structural checker, no protocol or package change |
+| Bounded claims | [`bounded-claims/README.md`](bounded-claims/README.md) | Which count claims follow from a conservative interval over distinct matching entities? | **Experimental prototype** — 32 focused tests pass; finite upper bounds require caller-declared verified-complete inventory; no protocol or package change |
+| Evidence freshness | [`freshness/README.md`](freshness/README.md) | Is evidence temporally applicable to an explicit requested as-of time under an explicit max-age policy? | **Experimental prototype** — 19 focused tests pass; separates coverage from freshness; missing policy or timestamps stay unknown; no system clock or protocol change |
+| Multi-source reconciliation | [`multi-source/README.md`](multi-source/README.md) | Can source scope, identity, and conflicting assertions be combined without overstating independence or completeness? | **Experimental prototype** — 27 focused tests pass; local schema and 288-state decision matrix; real dual-export smoke complete on authorized local NTQQ data ([`DUAL_EXPORT_SMOKE.md`](multi-source/DUAL_EXPORT_SMOKE.md)); no protocol change |
 
 ### What exists in `gate-b/`
 
 - [`INDEPENDENT_IMPLEMENTER_TASK.md`](gate-b/INDEPENDENT_IMPLEMENTER_TASK.md) —
   the task statement handed to an external implementer. It gives
   specifications, not solutions.
+- [`RUNS.md`](gate-b/RUNS.md) — the run ledger: each completed external run,
+  plus maintainer-side verification reproductions (which never count as
+  additional independent runs). The channel stays open with no deadline.
+- [`run1/`](gate-b/run1/) — the first external implementer's submission
+  (2026-12-29, PASS 32/32 + 5/5, 9 findings), archived verbatim from the
+  author's gist.
+- [`handout/`](gate-b/handout/) — a verbatim snapshot of the standalone
+  distribution gist (entry card, bilingual task statement, public-docs
+  mirror, clarifications, reproduction record) as distributed to the Run-1
+  implementer.
 - [`pydantic_consumer.py`](gate-b/pydantic_consumer.py) and
   [`test_pydantic_consumer.py`](gate-b/test_pydantic_consumer.py) — preparation
   artifacts: a Pydantic consumer that parses the wire shape without importing
@@ -68,13 +81,42 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
   in-process integration against real `get_messages_by_range` responses.
 - [`SPEC.md`](citation-audit/SPEC.md) — the binding C-lite specification.
 
+### What exists in `bounded-claims/`
+
+- [`SPEC.md`](bounded-claims/SPEC.md) — local experiment rules for lower and
+  upper bounds, count-claim judgments, and the source-verification boundary.
+- `bounded_claims.py`, `fixtures/cases.json`, `test_bounded_claims.py` — pure
+  interval evaluator with fixed cases for thresholds, unknown upper bounds,
+  duplicate identities, and fail-closed input validation.
+
+### What exists in `freshness/`
+
+- [`SPEC.md`](freshness/SPEC.md) — explicit timestamp and max-age semantics,
+  including the distinction between coverage and freshness.
+- `freshness.py`, `fixtures/cases.json`, `test_freshness.py` — pure evaluator
+  for temporal applicability with fixed boundary, missing-input, and timezone
+  cases; it does not read referenced source material.
+
+### What exists in `multi-source/`
+
+- [`SPEC.md`](multi-source/SPEC.md) — experimental field semantics, three pure
+  functions, the finite decision table, properties, and proof boundary.
+- `multi_source.py`, `fixtures/case.schema.json`, `fixtures/cases.json`,
+  `test_multi_source.py` — schema-checked cases, conflict reporting, and
+  generated table/property tests. [`DUAL_EXPORT_SMOKE.md`](multi-source/DUAL_EXPORT_SMOKE.md)
+  and `dual_export_smoke.py` record the completed real dual-export smoke.
+
 ## How to run
 
 ```bash
-python -m pip install pytest hypothesis pydantic jsonschema
 python -m pip install -e ./packages/evidence-mcp
+python -m pip install -e ".[dev]"
+python -m pip install hypothesis pydantic jsonschema
 python -m pytest validation/ -q
 python -m pytest validation/citation-audit -q
+python -m pytest validation/bounded-claims -q
+python -m pytest validation/freshness -q
+python -m pytest validation/multi-source -q
 ```
 
 ## Ground rules for every experiment recorded here

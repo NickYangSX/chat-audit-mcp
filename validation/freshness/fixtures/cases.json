@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "input": {
+        "case_id": "fresh-at-inclusive-boundary",
+        "observed_at": "2026-12-29T09:00:00Z",
+        "coverage_end": "2026-12-29T10:00:00Z",
+        "requested_as_of": "2026-12-29T18:00:00+08:00",
+        "max_age_seconds": 3600,
+        "basis_refs": ["snapshot:alpha"]
+      },
+      "expected": {
+        "age_microseconds": 3600000000,
+        "coverage_status": "covered",
+        "freshness_status": "fresh",
+        "applicability_status": "applicable"
+      }
+    },
+    {
+      "input": {
+        "case_id": "stale-by-one-microsecond",
+        "observed_at": "2026-12-29T08:59:59.999999Z",
+        "coverage_end": "2026-12-29T10:00:00Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": 3600,
+        "basis_refs": ["snapshot:beta"]
+      },
+      "expected": {
+        "age_microseconds": 3600000001,
+        "coverage_status": "covered",
+        "freshness_status": "stale",
+        "applicability_status": "stale"
+      }
+    },
+    {
+      "input": {
+        "case_id": "fresh-observation-does-not-fill-coverage-gap",
+        "observed_at": "2026-12-29T09:59:00Z",
+        "coverage_end": "2026-12-29T09:59:00Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": 3600,
+        "basis_refs": ["snapshot:gamma"]
+      },
+      "expected": {
+        "age_microseconds": 60000000,
+        "coverage_status": "not_covered",
+        "freshness_status": "fresh",
+        "applicability_status": "not_covered"
+      }
+    },
+    {
+      "input": {
+        "case_id": "missing-coverage-end",
+        "observed_at": "2026-12-29T09:59:00Z",
+        "coverage_end": null,
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": 3600,
+        "basis_refs": []
+      },
+      "expected": {
+        "age_microseconds": 60000000,
+        "coverage_status": "unknown",
+        "freshness_status": "fresh",
+        "applicability_status": "indeterminate"
+      }
+    },
+    {
+      "input": {
+        "case_id": "missing-policy",
+        "observed_at": "2026-12-29T09:00:00Z",
+        "coverage_end": "2026-12-29T10:00:00Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": null,
+        "basis_refs": []
+      },
+      "expected": {
+        "age_microseconds": 3600000000,
+        "coverage_status": "covered",
+        "freshness_status": "unknown",
+        "applicability_status": "indeterminate"
+      }
+    },
+    {
+      "input": {
+        "case_id": "missing-observation-time",
+        "observed_at": null,
+        "coverage_end": "2026-12-29T10:00:00Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": 3600,
+        "basis_refs": []
+      },
+      "expected": {
+        "age_microseconds": null,
+        "coverage_status": "covered",
+        "freshness_status": "unknown",
+        "applicability_status": "indeterminate"
+      }
+    },
+    {
+      "input": {
+        "case_id": "future-observation-for-requested-as-of",
+        "observed_at": "2026-12-29T10:00:00.000001Z",
+        "coverage_end": "2026-12-29T10:00:00Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": 3600,
+        "basis_refs": []
+      },
+      "expected": {
+        "age_microseconds": null,
+        "coverage_status": "covered",
+        "freshness_status": "unknown",
+        "applicability_status": "indeterminate"
+      }
+    },
+    {
+      "input": {
+        "case_id": "not-covered-even-with-unknown-freshness",
+        "observed_at": null,
+        "coverage_end": "2026-12-29T09:59:59Z",
+        "requested_as_of": "2026-12-29T10:00:00Z",
+        "max_age_seconds": null,
+        "basis_refs": []
+      },
+      "expected": {
+        "age_microseconds": null,
+        "coverage_status": "not_covered",
+        "freshness_status": "unknown",
+        "applicability_status": "not_covered"
+      }
+    }
+  ]
+}

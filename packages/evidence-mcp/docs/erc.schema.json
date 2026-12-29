@@ -23,6 +23,7 @@
         "witness_found",
         "candidate_unverified",
         "scope_unproven",
+        "no_witness_in_complete_scope",
         "coverage_verified",
         "query_complete",
         "query_incomplete_or_unknown",
