@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased — evidence-mcp rules 0.1.1 (P0 refinements, package stays 0.1.0)
+## 0.1.2 — evidence-mcp rules 0.1.1 (P0 refinements + terminal-status documentation)
 
-Three "say exactly what was proven" refinements from the 2026-12-29 internal
-review. Judgment outcomes, gate semantics, and the 48-combination gate
-enumeration are unchanged (re-verified); the package version stays 0.1.0 —
-bumping it is a separate maintainer decision.
+Package version bumped 0.1.0 → 0.1.2 (0.1.1 skipped; rules and judge versions
+are 0.1.1). Three "say exactly what was proven" refinements from the
+2026-12-29 internal review, plus documentation alignment from the 2026-12-30
+external review. Judgment outcomes, gate semantics, and the 48-combination
+gate enumeration are unchanged (re-verified); wire schema URNs stay
+`urn:evidence-mcp:*:0.1.0` and all changes are additive or prose-only.
 
 - **Reason code**: `ReasonCode.NO_WITNESS_IN_COMPLETE_SCOPE` — the
   EXISTENCE_WITNESS branch with verified coverage AND a complete query
@@ -24,9 +26,17 @@ bumping it is a separate maintainer decision.
   checkable inputs hold under the rules — rule-level verification, not an
   independent audit of the source. Stated in `adapt_completeness()` /
   `CoverageVerification` docstrings and `contract.md` §Coverage proof rule.
+- **Terminal status (documentation only)**: `contract.md` now states that
+  `failed` / `denied` short-circuit before any gate is evaluated: the four
+  required gate arguments have no defined `False` vs `None` value on a
+  terminal path, `is_truncated` and `complete_for_requested_scope` are
+  `false`, and `deficiencies` lists only the terminal failure. Aligns
+  peripheral docs with `SPEC.md` §3.
 
 Test record: `docs/test-records/evidence-mcp-p0-refinements-0.1.1-rules.md`
 (629 passed + 126 subtests, 12 new; schema new/complete/legacy all valid).
+Release verification: 729 passed + 126 subtests across main package,
+subpackage, and `validation/`; all CI checks green.
 
 ## 0.5.3 — 2026-12-29 (Tool description completeness)
 

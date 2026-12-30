@@ -10,7 +10,7 @@
 
 **本地读取你导出的聊天记录，让 MCP Agent 按时间检索，并返回消息来源和完整性状态。**
 
-**0.5.3** · 维护模式 · **evidence-mcp 0.1.0**
+**0.5.3** · 维护模式 · **evidence-mcp 0.1.2**
 
 [English version](#english-version) · [完整配置教程](docs/quickstart.md) · [隐私说明](PRIVACY.md) · [变更记录](CHANGELOG.md)
 
@@ -18,7 +18,7 @@
 
 | 包 | 角色 | 当前版本 |
 | --- | --- | --- |
-| `evidence-mcp` | 可独立采用的证据完整性与验证协议 | 0.1.0（PyPI） |
+| `evidence-mcp` | 可独立采用的证据完整性与验证协议 | 0.1.2（PyPI） |
 | `chat-audit-mcp` | 聊天审计与检索 MCP 服务器；协议的参考适配器 | 0.5.3（PyPI） |
 
 `evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但它可独立安装与采用，不限于聊天场景。协议阅读路径见[协议导航](PROTOCOL.md)。
@@ -125,13 +125,13 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 ## 项目状态
 
-- 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.0 已发布。
+- 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.2 已发布。
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
 - 协议已于 2026-12-29 通过 Stage 4 Gate B 公开验证：一位未接触本仓库的外部实现者仅凭公开文档实现合规适配器（PASS 32/32 + 5/5）；通道继续开放，欢迎更多独立实现者。[运行记录](validation/gate-b/RUNS.md) · [参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
 
 ### 协议层价值
 
-evidence-mcp 0.1.0 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
+evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
 
 ## 进阶文档
 
@@ -162,7 +162,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 **Read your exported chat files locally. Let an MCP agent search by time and return message provenance and completeness status.**
 
-**0.5.3** · Maintenance mode · **evidence-mcp 0.1.0**
+**0.5.3** · Maintenance mode · **evidence-mcp 0.1.2**
 
 [中文](#chat-audit-mcp) · [Full setup guide](docs/quickstart.en.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
@@ -170,7 +170,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 | Package | Role | Version |
 | --- | --- | --- |
-| `evidence-mcp` | Standalone evidence-integrity and verification protocol | 0.1.0 (PyPI) |
+| `evidence-mcp` | Standalone evidence-integrity and verification protocol | 0.1.2 (PyPI) |
 | `chat-audit-mcp` | Chat audit and retrieval MCP server; the protocol's reference adapter | 0.5.3 (PyPI) |
 
 `evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is independently installable and adoptable beyond chat. See [protocol navigation](PROTOCOL.md) for the reading path.
@@ -277,13 +277,13 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 ### Project status
 
-- Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.0 is published.
+- Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.2 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
 - The protocol passed public Stage 4 Gate B validation on 2026-12-29: an external implementer who had never seen this repository built a conformant adapter from the public documents alone (PASS 32/32 + 5/5). The channel stays open for additional implementers. See the [run ledger](validation/gate-b/RUNS.md) and the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
 
 #### Protocol-level value
 
-evidence-mcp 0.1.0 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
+evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
 
 ### Further documentation
 
@@ -300,7 +300,7 @@ evidence-mcp 0.1.0 is a chat-independent, evidence-bounded protocol in two layer
 
 ### Acknowledgements
 
-- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission;can be removed upon request).
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission; can be removed upon request).
 - **[@286197767](https://github.com/286197767)** — First external independent implementer to complete Gate B: built a conformant adapter from the public documents alone (PASS 32/32 + 5/5) and reported 9 documentation ambiguities (RT-2-1…RT-2-9). The contribution is public in their [gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) and [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14); can be removed upon request.
 
 ### License
