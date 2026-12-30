@@ -27,7 +27,7 @@
 
 ## 核心：evidence-mcp（独立于聊天场景）
 
-evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
+evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。配套的 Agent Skill [`evidence-bounded-claims`](skills/evidence-bounded-claims/SKILL.md) 把这套结论纪律打包成可安装的操作手册（纯文档资产，不进入发布包）。
 
 ## 5 分钟跑通
 
@@ -184,7 +184,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 ### Core: evidence-mcp (independent of chat)
 
-evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
+evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md). The companion Agent Skill [`evidence-bounded-claims`](skills/evidence-bounded-claims/SKILL.md) packages this claim-discipline as an installable handbook (documentation asset only; not included in the wheel).
 
 ### Get running in 5 minutes
 
