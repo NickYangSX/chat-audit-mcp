@@ -10,8 +10,6 @@
 
 [![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge)
 
-[![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
-
 **本仓库的核心是可独立采用的证据约束协议 `evidence-mcp`；`chat-audit-mcp` 是该协议的第一个参考适配器——本地、只读的聊天审计与检索 MCP 服务器。**
 
 **evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.3** · 维护模式
