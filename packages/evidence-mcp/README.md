@@ -1,5 +1,7 @@
 # evidence-mcp
 
+[![PyPI](https://img.shields.io/pypi/v/evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](../../LICENSE)
+
 A small, source-neutral Python library for evidence-bounded claims in AI agents.
 It rests on one practical premise: **a false "absent" usually costs more than an
 extra false alarm** — missing a real objection or compliance violation is worse
