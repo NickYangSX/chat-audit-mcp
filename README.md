@@ -131,7 +131,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 ### 协议层价值
 
-evidence-mcp 0.1.0 是独立于聊天场景的完整性协议，包含五闸门判定与 ERC P0 判断引擎：EXISTS / ABSENT 不对称、unknown 不升级为 verified、三摘要收据，以及验证与重放分离。它还定义可由第三方实现的 EvidenceAdapter 便携契约和 11 场景一致性标准；三个参考适配器已通过该标准。详见[完整性与实现说明](docs/completeness.md)。
+evidence-mcp 0.1.0 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
 
 ## 进阶文档
 
@@ -283,7 +283,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 #### Protocol-level value
 
-evidence-mcp 0.1.0 is a chat-independent integrity protocol. It includes five-gate completeness assessment and an ERC P0 judgment engine: EXISTS / ABSENT asymmetry, unknown never upgraded to verified, three-digest receipts, and separate verification and replay. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [completeness and implementation notes](docs/completeness.en.md).
+evidence-mcp 0.1.0 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
 
 ### Further documentation
 

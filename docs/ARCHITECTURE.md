@@ -22,6 +22,24 @@ Everything below follows from one iron rule:
 >
 > **The contract does not create evidence; it only consumes evidence.** The assessment layer never invents an index, a watermark, or a coverage range for a source. If a source leaves no boundary evidence, the honest answer is `None` (unknown), never `False` (no) or `0` (zero records).
 
+这条铁律背后有一个现实前提：**错报「没有」通常比多报「有」更贵。** 在聊天审计、合规核查、工单对账这类场景里，漏掉一条真实的反对意见或违规记录，代价远大于多翻一遍、多报一次命中；所以这里宁可保守地说 `None`（不知道），也不把「没搜到」包装成「没有」。如果某个场景里错报「没有」并无代价，就不必付这套规则的复杂度。
+
+That iron rule rests on a practical premise: **a false "absent" is usually more expensive than an extra false alarm.** In chat audits, compliance checks, and ticket reconciliation, missing a real objection or violation costs far more than one extra lookup. That is why this design keeps `None` (unknown) rather than dressing "not found" up as "does not exist". Where a false "absent" is cheap, this machinery is not worth the cost.
+
+由这个前提长出三个实操概念：
+
+Three working ideas follow from it:
+
+| 概念 · Concept | 人话 · In plain words | 在本项目里 · Here |
+| --- | --- | --- |
+| **预期应收 vs 实际收到**<br>Expected vs received | 像收快递：先有发货清单说「本该 100 件」，再清点「实收 98 件」，才能说「少了 2 件」；只翻一遍箱子说「没找到」不是证明没有<br>Like a parcel: a manifest says "100 expected", the count says "98 received" — only then can you say "2 are missing". "I looked and found none" is not proof of absence | 适配器先声明请求范围和覆盖边界（应收），再报告五个闸门的观测事实（实收）；只有两者对得上才允许完整覆盖<br>Adapters declare the requested scope and coverage boundary (expected), then report observed gate facts (received); completeness requires the two to reconcile |
+| **可核对痕迹清单**<br>Checkable trace references | 光说「我读完了」没用，得留下别人能照着复查的定位线索<br>"I read everything" is not enough; leave locators a third party can re-check | `basis_refs`、快照 ID、偏移量、声明范围与收据；`scope_coverage_proven=True` 必须附非空 `basis_refs`，有源访问权的核验者可据此反驳虚报的 COMPLETE<br>`basis_refs`, snapshot IDs, offsets, declared ranges, receipts; `scope_coverage_proven=True` requires non-empty `basis_refs`, and a verifier with source access can refute a false COMPLETE |
+| **错报 ABSENT 的成本前提**<br>Cost asymmetry of false ABSENT | 把「明明有」误报成「没有」通常比多报一次「有」更贵<br>Reporting "absent" when something exists usually costs more than an extra false alarm | `unknown` 不升级为 `verified`；`EXISTS` 只需 1 条有效见证，`ABSENT` 需覆盖已核实 + 查询完整 + 无反例<br>`unknown` is never upgraded to `verified`; `EXISTS` needs one valid witness, `ABSENT` needs verified coverage + exhausted query + no counterexample |
+
+由此划出本项目真正不同的位置：**下层只回答「资料拿全了没有」，上层 `erc/` 回答「凭这份证据，业务上最多有资格断言什么」。** 上层把命题编译成机械义务，由确定性裁判输出 `satisfied / partially_satisfied / unsatisfied / indeterminate` 和可复算收据，LLM 不参与最终判定。只做下层，会和普通的数据完整性校验库挤在同一层；上层才是这套协议的差异化所在。
+
+That marks the project's actual position: **the lower layer answers "was everything collected?", while the upper `erc/` layer answers "what is the strongest claim this evidence permits?"** The upper layer compiles a proposition into mechanical obligations and lets a deterministic judge emit `satisfied / partially_satisfied / unsatisfied / indeterminate` plus a replayable receipt, with no LLM in the final verdict. A lower layer alone competes with ordinary data-completeness checkers; the upper layer is the differentiator.
+
 ## 1. 模块地图 · Module map
 
 ```
@@ -178,12 +196,25 @@ The main path in `server.py` calls `assess_completeness` **directly** — it doe
   **No decryption, no reading client databases, no network reads of chats.** Decrypting QQ `.bak` / `nt_msg.db` happens in an external tool chosen by the user; the plugin receives only plaintext exports.
 - **通过 conformance ≠ 来源真实已核验。** 一致性测试验证的是适配器遵守契约，不独立确认导出侧材料是否完整；研究报告统一带 `verification_scope: internal_consistency_only`。
   **Passing conformance ≠ source materials verified.** Conformance checks contract adherence, not whether source-side materials are complete; research reports carry `verification_scope: internal_consistency_only`.
-- **不给开放检索造覆盖证明。** 互联网搜索、随手丢的杂乱文件留不下清单、序号、行数、水位线，契约给不了 `COMPLETE`，诚实答案是 `None` / 降级结论。
-  **No fabricated coverage for open retrieval.** Web search and arbitrary loose files leave no manifest, sequence, row count, or watermark, so the contract cannot grant `COMPLETE`; the honest answer is `None` / a downgraded conclusion.
+- **不给无清单的开放检索造覆盖证明。** 互联网搜索、随手丢的杂乱文件留不下清单、序号、行数、水位线，契约给不了 `COMPLETE`，诚实答案是 `None` / 降级结论；但**有确定文档清单的 Top-K 检索**（见 `validation/rag-fts5/`）可以诚实报告不完整，不能一概排除 RAG。
+  **No fabricated coverage for open, unmanifested retrieval.** Web search and arbitrary loose files leave no manifest, sequence, row count, or watermark, so the contract cannot grant `COMPLETE`; the honest answer is `None` / a downgraded conclusion. **Top-K retrieval over a fixed document manifest** (see `validation/rag-fts5/`) can honestly report incompleteness, so RAG is not categorically excluded.
 - **不靠多数表决消解冲突。** 多来源冲突必须保留来源、字段、对立值或覆盖区间；高权威来源只能给出带依据的优先报告，不能抹掉原冲突；未知谱系不算独立。
   **No majority vote to resolve conflicts.** Multi-source conflicts must retain the sources, field, and opposing values or coverage intervals; a higher-authority source yields only a qualified preferred report and never erases the original conflict; unknown lineage is not independence.
 - **协议冻结期不改 wire schema、不 bump 版本。** 实验与验证层代码不进正式包接口。
   **No wire-schema changes and no version bumps during the protocol freeze.** Experimental and validation code does not enter the published package API.
+
+### 什么时候不该用 · When not to use this
+
+这套规则有明确的适用前提，不该被当成「让 AI 变诚实」的万能开关：
+
+This design has explicit preconditions; it is not a general "make AI honest" switch:
+
+| 场景 · Case | 为什么不该用 · Why |
+| --- | --- |
+| 错报「没有」代价很低，或只需要快速粗筛 · False "absent" is cheap, or you only need a quick rough scan | 五闸门与 ABSENT 的严格义务是为了压低漏报代价；代价低时不值得付这套复杂度 · The five gates and strict ABSENT obligations exist to suppress misses; when misses are cheap, the complexity is not worth it |
+| 无清单、无边界的开放检索 · Open retrieval with no manifest or boundary | 留不下「预期应收」，无法证明覆盖，只能诚实返回 `None` · No "expected" side to reconcile against, so coverage cannot be proven and the honest answer is `None` |
+| 要证明来源真实、未被篡改或人工已批准 · Proving source authenticity, tamper-freedom, or human approval | 收据只证明内部自洽与可复算，不证明上游材料可信；`satisfied` 也不是放行令牌 · Receipts prove internal consistency and replayability, not upstream authenticity; `satisfied` is not an authorization token |
+| 要判趋势、数量上下界、复合命题或正则匹配 · Trend, bounded counts, compound propositions, or regex | P0 只支持 `EXISTS` / `ABSENT` 与 `exact_field` 匹配，其余属未实现方向 · P0 supports only `EXISTS` / `ABSENT` with `exact_field` matching; the rest are unimplemented |
 
 ## 6. 建议的读码顺序 · Suggested reading order
 
