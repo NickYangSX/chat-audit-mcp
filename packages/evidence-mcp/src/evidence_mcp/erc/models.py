@@ -867,3 +867,117 @@ class JudgmentReceipt:
             "input_snapshot_ref": self.input_snapshot_ref,
             "trace": _thaw(self.trace),
         }
+
+
+# ---------------------------------------------------------------------------
+# One-step entry (P1 convenience layer: additive, no protocol change)
+# ---------------------------------------------------------------------------
+#
+# ``judge_from_dict`` / ``receipt_from_dict`` let a caller that already holds
+# *wire* dictionaries (a JSON fixture, another implementation's output, a
+# snapshot payload) reach a verdict in one call instead of rebuilding every
+# model by hand. They are composition only:
+#
+# * nothing is defaulted, guessed or coerced -- every input still goes through
+#   the same strict ``from_dict`` parsers, so a missing ``basis_refs`` or an
+#   unknown key raises :class:`ERCValidationError` instead of being filled in;
+# * ``None`` stays ``None``: an unknown gate is never collapsed to ``False``,
+#   and insufficient evidence still comes back as ``UNKNOWN`` /
+#   ``INDETERMINATE`` rather than as an input error;
+# * no new rule, no new wire field, no version bump. The result is required to
+#   be identical to the staged composition, and tests lock that.
+#
+# They are deliberately *not* re-exported from ``evidence_mcp.erc.__all__``:
+# the frozen public surface is unchanged. Import them from this module.
+# The judge / receipt imports are function-local so this module keeps its
+# standard-library-only, cycle-free import graph.
+
+
+def _wire_evidence(raw: Any) -> tuple[EvidenceObject, ...]:
+    """Parse a wire list of evidence objects. A non-list is never iterated."""
+    if isinstance(raw, (str, bytes, Mapping)) or not isinstance(raw, (list, tuple)):
+        raise ERCValidationError(
+            f"evidence: expected a list of evidence objects, got {type(raw).__name__}"
+        )
+    items: list[EvidenceObject] = []
+    for index, item in enumerate(raw):
+        if not isinstance(item, Mapping):
+            raise ERCValidationError(
+                f"evidence[{index}]: expected object, got {type(item).__name__}"
+            )
+        # Field-level failures keep their canonical ``evidence.*`` labels.
+        items.append(EvidenceObject.from_dict(item))
+    return tuple(items)
+
+
+def judge_from_dict(
+    requirement: Any,
+    declaration: Any,
+    evidence: Any,
+    snapshot_id: str,
+) -> tuple[OverallStatus, tuple[Obligation, ...]]:
+    """One call from wire dictionaries to ``(overall, obligations)``.
+
+    ``requirement`` / ``declaration`` / ``evidence`` are the frozen wire forms
+    (see ``docs/erc.schema.json``); ``snapshot_id`` is the snapshot this
+    judgment is bound to. Equivalent to::
+
+        run_judgment(
+            EvidenceRequirement.from_dict(requirement),
+            EvidenceDeclaration.from_dict(declaration),
+            tuple(EvidenceObject.from_dict(item) for item in evidence),
+            snapshot_id,
+        )
+
+    Callers that already hold model instances should keep using
+    ``run_judgment``; this entry does not accept models in place of wire input.
+    """
+    from .judge import run_judgment  # local: keeps this module cycle-free
+
+    parsed_requirement = EvidenceRequirement.from_dict(requirement)
+    parsed_declaration = EvidenceDeclaration.from_dict(declaration)
+    parsed_evidence = _wire_evidence(evidence)
+    return run_judgment(
+        parsed_requirement,
+        parsed_declaration,
+        parsed_evidence,
+        _str(snapshot_id, "snapshot_id", allow_empty=False),
+    )
+
+
+def receipt_from_dict(
+    requirement: Any,
+    declaration: Any,
+    evidence: Any,
+    snapshot_id: str,
+    input_snapshot_ref: str,
+) -> JudgmentReceipt:
+    """One call from wire dictionaries to a self-describing receipt.
+
+    Equivalent to :func:`judge_from_dict` followed by ``build_receipt`` with
+    the current version lines. The receipt is still only internally
+    consistent: ``verify_receipt`` checks the receipt, ``replay_judgment``
+    re-runs it, and neither one confirms the upstream source.
+    """
+    from .judge import run_judgment  # local: keeps this module cycle-free
+    from .receipt import build_receipt
+
+    parsed_requirement = EvidenceRequirement.from_dict(requirement)
+    parsed_declaration = EvidenceDeclaration.from_dict(declaration)
+    parsed_evidence = _wire_evidence(evidence)
+    parsed_snapshot_id = _str(snapshot_id, "snapshot_id", allow_empty=False)
+    parsed_snapshot_ref = _str(
+        input_snapshot_ref, "input_snapshot_ref", allow_empty=False
+    )
+    overall, results = run_judgment(
+        parsed_requirement, parsed_declaration, parsed_evidence, parsed_snapshot_id
+    )
+    return build_receipt(
+        parsed_requirement,
+        parsed_declaration,
+        parsed_evidence,
+        results,
+        overall,
+        snapshot_id=parsed_snapshot_id,
+        input_snapshot_ref=parsed_snapshot_ref,
+    )
