@@ -148,8 +148,8 @@ evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：*
 
 ## 致谢
 
-- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — 对 Gate B 文档的非技术可读性反馈（经本人同意列出；可应要求移除）。
-- **[@286197767](https://github.com/286197767)** — 首位完成 Gate B 的外部独立实现者：仅凭公开文档实现合规适配器（PASS 32/32 + 5/5），并提交 9 条文档歧义记录（RT-2-1…RT-2-9）。贡献内容已公开于其 [Gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) 与 [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14)；可应要求移除。
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — 对 Gate B 文档的非技术可读性反馈（经本人同意列出；not a technical endorsement，可应要求移除）。
+- **[@286197767](https://github.com/286197767)** — 首位完成 Gate B 的外部独立实现者：仅凭公开文档实现合规适配器（PASS 32/32 + 5/5），并提交 9 条文档歧义记录（RT-2-1…RT-2-9）。贡献内容已公开于其 [Gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) 与 [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14)；not a technical endorsement，可应要求移除。
 
 ## License
 
@@ -300,8 +300,8 @@ evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layer
 
 ### Acknowledgements
 
-- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission; can be removed upon request).
-- **[@286197767](https://github.com/286197767)** — First external independent implementer to complete Gate B: built a conformant adapter from the public documents alone (PASS 32/32 + 5/5) and reported 9 documentation ambiguities (RT-2-1…RT-2-9). The contribution is public in their [gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) and [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14); can be removed upon request.
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission;not a technical endorsement,can be removed upon request).
+- **[@286197767](https://github.com/286197767)** — First external independent implementer to complete Gate B: built a conformant adapter from the public documents alone (PASS 32/32 + 5/5) and reported 9 documentation ambiguities (RT-2-1…RT-2-9). The contribution is public in their [gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) and [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14);not a technical endorsement, can be removed upon request.
 
 ### License
 
