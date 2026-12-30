@@ -2,17 +2,19 @@
 
 <!-- mcp-name: io.github.NickYangSX/chat-audit-mcp -->
 
+[![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+
 <a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
 </a>
 
 [![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge)
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+[![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 
-**本地读取你导出的聊天记录，让 MCP Agent 按时间检索，并返回消息来源和完整性状态。**
+**本仓库的核心是可独立采用的证据约束协议 `evidence-mcp`；`chat-audit-mcp` 是该协议的第一个参考适配器——本地、只读的聊天审计与检索 MCP 服务器。**
 
-**0.5.3** · 维护模式 · **evidence-mcp 0.1.2**
+**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.3** · 维护模式
 
 [English version](#english-version) · [完整配置教程](docs/quickstart.md) · [隐私说明](PRIVACY.md) · [变更记录](CHANGELOG.md)
 
@@ -20,14 +22,18 @@
 
 | 包 | 角色 | 当前版本 |
 | --- | --- | --- |
-| `evidence-mcp` | 可独立采用的证据完整性与验证协议 | 0.1.2（PyPI） |
-| `chat-audit-mcp` | 聊天审计与检索 MCP 服务器；协议的参考适配器 | 0.5.3（PyPI） |
+| `evidence-mcp` | **核心**：源中立的证据完整性与断言边界协议库，零运行时依赖，可独立安装 | 0.1.2（PyPI） |
+| `chat-audit-mcp` | 参考适配器：读取本地导出的聊天记录，按时间检索并返回来源与完整性状态 | 0.5.3（PyPI） |
 
-`evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但它可独立安装与采用，不限于聊天场景。协议阅读路径见[协议导航](PROTOCOL.md)。
+`evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但不限聊天场景。上面的 Glama 大图、mcprush 与 M8ven 徽章**只评级 `chat-audit-mcp` 这个 MCP 服务器**，不代表对 `evidence-mcp` 库的评级；`evidence-mcp` 的徽章是 PyPI 那一枚。协议阅读路径见[协议导航](PROTOCOL.md)。
+
+## 核心：evidence-mcp（独立于聊天场景）
+
+evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
 
 ## 5 分钟跑通
 
-需要 Python 3.11+、支持 MCP stdio 的客户端，以及一份本地聊天导出文件。
+下面安装和配置的是参考适配器 `chat-audit-mcp`；若只想采用协议库，直接 `python -m pip install evidence-mcp` 即可。需要 Python 3.11+、支持 MCP stdio 的客户端，以及一份本地聊天导出文件。
 
 ### 1. 安装
 
@@ -133,7 +139,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 ### 协议层价值
 
-evidence-mcp 0.1.2 是独立于聊天场景的证据约束协议，分两层：**下层**按「预期应收 vs 实际收到」过五闸门，要求适配器留下别人能复核的痕迹（`basis_refs`、快照 ID、声明范围）；**上层 `erc/`** 回答「凭这份证据，最多有资格断言什么」，以 `EXISTS` / `ABSENT` 不对称义务、`unknown` 不升级为 `verified`、可复核收据把结论边界写死，LLM 不参与最终判定。它适合「错报没有」比「多查一遍」代价更高的场景；无清单的开放检索、要证明来源真实、要授权放行的场景不适用。另定义第三方可实现的 EvidenceAdapter 便携契约与 11 场景一致性标准，三个参考适配器已通过。详见[架构与接口设计说明](docs/ARCHITECTURE.md)与[完整性与实现说明](docs/completeness.md)。
+见上文「核心：evidence-mcp」一节。
 
 ## 进阶文档
 
@@ -162,9 +168,9 @@ MIT，见 [LICENSE](LICENSE)。
 ## English version
 
 
-**Read your exported chat files locally. Let an MCP agent search by time and return message provenance and completeness status.**
+**The core of this repository is `evidence-mcp`, a standalone evidence-bounded claims protocol. `chat-audit-mcp` is its first reference adapter — a local, read-only MCP server for chat audit and time-range retrieval.**
 
-**0.5.3** · Maintenance mode · **evidence-mcp 0.1.2**
+**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.3** · Maintenance mode
 
 [中文](#chat-audit-mcp) · [Full setup guide](docs/quickstart.en.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
@@ -172,14 +178,18 @@ MIT，见 [LICENSE](LICENSE)。
 
 | Package | Role | Version |
 | --- | --- | --- |
-| `evidence-mcp` | Standalone evidence-integrity and verification protocol | 0.1.2 (PyPI) |
-| `chat-audit-mcp` | Chat audit and retrieval MCP server; the protocol's reference adapter | 0.5.3 (PyPI) |
+| `evidence-mcp` | **Core**: source-neutral evidence-integrity and claim-boundary library, zero runtime dependencies, independently installable | 0.1.2 (PyPI) |
+| `chat-audit-mcp` | Reference adapter: reads local chat exports and returns messages with provenance and completeness status | 0.5.3 (PyPI) |
 
-`evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is independently installable and adoptable beyond chat. See [protocol navigation](PROTOCOL.md) for the reading path.
+`evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is not limited to chat. The Glama, mcprush, and M8ven badges at the top of this README **grade the `chat-audit-mcp` MCP server only**, not the `evidence-mcp` library; the library's badge is the PyPI `evidence-mcp` one. See [protocol navigation](PROTOCOL.md) for the reading path.
+
+### Core: evidence-mcp (independent of chat)
+
+evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
 
 ### Get running in 5 minutes
 
-You need Python 3.11+, an MCP client that supports stdio, and a local chat export.
+The steps below install and configure the reference adapter `chat-audit-mcp`; to adopt the protocol library alone, run `python -m pip install evidence-mcp`. You need Python 3.11+, an MCP client that supports stdio, and a local chat export.
 
 #### 1. Install
 
@@ -285,7 +295,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 #### Protocol-level value
 
-evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layers: the **lower layer** checks "expected vs received" across five gates and requires checkable trace references (`basis_refs`, snapshot IDs, declared ranges); the **upper `erc/` layer** answers "what is the strongest claim this evidence permits?" with asymmetric `EXISTS` / `ABSENT` obligations, `unknown` never upgraded to `verified`, and replayable receipts, with no LLM in the final verdict. It fits cases where a false "absent" costs more than an extra lookup; it is not for unmanifested open retrieval, source-authenticity proofs, or authorization tokens. It also defines a portable EvidenceAdapter contract and an 11-scenario conformance standard for third-party implementations; three reference adapters pass the standard. See [architecture and interface rationale](docs/ARCHITECTURE.md) and [completeness and implementation notes](docs/completeness.en.md).
+See "Core: evidence-mcp (independent of chat)" above.
 
 ### Further documentation
 
@@ -302,8 +312,8 @@ evidence-mcp 0.1.2 is a chat-independent, evidence-bounded protocol in two layer
 
 ### Acknowledgements
 
-- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission;not a technical endorsement,can be removed upon request).
-- **[@286197767](https://github.com/286197767)** — First external independent implementer to complete Gate B: built a conformant adapter from the public documents alone (PASS 32/32 + 5/5) and reported 9 documentation ambiguities (RT-2-1…RT-2-9). The contribution is public in their [gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) and [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14);not a technical endorsement, can be removed upon request.
+- **[Ken (@ftlprogramming)](https://github.com/ftlprogramming)** — Non-technical readability feedback on the Gate B documentation (listed with permission; not a technical endorsement, can be removed upon request).
+- **[@286197767](https://github.com/286197767)** — First external independent implementer to complete Gate B: built a conformant adapter from the public documents alone (PASS 32/32 + 5/5) and reported 9 documentation ambiguities (RT-2-1…RT-2-9). The contribution is public in their [gist](https://gist.github.com/286197767/e0b5ccfd420fca15685e4fb808e5ac23) and [issue #14](https://github.com/NickYangSX/chat-audit-mcp/issues/14); not a technical endorsement, can be removed upon request.
 
 ### License
 
