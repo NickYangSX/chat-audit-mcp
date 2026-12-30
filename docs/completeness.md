@@ -14,10 +14,19 @@
 核心字段：
 
 - `fetch_status`：读取状态，取值为 `complete`、`partial`、`failed`、`denied`。
-- `is_truncated`：结果是否已知或可能因读取、解析、分页或上限而缺少记录。
+- `is_truncated`：广义的不完整信号，取值与 `fetch_status` 严格对应：
+
+  | `fetch_status` | `is_truncated` | `complete_for_requested_scope` | 含义 |
+  | --- | --- | --- | --- |
+  | `complete` | `false` | `true` | 五闸门全部通过 |
+  | `partial` | `true` | `false` | 至少一项闸门未通过，存在已知或可能缺失的记录 |
+  | `failed` / `denied` | `false` | `false` | 终态短路：没有产出可用结果，五闸门未评估 |
+
+  `is_truncated = true` 不表示已确认某条消息被结果上限删除；覆盖范围未证明或存在解析错误同样会进入 `partial`。
 - `complete_for_requested_scope`：当前响应是否有足够证据覆盖请求范围。
-- `completeness_category`：来源无关的完整性原因分类。
+- `completeness_category`：来源无关的完整性主因分类。
 - `completeness_basis`：本地文件适配器的具体原因，例如 `file_time_coverage_partial`。
+- `deficiencies`（可选，additive）：按固定门序列出全部未满足的门；终态路径只列终态失败本身（`failed` / `denied`），因为五闸门未评估。读取时应以它为准了解并发缺口，`completeness_category` 只是兼容用的单一主因摘要。
 - `source_history_completeness`：保持为 `unknown_export_coverage`。文件级检查不能证明平台导出的历史记录没有缺失。
 
 ### 大型 JSONL / NDJSON 文件

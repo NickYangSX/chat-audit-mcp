@@ -123,13 +123,11 @@
 - `complete_for_requested_scope`：当前请求范围是否满足完整性契约；
 - `completeness_category`：主要的完整性失败类别；
 - `completeness_basis`：更具体的来源适配器判定原因；
-- `is_truncated`：当前实现中，部分结果会将它设为 `true`，表示本次请求没有通过完整性判定。
+- `is_truncated`：取值与 `fetch_status` 严格对应——`complete` 为 `false`，`partial` 为 `true`，`failed` / `denied` 终态为 `false`（没有产出可用结果，五闸门未评估）。
 
-最后一项尤其值得注意：**当前实现里的 `is_truncated` 是广义的不完整信号，不应被解读为每一种失败都已经确认有消息被实际截掉。**
+最后一项尤其值得注意：**`is_truncated` 是广义的不完整信号，不应被解读为每一种失败都已经确认有消息被实际截掉。** 覆盖范围无法证明、解析错误存在，也会使结果进入 `partial` 状态；它们意味着当前查询不能被认定为完整，但不必然意味着系统已经确认某条消息被结果上限删除。终态 `failed` / `denied` 虽然 `is_truncated = false`，但 `complete_for_requested_scope` 同样为 `false`，绝不能读作完整。
 
-例如，覆盖范围无法证明、解析错误存在，也会使结果进入 `partial` 状态。它们意味着当前查询不能被认定为完整，但不必然意味着系统已经确认某条消息被结果上限删除。
-
-另外，`completeness_category` 是按判定逻辑选出的主要失败类别，并不是一份保证列出所有并发问题的完整错误清单。阅读结果时，仍然应该结合原始证据字段、`completeness_basis` 和警告信息判断。
+另外，`completeness_category` 是按判定逻辑选出的主要失败类别，并不是一份保证列出所有并发问题的完整错误清单；P0 新增的可选字段 `deficiencies` 按固定门序列出全部未满足的门（终态路径只列终态失败本身）。阅读结果时，仍然应该结合 `deficiencies`、原始证据字段、`completeness_basis` 和警告信息判断。
 
 **完整性不是一个字段的值，而是多个证据共同支持的判定。**
 
@@ -504,13 +502,11 @@ The result also contains several fields that should not be conflated:
 - `complete_for_requested_scope`: whether the current request satisfies the completeness contract;
 - `completeness_category`: the primary completeness failure category;
 - `completeness_basis`: a more specific, adapter-level explanation;
-- `is_truncated`: in the current implementation, this is set to `true` for partial outcomes and signals that the request did not pass the completeness assessment.
+- `is_truncated`: follows `fetch_status` strictly — `false` for `complete`, `true` for `partial`, and `false` for terminal `failed` / `denied` (no usable result; the five gates were not evaluated).
 
-The last field deserves special care: **in the current implementation, `is_truncated` is a broad incompleteness signal. It should not be read as proof that every failure involved confirmed message omission.**
+The last field deserves special care: **`is_truncated` is a broad incompleteness signal. It should not be read as proof that every failure involved confirmed message omission.** For example, unproven coverage or parse errors can also produce a `partial` result; they mean the query cannot be certified as complete, not that a particular message was removed by the result cap. Terminal `failed` / `denied` have `is_truncated = false` but `complete_for_requested_scope = false` as well, so they must never be read as complete.
 
-For example, unproven coverage or parse errors can also produce a `partial` result. They mean the query cannot be certified as complete; they do not necessarily mean the system has confirmed that a particular message was removed by the result cap.
-
-Also, `completeness_category` reports the primary failure category selected by the assessment logic. It is not a guarantee that every simultaneous problem will be listed there. The underlying evidence fields, `completeness_basis`, and warnings still matter.
+Also, `completeness_category` reports the primary failure category selected by the assessment logic. It is not a guarantee that every simultaneous problem will be listed there; the optional additive field `deficiencies` lists every unsatisfied gate in fixed gate order (on terminal paths it lists only the terminal failure). The underlying evidence fields, `deficiencies`, `completeness_basis`, and warnings still matter.
 
 **Completeness is not the value of one field. It is a judgment supported by multiple pieces of evidence.**
 

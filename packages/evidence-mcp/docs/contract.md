@@ -159,6 +159,33 @@ non-empty and unique. For orientation, one external implementation mixed
 and `snapshot-1:line-155:parse-error` (one failing record) in a single bundle.
 Mixing locator kinds is allowed; these are examples, not a required format.
 
+## Terminal status (short-circuit)
+
+`EvidenceBundle` has no `terminal_status` field: its five gate facts are
+required-and-nullable so every adapter must decide what it observed about each
+gate. A read failure or permission denial must **not** be expressed by
+fabricating gate facts (for example `source_exhausted=False` or
+`scope_coverage_proven=False`); it goes through
+`assess_completeness(..., terminal_status=FetchStatus.FAILED | DENIED)` instead
+(with the four required gate arguments still supplied, as in
+`conformance.py`'s `terminal_matrix()`).
+
+Terminal status short-circuits before any gate is evaluated. Consequently:
+
+- `scope_coverage_proven` and the other four gate facts have no defined
+  `False` vs `None` value on a terminal path — those gates were never assessed.
+- `is_truncated` is `false` and `complete_for_requested_scope` is `false`,
+  because no usable result was produced (see `SPEC.md` §3).
+- `completeness_category` and `completeness_basis` are `failed` or `denied`;
+  `deficiencies` lists only that terminal failure, never five gate failures.
+- The conformance suite's `terminal_matrix()` (G10/G11) checks that a terminal
+  state is never reported complete. These checks run on
+  `assess_completeness(..., terminal_status=...)`, not on `EvidenceBundle`.
+
+A terminal `failed` / `denied` assessment is neither a claim that the source is
+empty nor that the request was served; it is distinct from transport or call
+completion.
+
 ## Serialization
 
 Explicit, not `dataclasses.asdict`:

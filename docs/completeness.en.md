@@ -12,10 +12,19 @@ A result is marked complete only when all of the following hold:
 Key fields:
 
 - `fetch_status`: read status — `complete`, `partial`, `failed`, `denied`.
-- `is_truncated`: whether the result is known or likely to be missing records because of reading, parsing, paging, or a result cap.
+- `is_truncated`: a broad incompleteness signal whose value follows `fetch_status` strictly:
+
+  | `fetch_status` | `is_truncated` | `complete_for_requested_scope` | Meaning |
+  | --- | --- | --- | --- |
+  | `complete` | `false` | `true` | All five gates passed |
+  | `partial` | `true` | `false` | At least one gate failed; known or possible missing records |
+  | `failed` / `denied` | `false` | `false` | Terminal short-circuit: no usable result, five gates not evaluated |
+
+  `is_truncated = true` does not mean a record was confirmed cut by a result cap; unproven coverage or parse errors also produce `partial`.
 - `complete_for_requested_scope`: whether this response has enough evidence to cover the requested range.
-- `completeness_category`: a source-agnostic completeness reason category.
+- `completeness_category`: a source-agnostic primary completeness failure category.
 - `completeness_basis`: the local-file adapter's specific reason, e.g. `file_time_coverage_partial`.
+- `deficiencies` (optional, additive): every unsatisfied gate in fixed gate order; on terminal paths it lists only the terminal failure (`failed` / `denied`), because the five gates were not evaluated. Read this field for concurrent gaps — `completeness_category` remains a compatibility summary of one primary cause.
 - `source_history_completeness`: stays `unknown_export_coverage`. File-level checks cannot prove the platform export has no missing history.
 
 ### Large JSONL / NDJSON files

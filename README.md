@@ -95,7 +95,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 | 字段 | 含义 |
 | --- | --- |
 | fetch_status | 本次读取状态，例如 complete、partial、failed 或 denied |
-| is_truncated | 结果是否因读取、解析、分页或数量上限而可能缺少消息 |
+| is_truncated | 广义不完整信号：complete 为 false、partial 为 true、failed/denied 终态为 false（五闸门未评估）；true 不等于已确认被上限截断 |
 | complete_for_requested_scope | 对这次请求的范围，现有证据是否足以支持完整覆盖 |
 
 **EOF 只证明读到了文件尾。source_history_completeness 目前只能是 unknown_export_coverage**：扫描完导出文件无法证明平台导出的历史本身没有缺漏。完整性字段及判定依据见[完整性说明](docs/completeness-article.md)和[数据契约](docs/contract.md)。
@@ -127,7 +127,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 - 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.0 已发布。
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
-- 协议处于 Stage 4 Gate B 公开验证阶段，仍在等待未接触本仓库的独立实现者验证；[参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
+- 协议已于 2026-12-29 通过 Stage 4 Gate B 公开验证：一位未接触本仓库的外部实现者仅凭公开文档实现合规适配器（PASS 32/32 + 5/5）；通道继续开放，欢迎更多独立实现者。[运行记录](validation/gate-b/RUNS.md) · [参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
 
 ### 协议层价值
 
@@ -247,7 +247,7 @@ Check these three fields:
 | Field | Meaning |
 | --- | --- |
 | fetch_status | Read status, such as complete, partial, failed, or denied |
-| is_truncated | Whether messages may be missing due to reading, parsing, paging, or a result cap |
+| is_truncated | Broad incompleteness signal: `false` for `complete`, `true` for `partial`, `false` for terminal `failed`/`denied` (five gates not evaluated); `true` does not confirm cap truncation |
 | complete_for_requested_scope | Whether available evidence supports full coverage of this request's scope |
 
 **EOF proves only that the file scan reached the end. source_history_completeness is currently unknown_export_coverage**: scanning an export cannot prove that the platform export itself contains complete history. See the [completeness model](docs/completeness.en.md) and [data contract](docs/contract.md) for the full rules.
