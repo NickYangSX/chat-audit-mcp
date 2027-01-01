@@ -134,6 +134,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 - 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.2 已发布。
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
 - 协议已于 2026-12-29 通过 Stage 4 Gate B 公开验证：一位未接触本仓库的外部实现者仅凭公开文档实现合规适配器（PASS 32/32 + 5/5）；通道继续开放，欢迎更多独立实现者。[运行记录](validation/gate-b/RUNS.md) · [参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
+- **计划中（尚未开始）**：`IntegrityAssessment.deficiencies` 目前是可选字段。计划在后续版本中通过**新增 wire URN**（`urn:evidence-mcp:integrity:0.2.0`）把它升为必需，同时保持 `urn:evidence-mcp:integrity:0.1.0` 下的历史载荷继续有效、**不追溯作废**。协议冻结期内不做此变更；届时会另发通知。
 
 ### 协议层价值
 
@@ -291,6 +292,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 - Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.2 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
 - The protocol passed public Stage 4 Gate B validation on 2026-12-29: an external implementer who had never seen this repository built a conformant adapter from the public documents alone (PASS 32/32 + 5/5). The channel stays open for additional implementers. See the [run ledger](validation/gate-b/RUNS.md) and the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
+- **Planned (not started)**: `IntegrityAssessment.deficiencies` is currently an optional field. The plan is to make it required in a later version under a **new wire URN** (`urn:evidence-mcp:integrity:0.2.0`), while payloads under `urn:evidence-mcp:integrity:0.1.0` stay valid and are **not retroactively invalidated**. No such change during the protocol freeze; a separate notice will follow.
 
 #### Protocol-level value
 
