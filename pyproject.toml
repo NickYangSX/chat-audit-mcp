@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Read-only local chat export parser exposed as MCP tools"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1", "cryptography>=42", "evidence-mcp>=0.1.0"]
+dependencies = ["mcp>=2.0,<3.0", "tzdata>=2024.1", "cryptography>=42", "evidence-mcp>=0.1.2"]
 
 [tool.hatch.version]
 # Single source of truth: bump the version in src/chat_audit_mcp/__init__.py.

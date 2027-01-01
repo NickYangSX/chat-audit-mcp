@@ -63,9 +63,9 @@ That marks the project's actual position: **the lower layer answers "was everyth
 tests/  validation/  benchmarks/  examples/  docs/
 ```
 
-依赖方向是**单向**的：`chat-audit-mcp` 的 `pyproject.toml` 声明 `evidence-mcp>=0.1.0`；`evidence-mcp` 的 `pyproject.toml` 没有任何运行时依赖，纯 Python 3.11+ 标准库，不碰文件、不联网、不调 LLM。
+依赖方向是**单向**的：`chat-audit-mcp` 的 `pyproject.toml` 声明 `evidence-mcp>=0.1.2`；`evidence-mcp` 的 `pyproject.toml` 没有任何运行时依赖，纯 Python 3.11+ 标准库，不碰文件、不联网、不调 LLM。
 
-The dependency is **one-way**: `chat-audit-mcp`'s `pyproject.toml` declares `evidence-mcp>=0.1.0`, while `evidence-mcp` has no runtime dependencies at all — Python 3.11+ standard library only, with no file I/O, no network, and no LLM calls.
+The dependency is **one-way**: `chat-audit-mcp`'s `pyproject.toml` declares `evidence-mcp>=0.1.2`, while `evidence-mcp` has no runtime dependencies at all — Python 3.11+ standard library only, with no file I/O, no network, and no LLM calls.
 
 | 目录 / Path | 职责 / Role | 为什么在这一层 / Why here |
 |---|---|---|
