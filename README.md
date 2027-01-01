@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.NickYangSX/chat-audit-mcp -->
 
-[![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![PyPI](https://img.shields.io/pypi/v/chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+[![chat-audit-mcp](https://img.shields.io/pypi/v/chat-audit-mcp?label=chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 
 <a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
@@ -167,6 +167,13 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## English version
 
+[![chat-audit-mcp](https://img.shields.io/pypi/v/chat-audit-mcp?label=chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+
+<a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
+</a>
+
+[![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge)
 
 **The core of this repository is `evidence-mcp`, a standalone evidence-bounded claims protocol. `chat-audit-mcp` is its first reference adapter — a local, read-only MCP server for chat audit and time-range retrieval.**
 
