@@ -3,7 +3,7 @@
   "name": "io.github.NickYangSX/chat-audit-mcp",
   "title": "chat-audit-mcp",
   "description": "Read-only local chat export parser with five-gate completeness evidence, exposed as MCP tools",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "repository": {
     "url": "https://github.com/NickYangSX/chat-audit-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "chat-audit-mcp",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "registryBaseUrl": "https://pypi.org",
       "runtimeHint": "uvx",
       "transport": {

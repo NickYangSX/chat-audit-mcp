@@ -12,7 +12,7 @@
 
 **本仓库的核心是可独立采用的证据约束协议 `evidence-mcp`；`chat-audit-mcp` 是该协议的第一个参考适配器——本地、只读的聊天审计与检索 MCP 服务器。**
 
-**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.3** · 维护模式
+**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.4** · 维护模式
 
 [English version](#english-version) · [完整配置教程](docs/quickstart.md) · [隐私说明](PRIVACY.md) · [变更记录](CHANGELOG.md)
 
@@ -21,7 +21,7 @@
 | 包 | 角色 | 当前版本 |
 | --- | --- | --- |
 | `evidence-mcp` | **核心**：源中立的证据完整性与断言边界协议库，零运行时依赖，可独立安装 | 0.1.2（PyPI） |
-| `chat-audit-mcp` | 参考适配器：读取本地导出的聊天记录，按时间检索并返回来源与完整性状态 | 0.5.3（PyPI） |
+| `chat-audit-mcp` | 参考适配器：读取本地导出的聊天记录，按时间检索并返回来源与完整性状态 | 0.5.4（PyPI） |
 
 `evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但不限聊天场景。上面的 Glama 大图、mcprush 与 M8ven 徽章**只评级 `chat-audit-mcp` 这个 MCP 服务器**，不代表对 `evidence-mcp` 库的评级；`evidence-mcp` 的徽章是 PyPI 那一枚。协议阅读路径见[协议导航](PROTOCOL.md)。
 
@@ -131,7 +131,7 @@ Windows JSON 反斜杠、各客户端配置位置、覆盖范围填写方法及�
 
 ## 项目状态
 
-- 当前版本为 chat-audit-mcp 0.5.3；通用完整性协议包 evidence-mcp 0.1.2 已发布。
+- 当前版本为 chat-audit-mcp 0.5.4；通用完整性协议包 evidence-mcp 0.1.2 已发布。
 - 项目由个人维护，处于维护模式：以关键 bug 修复和协议升级为主，不承诺新功能、响应时间或 SLA。
 - 协议已于 2026-12-29 通过 Stage 4 Gate B 公开验证：一位未接触本仓库的外部实现者仅凭公开文档实现合规适配器（PASS 32/32 + 5/5）；通道继续开放，欢迎更多独立实现者。[运行记录](validation/gate-b/RUNS.md) · [参与任务](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md)。
 - **计划中（尚未开始）**：`IntegrityAssessment.deficiencies` 目前是可选字段。计划在后续版本中通过**新增 wire URN**（`urn:evidence-mcp:integrity:0.2.0`）把它升为必需，同时保持 `urn:evidence-mcp:integrity:0.1.0` 下的历史载荷继续有效、**不追溯作废**。协议冻结期内不做此变更；届时会另发通知。
@@ -170,7 +170,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 **The core of this repository is `evidence-mcp`, a standalone evidence-bounded claims protocol. `chat-audit-mcp` is its first reference adapter — a local, read-only MCP server for chat audit and time-range retrieval.**
 
-**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.3** · Maintenance mode
+**evidence-mcp 0.1.2** · **chat-audit-mcp 0.5.4** · Maintenance mode
 
 [中文](#chat-audit-mcp) · [Full setup guide](docs/quickstart.en.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
@@ -179,7 +179,7 @@ MIT，见 [LICENSE](LICENSE)。
 | Package | Role | Version |
 | --- | --- | --- |
 | `evidence-mcp` | **Core**: source-neutral evidence-integrity and claim-boundary library, zero runtime dependencies, independently installable | 0.1.2 (PyPI) |
-| `chat-audit-mcp` | Reference adapter: reads local chat exports and returns messages with provenance and completeness status | 0.5.3 (PyPI) |
+| `chat-audit-mcp` | Reference adapter: reads local chat exports and returns messages with provenance and completeness status | 0.5.4 (PyPI) |
 
 `evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is not limited to chat. The Glama, mcprush, and M8ven badges at the top of this README **grade the `chat-audit-mcp` MCP server only**, not the `evidence-mcp` library; the library's badge is the PyPI `evidence-mcp` one. See [protocol navigation](PROTOCOL.md) for the reading path.
 
@@ -289,7 +289,7 @@ Offline chat parsing and networked trust checks are separate capabilities with i
 
 ### Project status
 
-- Current versions: chat-audit-mcp 0.5.3; the general completeness protocol package evidence-mcp 0.1.2 is published.
+- Current versions: chat-audit-mcp 0.5.4; the general completeness protocol package evidence-mcp 0.1.2 is published.
 - This is a solo-maintained project in maintenance mode: critical bug fixes and protocol updates are the focus; there is no feature, response-time, or SLA commitment.
 - The protocol passed public Stage 4 Gate B validation on 2026-12-29: an external implementer who had never seen this repository built a conformant adapter from the public documents alone (PASS 32/32 + 5/5). The channel stays open for additional implementers. See the [run ledger](validation/gate-b/RUNS.md) and the [participation task](validation/gate-b/INDEPENDENT_IMPLEMENTER_TASK.md).
 - **Planned (not started)**: `IntegrityAssessment.deficiencies` is currently an optional field. The plan is to make it required in a later version under a **new wire URN** (`urn:evidence-mcp:integrity:0.2.0`), while payloads under `urn:evidence-mcp:integrity:0.1.0` stay valid and are **not retroactively invalidated**. No such change during the protocol freeze; a separate notice will follow.

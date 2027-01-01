@@ -37,6 +37,6 @@ Reference adapters live in `src/chat_audit_mcp/evidence_adapters/`; consult them
 
 ## 当前状态 · Current status
 
-- `evidence-mcp 0.1.2` is published on PyPI; `chat-audit-mcp 0.5.3` is its reference adapter. / `evidence-mcp 0.1.2` 已发布到 PyPI；`chat-audit-mcp 0.5.3` 是其参考适配器。
+- `evidence-mcp 0.1.2` is published on PyPI; `chat-audit-mcp 0.5.4` is its reference adapter. / `evidence-mcp 0.1.2` 已发布到 PyPI；`chat-audit-mcp 0.5.4` 是其参考适配器。
 - Stage 4 Gate B is **complete (first external pass recorded)**: an external implementer who had never seen this repository built a conformant adapter from the public documents alone, PASS 32/32 + 5/5 on 2026-12-29. The channel stays open for additional implementers — see [`validation/gate-b/RUNS.md`](validation/gate-b/RUNS.md). / Stage 4 Gate B **已完成（首次外部通过已记录）**：一位未接触本仓库的外部实现者仅凭公开文档实现了合规适配器，2026-12-29 PASS 32/32 + 5/5。通道持续开放，后续提交记为 Run 2、Run 3——见 [`validation/gate-b/RUNS.md`](validation/gate-b/RUNS.md)。
 - `validation/` is development and validation material; it is not part of either published package and adds no runtime dependency. / `validation/` 是开发与验证材料，不属于任何发布包，也不构成运行时依赖。
