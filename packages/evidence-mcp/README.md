@@ -33,7 +33,7 @@ Install this as its own distribution from the monorepo root:
 python -m pip install ./packages/evidence-mcp
 ```
 
-The package is published on PyPI as `evidence-mcp` (version 0.1.2):
+The package is published on PyPI as `evidence-mcp` (version 0.1.3):
 
 ```bash
 python -m pip install evidence-mcp

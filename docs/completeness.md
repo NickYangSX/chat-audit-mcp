@@ -78,7 +78,7 @@ QQ JSONL/NDJSON 使用逐行解析和纯 Python 内存字节偏移索引。构�
 
 ### 通用完整性库
 
-`evidence-mcp` 已独立发布到 PyPI（0.1.2），把完整性判定提取为零运行时依赖的 Python 包：
+`evidence-mcp` 已独立发布到 PyPI（0.1.3），把完整性判定提取为零运行时依赖的 Python 包：
 
 ```bash
 python -m pip install evidence-mcp

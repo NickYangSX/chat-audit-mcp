@@ -81,7 +81,7 @@ Audit logs go to stderr and record query boundaries, result counts, status and t
 
 ### Reusable completeness library
 
-`evidence-mcp` is published on PyPI (0.1.2) as a standalone, zero-runtime-dependency Python package:
+`evidence-mcp` is published on PyPI (0.1.3) as a standalone, zero-runtime-dependency Python package:
 
 ```bash
 python -m pip install evidence-mcp

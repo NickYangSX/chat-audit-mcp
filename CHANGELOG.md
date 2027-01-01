@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.3 — additive one-step wire-dict entry points
+
+Package version bumped 0.1.2 → 0.1.3. Rules and judge versions stay 0.1.1 and
+wire schema URNs stay `urn:evidence-mcp:*:0.1.0`: no judgment outcome, gate
+semantics, or schema changed. This release ships work that landed on `main`
+after the `evidence-mcp-v0.1.2` tag, so the in-repo 0.1.2 and the published
+0.1.2 had diverged; 0.1.3 realigns them.
+
+- **One-step entry points** (`d958c5e`): `judge_from_dict(requirement,
+  declaration, evidence, snapshot_id)` and `receipt_from_dict(requirement,
+  declaration, evidence, snapshot_id, input_snapshot_ref)` in
+  `evidence_mcp.erc.models`. They compose the existing strict `from_dict`
+  parsers with the existing pure functions (`judge` / `build_receipt`) and
+  fill in **no** defaults: a missing `basis_refs`, a missing `gaps`, or an
+  unknown field still raises `ERCValidationError`, and `None` gate values stay
+  `None` rather than being downgraded. Deliberately **not** added to
+  `erc.__all__`, so the frozen public surface is unchanged; import them from
+  `evidence_mcp.erc.models`. Inputs must be wire dicts — model instances still
+  go through `run_judgment`.
+- **Non-normative note in `contract.md`** (`6577b1d`, prose only): records that
+  the library also accepts `terminal_status=FetchStatus.PARTIAL` (used by
+  `chat-audit-mcp` on the `MAX_MESSAGES_REACHED` path), that this path is not
+  part of the frozen contract, that its semantics are undecided, and that
+  implementers may reject it. The `failed` / `denied` rules are untouched.
+- **PyPI badge** in the package README (`36e260f`).
+
+Test record: `docs/test-records/evidence-mcp-one-step-entry-0.1.3.md`
+(18 tests + 44 subtests in the new file; package suite 215 passed + 99
+subtests; full repository suite 747 passed + 170 subtests, no regression).
+
 ## 0.1.2 — evidence-mcp rules 0.1.1 (P0 refinements + terminal-status documentation)
 
 Package version bumped 0.1.0 → 0.1.2 (0.1.1 skipped; rules and judge versions
