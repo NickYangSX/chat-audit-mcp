@@ -47,10 +47,13 @@ implementer (seven non-Python implementations are LLM-written and were not
 line-by-line audited), and it does not cover `evidence_mcp.erc/`. Its open
 points are logged as RT-3-1…RT-3-5; **none changes library behavior or the
 frozen docs during the protocol freeze** — every one is either already
-documented or deferred as a wire-level decision. Maintainer-side reproduction
-(does not count as an additional run): the Python baseline re-run against the
-current `packages/evidence-mcp/src` reproduced all 259 archived results
-byte-for-byte.
+documented or deferred as a wire-level decision. The one follow-up that did
+land is RT-3-5's **non-normative note** in `6577b1d` (`contract.md`
+§Terminal status), which records the observed `PARTIAL` behavior without
+making it normative; the normative decision stays deferred. Maintainer-side
+reproduction (does not count as an additional run): the Python baseline re-run
+against the current `packages/evidence-mcp/src` reproduced all 259 archived
+results byte-for-byte.
 
 | ID | Doc / section | Ambiguity | Implementer chose | Status |
 |----|---------------|-----------|-------------------|--------|
@@ -76,7 +79,7 @@ byte-for-byte.
 | RT-3-2 | `contract.md` gate facts (residual of RT-2-2) | Source failure with a gapless in-window frame set (`# CAPTURE_ERROR`, vector `a-06`): is `scope_coverage_proven` `false` (positively determined not covered) or `null` (cannot determine)? | Split across implementations; assessment unaffected because `source_exhausted != true` hits first | **open** — wire-level bundle semantics on a non-terminal path; not changed during the protocol freeze |
 | RT-3-3 | `contract.md` §Terminal status | On a terminal path the four remaining gate facts have no defined `false` vs `null` value; three fill styles appeared across 8 languages (file missing / `denied`, vector `a-07`) | Mixed `true` / `false` / `null`; suggested "null everywhere except `source_exhausted=false`" or a fixed template | **open** — `contract.md` deliberately says those gates "were never assessed" instead of fixing a template; a fixed template is a wire-level semantic change, deferred past the freeze |
 | RT-3-4 | `docs/evidence-mcp.schema.json` (`deficiencies`); contributor `SPEC.md` §2.5 | Is `IntegrityAssessment.deficiencies` required or optional? The contributor's Wire v0.2 spec declares it a **required** output field; the repo schema declares it optional "for backward compatibility with 0.1.0 producers" and `completeness.py` documents it as additive | Required in the spec | **open** — repo position stays **optional** (CHANGELOG 0.1.2: additive, legacy 5-key payloads remain valid). Promoting it to required would be a breaking change for 0.1.0 producers; not done during the freeze |
-| RT-3-5 | `contract.md` §Terminal status; `completeness.py` terminal branch | Which `terminal_status` values are allowed? The library accepts `FAILED` / `DENIED` **and** `PARTIAL` (dedicated branch, `is_truncated=true`), and `src/chat_audit_mcp/server.py` passes `PARTIAL` on a production failure path; `contract.md` documents only `FAILED \| DENIED`; the contributor's spec rejects everything else | `failed` / `denied` only | **open** — the doc is narrower than the library and narrower than a path production uses, so a spec-conformant reimplementation would reject it. Library behavior unchanged during the freeze; the doc-side decision is deferred |
+| RT-3-5 | `contract.md` §Terminal status; `completeness.py` terminal branch | Which `terminal_status` values are allowed? The library accepts `FAILED` / `DENIED` **and** `PARTIAL` (dedicated branch, `is_truncated=true`), and `src/chat_audit_mcp/server.py` passes `PARTIAL` on a production failure path; `contract.md` documents only `FAILED \| DENIED`; the contributor's spec rejects everything else | `failed` / `denied` only | **open** — the doc is narrower than the library and narrower than a path production uses, so a spec-conformant reimplementation would reject it. A **non-normative note** recording the observed `PARTIAL` behavior landed in `6577b1d` (`contract.md` §Terminal status); library behavior is unchanged and making `PARTIAL` normative stays deferred past the freeze |
 
 ## How this log is maintained
 
