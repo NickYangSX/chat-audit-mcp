@@ -186,6 +186,25 @@ A terminal `failed` / `denied` assessment is neither a claim that the source is
 empty nor that the request was served; it is distinct from transport or call
 completion.
 
+**Non-normative note — library behavior outside this contract.** This contract
+defines terminal states `failed` and `denied` only. The library additionally
+accepts `terminal_status=FetchStatus.PARTIAL`; that path is **not** part of
+this contract, and whether it should become normative is undecided. For
+reference, with default `BasisLabels` it currently returns `is_truncated=true`
+and `complete_for_requested_scope=false`, and derives the outcome from
+`result_limit_reached`:
+
+- `None` — category `result_limit_reached`, basis `result_limit_unknown`,
+  `deficiencies` `["result_limit_unknown"]`.
+- `True` — category `result_limit_reached`, basis `result_limit_reached`,
+  `deficiencies` `["result_limit_reached"]`.
+- `False` — category `source_scan_incomplete`, basis `source_scan_incomplete`,
+  `deficiencies` `["source_scan_incomplete"]`.
+
+`chat-audit-mcp` reaches it on one production path (`MAX_MESSAGES_REACHED`).
+Implementers of this contract may reject it; nothing here changes the
+`failed` / `denied` rules above.
+
 ## Serialization
 
 Explicit, not `dataclasses.asdict`:
