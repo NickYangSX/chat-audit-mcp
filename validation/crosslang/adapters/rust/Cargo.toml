@@ -1,0 +1,14 @@
+[package]
+name = "evidence-adapter-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Wire v0.2 cross-language evidence integrity implementation in pure std Rust"
+
+[[bin]]
+name = "evidence-adapter-rust"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 2

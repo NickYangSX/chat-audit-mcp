@@ -8,7 +8,9 @@ substance, with a disposition and, when landed, the fixing commit hash.
 Entry format: `RT-<run>-<n>` (run `1` = the 2026-12-27 LLM blind run,
 [`run1/REPORT.md`](run1/REPORT.md) §3; run `2` = the 2026-12-29 Gate B
 external human run,
-[`../gate-b/run1/FEEDBACK.md`](../gate-b/run1/FEEDBACK.md)), document +
+[`../gate-b/run1/FEEDBACK.md`](../gate-b/run1/FEEDBACK.md); run `3` = the
+2026-12-30 cross-language community cross-check by the same external
+implementer, [`../crosslang/`](../crosslang/README.md)), document +
 section, the ambiguity, the implementer's decision, and the disposition.
 
 Status legend: **open** (undecided) · **doc-fix proposed** (concrete edit
@@ -34,6 +36,22 @@ question, not a doc gap: it stays **open** with a characterization test
 the protocol freeze. The handout gist was regenerated after `1da6165`, so
 the RT-2-9 gist-side edit is now live as well.
 
+**Run-3 disposition (2026-12-30, cross-language community cross-check):** the
+same external implementer re-ran the wire rules in 8 languages from a
+language-neutral spec of their own ([`../crosslang/`](../crosslang/README.md),
+archived from `286197767/chat-audit-mcp@validation/crosslang-v012`). Assessment
+kernel 1976/1976 and adapter assessment 96/96 agree; residual bundle
+differences stay confined to `a-06` / `a-07`. This is a **community
+cross-check, not official test vectors**: it is not a second human independent
+implementer (seven non-Python implementations are LLM-written and were not
+line-by-line audited), and it does not cover `evidence_mcp.erc/`. Its open
+points are logged as RT-3-1…RT-3-5; **none changes library behavior or the
+frozen docs during the protocol freeze** — every one is either already
+documented or deferred as a wire-level decision. Maintainer-side reproduction
+(does not count as an additional run): the Python baseline re-run against the
+current `packages/evidence-mcp/src` reproduced all 259 archived results
+byte-for-byte.
+
 | ID | Doc / section | Ambiguity | Implementer chose | Status |
 |----|---------------|-----------|-------------------|--------|
 | RT-1-1 | `contract.md` gate facts; schema `record_errors` ("relevant record errors") | "Relevant" is undefined. Is a corrupt line outside the window relevant? Is an unparseable line (timestamp unknowable) in scope? | Count any line whose timestamp cannot be recovered — cannot prove it out of scope | **fixed in `6b562f1`**: `contract.md` defines relevance as counting errors whose scope cannot be determined; `None` reserved for an unobtainable count |
@@ -54,6 +72,11 @@ the RT-2-9 gist-side edit is now live as well.
 | RT-2-7 (F7) | `completeness.py` deficiency vocabulary (behavior, not doc) | With `source_exhausted=False` and `record_errors=None` (unknown), `assess()` reports basis `record_errors` — the same label as a confirmed error count; gate priority undocumented | Reported the observed behavior verbatim and flagged it | **open**: root cause is vocabulary asymmetry — `result_limit_unknown` exists (completeness.py L35/L158–159) but no unknown-basis for the other four gates, so "unknown" and "confirmed" collapse into one label. Characterization test landed in `63dbda1` (`packages/evidence-mcp/tests/test_f7_characterization.py`); filed as GitHub issue #15 with the draft at [`../gate-b/F7_ISSUE_DRAFT.md`](../gate-b/F7_ISSUE_DRAFT.md); semantic fix deferred (observable behavior, protocol freeze) |
 | RT-2-8 (F8) | `conformance.md` suite mechanics | On failure paths (adapter raises / wrong return type) A03–A05 are skipped, so the denominator shrinks 32→29; docs only describe the 32/32 pass shape | Observed `FAIL 28/29` and reported it | **fixed in `59fbe7a`** (`conformance.md` §5 denominator note; the 28/29 failure shape was verified against the suite before writing) |
 | RT-2-9 (F9) | handout `00_START_HERE_zh.md` vs frozen doc §4.6 | The start guide markets RAG zero-hit as the flagship scenario while the frozen doc says RAG / agent-tool output is not yet covered | Asked for an explicit controlled-source vs open-world-retrieval boundary | **fixed in `59fbe7a`** (`conformance.md` §7 boundary sentence) plus the gist-side `00_START_HERE_zh.md` replacement text, live after the post-`1da6165` gist regeneration. Run-1 snapshot of the pre-fix wording archived at [`../gate-b/handout/00_START_HERE_zh.md`](../gate-b/handout/00_START_HERE_zh.md) |
+| RT-3-1 | `contract.md` §Terminal status; `SPEC.md` §3 status fields | Terminal `is_truncated`: the contributor's first-draft wire spec wrote `true`, while the library returns `false` for `failed` / `denied` | Seven independent implementations followed the draft and diverged from the reference library; after correcting the spec all 8 aligned | **open — no repo erratum needed**: `false` is intentional and already documented (`contract.md` §Terminal status; `SPEC.md` §3 "Status fields"; CHANGELOG 0.1.2 "Terminal status (documentation only)"). Logged because the same slip shows in the claim that `deficiencies` is the *only* wire change of 0.1.2 — the 0.1.1 terminal `is_truncated` true→false is wire-visible too (already acknowledged in the contributor's §3.1) |
+| RT-3-2 | `contract.md` gate facts (residual of RT-2-2) | Source failure with a gapless in-window frame set (`# CAPTURE_ERROR`, vector `a-06`): is `scope_coverage_proven` `false` (positively determined not covered) or `null` (cannot determine)? | Split across implementations; assessment unaffected because `source_exhausted != true` hits first | **open** — wire-level bundle semantics on a non-terminal path; not changed during the protocol freeze |
+| RT-3-3 | `contract.md` §Terminal status | On a terminal path the four remaining gate facts have no defined `false` vs `null` value; three fill styles appeared across 8 languages (file missing / `denied`, vector `a-07`) | Mixed `true` / `false` / `null`; suggested "null everywhere except `source_exhausted=false`" or a fixed template | **open** — `contract.md` deliberately says those gates "were never assessed" instead of fixing a template; a fixed template is a wire-level semantic change, deferred past the freeze |
+| RT-3-4 | `docs/evidence-mcp.schema.json` (`deficiencies`); contributor `SPEC.md` §2.5 | Is `IntegrityAssessment.deficiencies` required or optional? The contributor's Wire v0.2 spec declares it a **required** output field; the repo schema declares it optional "for backward compatibility with 0.1.0 producers" and `completeness.py` documents it as additive | Required in the spec | **open** — repo position stays **optional** (CHANGELOG 0.1.2: additive, legacy 5-key payloads remain valid). Promoting it to required would be a breaking change for 0.1.0 producers; not done during the freeze |
+| RT-3-5 | `contract.md` §Terminal status; `completeness.py` terminal branch | Which `terminal_status` values are allowed? The library accepts `FAILED` / `DENIED` **and** `PARTIAL` (dedicated branch, `is_truncated=true`), and `src/chat_audit_mcp/server.py` passes `PARTIAL` on a production failure path; `contract.md` documents only `FAILED \| DENIED`; the contributor's spec rejects everything else | `failed` / `denied` only | **open** — the doc is narrower than the library and narrower than a path production uses, so a spec-conformant reimplementation would reject it. Library behavior unchanged during the freeze; the doc-side decision is deferred |
 
 ## How this log is maintained
 

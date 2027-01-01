@@ -1,0 +1,4101 @@
+{
+  "language": "cpp",
+  "results": [
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_reached",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-000"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": true,
+        "completeness_basis": "complete",
+        "completeness_category": "complete",
+        "deficiencies": [],
+        "fetch_status": "complete",
+        "is_truncated": false
+      },
+      "id": "g-001"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_unknown",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-002"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_reached",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-003"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_page_not_exhausted",
+        "completeness_category": "result_page_not_exhausted",
+        "deficiencies": [
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-004"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_unknown",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-005"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_reached",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-006"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_page_not_exhausted",
+        "completeness_category": "result_page_not_exhausted",
+        "deficiencies": [
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-007"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_unknown",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-008"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-009"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-010"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-011"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-012"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-013"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-014"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-015"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-016"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-017"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-018"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-019"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-020"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-021"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-022"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-023"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-024"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-025"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-026"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-027"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-028"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-029"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-030"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-031"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-032"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-033"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-034"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-035"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-036"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-037"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-038"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-039"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-040"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-041"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-042"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-043"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-044"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-045"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-046"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-047"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-048"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-049"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-050"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-051"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-052"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-053"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-054"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-055"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-056"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-057"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-058"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-059"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-060"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-061"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-062"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-063"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-064"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-065"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-066"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-067"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-068"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-069"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-070"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-071"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-072"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-073"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-074"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-075"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-076"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-077"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-078"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-079"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-080"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-081"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-082"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-083"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-084"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-085"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-086"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-087"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-088"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-089"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-090"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-091"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-092"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-093"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-094"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-095"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-096"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-097"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-098"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-099"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-100"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-101"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-102"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-103"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-104"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-105"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-106"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-107"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-108"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-109"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-110"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-111"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-112"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-113"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-114"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-115"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-116"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-117"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-118"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-119"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-120"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-121"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-122"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-123"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-124"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-125"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-126"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-127"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-128"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-129"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-130"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-131"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-132"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-133"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-134"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-135"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-136"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-137"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-138"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-139"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-140"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-141"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-142"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-143"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-144"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-145"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-146"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-147"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-148"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-149"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-150"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-151"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-152"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-153"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-154"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-155"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-156"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-157"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-158"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-159"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-160"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-161"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-162"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-163"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-164"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-165"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-166"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-167"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-168"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-169"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-170"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-171"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-172"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-173"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-174"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-175"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-176"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-177"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-178"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-179"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-180"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-181"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-182"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-183"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-184"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-185"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-186"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-187"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-188"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-189"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-190"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-191"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-192"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-193"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-194"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-195"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-196"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-197"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-198"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-199"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-200"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-201"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-202"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-203"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-204"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-205"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-206"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-207"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-208"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-209"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-210"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-211"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-212"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-213"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-214"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-215"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-216"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-217"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-218"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-219"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-220"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-221"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-222"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-223"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-224"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-225"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-226"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-227"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-228"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-229"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-230"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-231"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-232"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-233"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-234"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-235"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-236"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-237"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-238"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-239"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-240"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-241"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "record_errors",
+          "scope_coverage_unproven",
+          "result_page_not_exhausted",
+          "result_limit_unknown"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "id": "g-242"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "failed",
+        "completeness_category": "failed",
+        "deficiencies": [
+          "failed"
+        ],
+        "fetch_status": "failed",
+        "is_truncated": false
+      },
+      "id": "g-term-failed"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "denied",
+        "completeness_category": "denied",
+        "deficiencies": [
+          "denied"
+        ],
+        "fetch_status": "denied",
+        "is_truncated": false
+      },
+      "id": "g-term-denied"
+    },
+    {
+      "error": "proven coverage requires nonempty basis_refs",
+      "id": "g-guard-empty-basis"
+    },
+    {
+      "error": "record_errors must be a nonnegative integer or null",
+      "id": "g-guard-negative-errors"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": true,
+        "completeness_basis": "complete",
+        "completeness_category": "complete",
+        "deficiencies": [],
+        "fetch_status": "complete",
+        "is_truncated": false
+      },
+      "bundle": {
+        "basis_refs": [
+          "file:a-01.csv",
+          "slots:[0,10)@1s;count_per_slot=1",
+          "heartbeat:[2026-01-01T00:00:00Z,2026-01-01T00:00:20Z]",
+          "record_errors:0"
+        ],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": true,
+        "source_exhausted": true
+      },
+      "id": "a-01"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": true
+      },
+      "id": "a-02"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 1,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": true
+      },
+      "id": "a-03"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "record_errors",
+        "completeness_category": "record_errors",
+        "deficiencies": [
+          "record_errors",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 1,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": true
+      },
+      "id": "a-04"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "result_limit_reached",
+        "completeness_category": "result_limit_reached",
+        "deficiencies": [
+          "result_page_not_exhausted",
+          "result_limit_reached"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [
+          "file:a-05.csv",
+          "slots:[0,10)@1s;count_per_slot=1",
+          "heartbeat:[2026-01-01T00:00:00Z,2026-01-01T00:00:20Z]",
+          "record_errors:0"
+        ],
+        "cap_has_more": true,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": false,
+        "scope_coverage_proven": true,
+        "source_exhausted": true
+      },
+      "id": "a-05"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "source_scan_incomplete",
+        "completeness_category": "source_scan_incomplete",
+        "deficiencies": [
+          "source_scan_incomplete",
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": false
+      },
+      "id": "a-06"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "failed",
+        "completeness_category": "failed",
+        "deficiencies": [
+          "failed"
+        ],
+        "fetch_status": "failed",
+        "is_truncated": false
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": null,
+        "results_exhausted": true,
+        "scope_coverage_proven": null,
+        "source_exhausted": false
+      },
+      "id": "a-07"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "denied",
+        "completeness_category": "denied",
+        "deficiencies": [
+          "denied"
+        ],
+        "fetch_status": "denied",
+        "is_truncated": false
+      },
+      "bundle": {
+        "basis_refs": [
+          "file:a-08.csv",
+          "slots:[0,10)@1s;count_per_slot=1",
+          "heartbeat:[2026-01-01T00:00:00Z,2026-01-01T00:00:20Z]",
+          "record_errors:0"
+        ],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": true,
+        "source_exhausted": true
+      },
+      "id": "a-08"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": true,
+        "completeness_basis": "complete",
+        "completeness_category": "complete",
+        "deficiencies": [],
+        "fetch_status": "complete",
+        "is_truncated": false
+      },
+      "bundle": {
+        "basis_refs": [
+          "file:a-09.csv",
+          "slots:[10,15)@1s;count_per_slot=1",
+          "heartbeat:[2026-01-01T00:00:00Z,2026-01-01T00:00:20Z]",
+          "record_errors:0"
+        ],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": true,
+        "source_exhausted": true
+      },
+      "id": "a-09"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": true
+      },
+      "id": "a-10"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": false,
+        "completeness_basis": "scope_coverage_unproven",
+        "completeness_category": "scope_coverage_unproven",
+        "deficiencies": [
+          "scope_coverage_unproven"
+        ],
+        "fetch_status": "partial",
+        "is_truncated": true
+      },
+      "bundle": {
+        "basis_refs": [],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": false,
+        "source_exhausted": true
+      },
+      "id": "a-11"
+    },
+    {
+      "assessment": {
+        "complete_for_requested_scope": true,
+        "completeness_basis": "complete",
+        "completeness_category": "complete",
+        "deficiencies": [],
+        "fetch_status": "complete",
+        "is_truncated": false
+      },
+      "bundle": {
+        "basis_refs": [
+          "file:a-12.csv",
+          "slots:[0,1)@1s;count_per_slot=1",
+          "heartbeat:[2026-01-01T00:00:00Z,2026-01-01T00:00:20Z]",
+          "record_errors:0"
+        ],
+        "cap_has_more": false,
+        "declared_end": null,
+        "declared_start": null,
+        "observed_first": null,
+        "observed_last": null,
+        "record_errors": 0,
+        "results_exhausted": true,
+        "scope_coverage_proven": true,
+        "source_exhausted": true
+      },
+      "id": "a-12"
+    }
+  ],
+  "notes": [
+    "basis_refs identifies the CSV basename, zero-based slot range [lo,hi) and period, heartbeat endpoints and zero errors.",
+    "Rows without a valid timestamp count as errors in every requested window. Timestamped damage counts only inside [start,end).",
+    "Require first heartbeat <= start and end <= last heartbeat. No heartbeat or period leaves coverage unknown absent known damage.",
+    "Duplicate valid frames on an expected slot disprove coverage without increasing record_errors. All valid in-window frames count toward the cap.",
+    "CSV uses UTF-8 with optional BOM and LF or CRLF. Unreadable files leave record_errors and coverage unknown.",
+    "Descriptive timestamps are null. UTC accepts Z or +00:00 with optional fractional seconds and calendar seconds 00-59.",
+    "basis_refs identifies the CSV basename, zero-based slot range [lo,hi) and period, heartbeat endpoints and zero errors.",
+    "Rows without a valid timestamp count as errors in every requested window. Timestamped damage counts only inside [start,end).",
+    "Require first heartbeat <= start and end <= last heartbeat. No heartbeat or period leaves coverage unknown absent known damage.",
+    "Duplicate valid frames on an expected slot disprove coverage without increasing record_errors. All valid in-window frames count toward the cap.",
+    "CSV uses UTF-8 with optional BOM and LF or CRLF. Unreadable files leave record_errors and coverage unknown.",
+    "Descriptive timestamps are null. UTC accepts Z or +00:00 with optional fractional seconds and calendar seconds 00-59."
+  ]
+}

@@ -1,0 +1,9 @@
+*.exe
+*.class
+*.pyc
+*.log
+__pycache__/
+bin/
+obj/
+target/
+FEEDBACK-CROSSLANG.md

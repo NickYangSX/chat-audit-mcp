@@ -1,0 +1,212 @@
+{
+  "oracle": "evidence_mcp 0.1.2 (contract + completeness; rules/judge 0.1.1)",
+  "vectors": {
+    "gate_cases": 247,
+    "adapter_cases": 12
+  },
+  "languages": [
+    {
+      "lang": "python",
+      "name": "Python",
+      "version": "3.13",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "12/12",
+      "notes_count": 14
+    },
+    {
+      "lang": "typescript",
+      "name": "TypeScript",
+      "version": "Node 22.23.4",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "10/12",
+      "notes_count": 16
+    },
+    {
+      "lang": "java",
+      "name": "Java",
+      "version": "21.0.10",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "11/12",
+      "notes_count": 28
+    },
+    {
+      "lang": "csharp",
+      "name": "C#",
+      "version": ".NET 10.0.402",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "11/12",
+      "notes_count": 30
+    },
+    {
+      "lang": "go",
+      "name": "Go",
+      "version": "1.27.5",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "11/12",
+      "notes_count": 10
+    },
+    {
+      "lang": "rust",
+      "name": "Rust",
+      "version": "1.101.0",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "10/12",
+      "notes_count": 28
+    },
+    {
+      "lang": "c",
+      "name": "C",
+      "version": "GCC 16.2.0",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "11/12",
+      "notes_count": 30
+    },
+    {
+      "lang": "cpp",
+      "name": "C++",
+      "version": "G++ 16.2.0",
+      "assess_match": "247/247",
+      "adapter_assessment_match": "12/12",
+      "adapter_bundle_exact_match": "11/12",
+      "notes_count": 12
+    }
+  ],
+  "assess_diffs": {
+    "python": {},
+    "typescript": {},
+    "java": {},
+    "csharp": {},
+    "go": {},
+    "rust": {},
+    "c": {},
+    "cpp": {}
+  },
+  "adapter_assessment_diffs": {
+    "python": {},
+    "typescript": {},
+    "java": {},
+    "csharp": {},
+    "go": {},
+    "rust": {},
+    "c": {},
+    "cpp": {}
+  },
+  "adapter_bundle_diffs": {
+    "python": {},
+    "typescript": {
+      "a-06": {
+        "scope_coverage_proven": {
+          "ref": false,
+          "got": null
+        }
+      },
+      "a-07": {
+        "results_exhausted": {
+          "ref": false,
+          "got": true
+        },
+        "cap_has_more": {
+          "ref": null,
+          "got": false
+        }
+      }
+    },
+    "java": {
+      "a-06": {
+        "scope_coverage_proven": {
+          "ref": false,
+          "got": null
+        }
+      }
+    },
+    "csharp": {
+      "a-07": {
+        "scope_coverage_proven": {
+          "ref": null,
+          "got": false
+        },
+        "results_exhausted": {
+          "ref": false,
+          "got": null
+        }
+      }
+    },
+    "go": {
+      "a-07": {
+        "results_exhausted": {
+          "ref": false,
+          "got": true
+        },
+        "cap_has_more": {
+          "ref": null,
+          "got": false
+        }
+      }
+    },
+    "rust": {
+      "a-06": {
+        "scope_coverage_proven": {
+          "ref": false,
+          "got": null
+        }
+      },
+      "a-07": {
+        "results_exhausted": {
+          "ref": false,
+          "got": true
+        },
+        "cap_has_more": {
+          "ref": null,
+          "got": false
+        }
+      }
+    },
+    "c": {
+      "a-07": {
+        "results_exhausted": {
+          "ref": false,
+          "got": null
+        }
+      }
+    },
+    "cpp": {
+      "a-07": {
+        "results_exhausted": {
+          "ref": false,
+          "got": true
+        },
+        "cap_has_more": {
+          "ref": null,
+          "got": false
+        }
+      }
+    }
+  },
+  "gate_category_distribution": {
+    "complete": 1,
+    "denied": 1,
+    "error": 2,
+    "failed": 1,
+    "record_errors": 162,
+    "result_limit_reached": 6,
+    "result_page_not_exhausted": 2,
+    "scope_coverage_unproven": 18,
+    "source_scan_incomplete": 54
+  },
+  "adapter_category_distribution": {
+    "complete": 3,
+    "denied": 1,
+    "failed": 1,
+    "record_errors": 2,
+    "result_limit_reached": 1,
+    "scope_coverage_unproven": 3,
+    "source_scan_incomplete": 1
+  }
+}

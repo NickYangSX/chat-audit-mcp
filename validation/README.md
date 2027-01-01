@@ -16,6 +16,7 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
 | Bounded claims | [`bounded-claims/README.md`](bounded-claims/README.md) | Which count claims follow from a conservative interval over distinct matching entities? | **Experimental prototype** — 32 focused tests pass; finite upper bounds require caller-declared verified-complete inventory; no protocol or package change |
 | Evidence freshness | [`freshness/README.md`](freshness/README.md) | Is evidence temporally applicable to an explicit requested as-of time under an explicit max-age policy? | **Experimental prototype** — 19 focused tests pass; separates coverage from freshness; missing policy or timestamps stay unknown; no system clock or protocol change |
 | Multi-source reconciliation | [`multi-source/README.md`](multi-source/README.md) | Can source scope, identity, and conflicting assertions be combined without overstating independence or completeness? | **Experimental prototype** — 27 focused tests pass; local schema and 288-state decision matrix; real dual-export smoke complete on authorized local NTQQ data ([`DUAL_EXPORT_SMOKE.md`](multi-source/DUAL_EXPORT_SMOKE.md)); no protocol change |
+| Cross-language verification | [`crosslang/`](crosslang/README.md) | Can the wire rules be reimplemented from a language-neutral spec alone, in 8 languages, without reading the library? | **Community cross-check recorded** — 247 gate vectors × 8 languages 1976/1976, 12 adapter scenarios 96/96; **not official test vectors, not a Gate B run, `erc/` not covered** |
 
 ### What exists in `gate-b/`
 
@@ -105,6 +106,38 @@ PyPI, adds no runtime dependency, and is not required to use the protocol.
   `test_multi_source.py` — schema-checked cases, conflict reporting, and
   generated table/property tests. [`DUAL_EXPORT_SMOKE.md`](multi-source/DUAL_EXPORT_SMOKE.md)
   and `dual_export_smoke.py` record the completed real dual-export smoke.
+
+### What exists in `crosslang/`
+
+Archived verbatim from the external implementer's fork branch
+`286197767/chat-audit-mcp@validation/crosslang-v012` (2026-12-30). It is a
+**community cross-check, not official test vectors**: it does not extend the
+frozen contract, and the seven non-Python implementations are LLM-written and
+were not line-by-line human-audited, so this is **not** a second human
+independent implementer for Gate B.
+
+- [`README.md`](crosslang/README.md) — baseline, results table, reproduce
+  command, and the contributor's own scope/disclosure section.
+- `SPEC.md` — the contributor's language-neutral **Wire v0.2** spec (adds
+  `deficiencies`). It is the implementer's own document, **not** a
+  repo-normative specification; where it disagrees with
+  `packages/evidence-mcp/docs/`, the frozen docs win.
+- `FINDINGS-V012.md`, `results/` — the recorded run (per-language JSON plus
+  `report.json`).
+- `vectors/` (247 gate vectors + 12 serial-capture scenarios, `a-07.csv`
+  intentionally absent), `adapters/<lang>/` (Python, TypeScript, Java, C#, Go,
+  Rust, C, C++), `harness.py` — inputs, implementations, and the comparison
+  harness.
+- **Not a pytest suite**: CI does not collect this directory. Reproduce with
+  `cd validation/crosslang && python harness.py`, which needs all eight
+  toolchains and **rewrites `results/`**. The Python baseline resolves
+  `packages/evidence-mcp/src` from this repository, so no `pip install` is
+  needed for it.
+- Maintainer-side reproduction (does not count as an additional run): the
+  Python baseline was re-run against the current `packages/evidence-mcp/src`
+  and reproduced all 259 archived results byte-for-byte.
+- Open points from this run are logged as RT-3-1…RT-3-5 in
+  [`blind-llm/AMBIGUITY_LOG.md`](blind-llm/AMBIGUITY_LOG.md).
 
 ## How to run
 
