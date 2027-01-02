@@ -6,7 +6,6 @@
 [![mcptry](https://mcptry.com/badge/io.github.NickYangSX/chat-audit-mcp)](https://mcptry.com/servers/io.github.NickYangSX/chat-audit-mcp)
 [![MCP Toplist](https://mcptoplist.com/badge/io.github.NickYangSX%2Fchat-audit-mcp.svg)](https://mcptoplist.com/server/io.github.NickYangSX%2Fchat-audit-mcp)
 
-<a href="https://mcptoplist.com/server/io.github.NickYangSX%2Fchat-audit-mcp"><img src="https://mcptoplist.com/badge/io.github.NickYangSX%2Fchat-audit-mcp.svg" alt="MCP Toplist: Top 5% of 249,326" /></a>
 
 <a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
