@@ -5,7 +5,7 @@
 [![chat-audit-mcp](https://img.shields.io/pypi/v/chat-audit-mcp?label=chat-audit-mcp)](https://pypi.org/project/chat-audit-mcp/) [![evidence-mcp](https://img.shields.io/pypi/v/evidence-mcp?label=evidence-mcp)](https://pypi.org/project/evidence-mcp/) [![M8ven Score](https://m8ven.ai/badge/mcp/nickyangsx/chat-audit-mcp)](https://m8ven.ai/mcp/nickyangsx/chat-audit-mcp?s=readme?v=2) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![mcptry](https://mcptry.com/badge/io.github.NickYangSX/chat-audit-mcp)](https://mcptry.com/servers/io.github.NickYangSX/chat-audit-mcp)
 [![MCP Toplist](https://mcptoplist.com/badge/io.github.NickYangSX%2Fchat-audit-mcp.svg)](https://mcptoplist.com/server/io.github.NickYangSX%2Fchat-audit-mcp)
-
+[![chat-audit-mcp — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-nickyangsx-chat-audit-mcp?utm_source=badge)
 
 <a href="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
