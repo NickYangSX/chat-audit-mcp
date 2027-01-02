@@ -11,7 +11,7 @@
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
 </a>
 
-[![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge)
+[![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge) <a href="https://serverdex.io/server/io-github-nickyangsx-chat-audit-mcp?utm_source=report-badge"><img src="https://serverdex.io/server/io-github-nickyangsx-chat-audit-mcp/report-badge.svg" alt="chat-audit-mcp — Serverdex Report Card A" height="22"></a>
 
 **本仓库的核心是可独立采用的证据约束协议 `evidence-mcp`；`chat-audit-mcp` 是该协议的第一个参考适配器——本地、只读的聊天审计与检索 MCP 服务器。**
 
@@ -26,7 +26,7 @@
 | `evidence-mcp` | **核心**：源中立的证据完整性与断言边界协议库，零运行时依赖，可独立安装 | 0.1.3（PyPI） |
 | `chat-audit-mcp` | 参考适配器：读取本地导出的聊天记录，按时间检索并返回来源与完整性状态 | 0.5.4（PyPI） |
 
-`evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但不限聊天场景。上面的 Glama 大图、mcprush 与 M8ven 徽章**只评级 `chat-audit-mcp` 这个 MCP 服务器**，不代表对 `evidence-mcp` 库的评级；`evidence-mcp` 的徽章是 PyPI 那一枚。协议阅读路径见[协议导航](PROTOCOL.md)。
+`evidence-mcp` 是 `chat-audit-mcp` 的运行时依赖，但不限聊天场景。上面的 Glama 大图、mcprush、Serverdex 与 M8ven 徽章**只评级 `chat-audit-mcp` 这个 MCP 服务器**，不代表对 `evidence-mcp` 库的评级；`evidence-mcp` 的徽章是 PyPI 那一枚。协议阅读路径见[协议导航](PROTOCOL.md)。
 
 ## 核心：evidence-mcp（独立于聊天场景）
 
@@ -176,7 +176,7 @@ MIT，见 [LICENSE](LICENSE)。
   <img width="380" height="200" src="https://glama.ai/mcp/servers/NickYangSX/chat-audit-mcp/badge" alt="chat-audit-mcp MCP server" />
 </a>
 
-[![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge)
+[![Chat Audit MCP server](https://mcprush.com/badge/chat-audit-mcp/card.svg)](https://mcprush.com/to/chat-audit-mcp?ref=badge) <a href="https://serverdex.io/server/io-github-nickyangsx-chat-audit-mcp?utm_source=report-badge"><img src="https://serverdex.io/server/io-github-nickyangsx-chat-audit-mcp/report-badge.svg" alt="chat-audit-mcp — Serverdex Report Card A" height="22"></a>
 
 **The core of this repository is `evidence-mcp`, a standalone evidence-bounded claims protocol. `chat-audit-mcp` is its first reference adapter — a local, read-only MCP server for chat audit and time-range retrieval.**
 
@@ -191,7 +191,7 @@ MIT，见 [LICENSE](LICENSE)。
 | `evidence-mcp` | **Core**: source-neutral evidence-integrity and claim-boundary library, zero runtime dependencies, independently installable | 0.1.3 (PyPI) |
 | `chat-audit-mcp` | Reference adapter: reads local chat exports and returns messages with provenance and completeness status | 0.5.4 (PyPI) |
 
-`evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is not limited to chat. The Glama, mcprush, and M8ven badges at the top of this README **grade the `chat-audit-mcp` MCP server only**, not the `evidence-mcp` library; the library's badge is the PyPI `evidence-mcp` one. See [protocol navigation](PROTOCOL.md) for the reading path.
+`evidence-mcp` is a runtime dependency of `chat-audit-mcp`, but it is not limited to chat. The Glama, mcprush, Serverdex, and M8ven badges at the top of this README **grade the `chat-audit-mcp` MCP server only**, not the `evidence-mcp` library; the library's badge is the PyPI `evidence-mcp` one. See [protocol navigation](PROTOCOL.md) for the reading path.
 
 ### Core: evidence-mcp (independent of chat)
 
